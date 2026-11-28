@@ -868,7 +868,7 @@ insert into public.papeis (conta, papel, titulo)
   select id, 'adm', 'Little B' from public.perfis where lower(apelido) = 'lucas'
   on conflict (conta) do update set titulo = 'Little B';
 insert into public.papeis (conta, papel, titulo)
-  select id, 'adm', 'Linguiçaiolo' from public.perfis where lower(apelido) = 'uener'
+  select id, 'adm', 'Linguiçaiolo' from public.perfis where lower(apelido) = 'clks'
   on conflict (conta) do update set titulo = 'Linguiçaiolo';
 
 -- Conferir depois de rodar (deve listar Pitufo como dono e Lucas e Uener como adm, com os títulos):
