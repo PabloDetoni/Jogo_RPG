@@ -686,7 +686,7 @@ describe('a equipe (Parte 15)', () => {
     expect(html).toContain('ADM · Pitufo')
   })
   it('as Configurações da equipe mostram o Modo dev; as de um jogador comum, não', () => {
-    expect(desenhar('reino', 'conta', null, { mudancas: { conta: dono } })).toContain('Modo dev: <!-- -->desligado')
+    expect(desenhar('reino', 'conta', null, { mudancas: { conta: dono } })).toContain('Modo dev<!-- -->: <!-- -->desligado')
     expect(desenhar('reino', 'conta')).not.toContain('Modo dev:')
   })
   it('no modo dev: o selo, a Administração no Reino e nas Configurações', () => {

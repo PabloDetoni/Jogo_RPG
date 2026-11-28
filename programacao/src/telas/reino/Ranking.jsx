@@ -60,9 +60,41 @@ export function RankingDaAba({ aba }) {
   let corpo
   if (!resposta) corpo = <p>Carregando o ranking...</p>
   else if (!resposta.ok) corpo = <FalhaAoCarregar resposta={resposta} tentarDeNovo={tentarDeNovo} />
-  else if (resposta.linhas.length === 0) corpo = <p>Ninguém no ranking ainda. Jogue com uma conta para aparecer aqui.</p>
   else {
+    // Parte 16: os 3 primeiros num pódio; o resto na tabela. Com poucos jogadores, os lugares vagos chamam para jogar.
+    // os 3 primeiros da lista (num empate, dois podem ter a mesma medalha)
+    const podio = [0, 1, 2].map((i) => (resposta.linhas[i]?.posicao <= 3 ? resposta.linhas[i] : null))
+    const noPodio = new Set(podio.filter(Boolean))
+    const resto = resposta.linhas.filter((linha) => !noPodio.has(linha))
+    const euNaLista = meuApelido && resposta.linhas.some((linha) => linha.apelido.toLowerCase() === meuApelido)
     corpo = (
+      <>
+        <div className="podio" aria-label="Pódio">
+          {[1, 0, 2].map((i) => {
+            const linha = podio[i]
+            const minha = linha && linha.apelido.toLowerCase() === meuApelido
+            return (
+              <div key={i} className={`podio-lugar podio-lugar-${i + 1}${linha ? '' : ' podio-vago'}${minha ? ' podio-meu' : ''}`}>
+                <span className={`medalha medalha-${linha?.posicao ?? i + 1}`}>{linha?.posicao ?? i + 1}º</span>
+                {linha ? (
+                  <>
+                    <strong className="podio-nome">{linha.apelido}</strong>
+                    {linha.adm && <span className="marca-adm">{linha.titulo ? `ADM · ${linha.titulo}` : 'ADM'}</span>}
+                    {minha && <span className="selo selo-forte selo-voce">você</span>}
+                    <span className="podio-valor">{formatar(linha.valor)}</span>
+                  </>
+                ) : (
+                  <span className="podio-nome">lugar vago</span>
+                )}
+                <span className="podio-degrau" aria-hidden="true" />
+              </div>
+            )
+          })}
+        </div>
+        {resposta.linhas.length === 0 && <p className="nota ranking-vazio">Ninguém no ranking ainda: a primeira partida com conta já entra no pódio.</p>}
+        {resposta.linhas.length > 0 && resto.length === 0 && <p className="nota ranking-vazio">Só {resposta.linhas.length} no ranking por enquanto: ainda há lugar no pódio e na lista.</p>}
+        {meuApelido && !euNaLista && resposta.linhas.length > 0 && <p className="nota">Você ainda não aparece nesta lista: jogue uma partida com a conta.</p>}
+        {resto.length > 0 && (
       <div className="tabela-rolavel">
         <table className="tabela">
           <thead>
@@ -74,7 +106,7 @@ export function RankingDaAba({ aba }) {
             </tr>
           </thead>
           <tbody>
-            {resposta.linhas.map((linha) => {
+            {resto.map((linha) => {
               // Fase 4.5: os 3 primeiros com medalha e a linha do jogador em destaque
               const minha = linha.apelido.toLowerCase() === meuApelido
               const classes = [minha && 'linha-minha', linha.posicao <= 3 && `linha-podio linha-podio-${linha.posicao}`].filter(Boolean).join(' ')
@@ -95,11 +127,13 @@ export function RankingDaAba({ aba }) {
           </tbody>
         </table>
       </div>
+        )}
+      </>
     )
   }
 
   return (
-    <div className="lista">
+    <div className="lista ranking-da-aba">
       {porClasse && (
         <div className="linha">
           {classes.map((opcao) => (

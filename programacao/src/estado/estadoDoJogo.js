@@ -11,7 +11,7 @@ import { comPedido, controleInicialDaPartida } from './controleDaPartida.js'
 import { contratarTodasAsClasses, definirAtributo, itensDeTeste, mudarNivel, quaseSubir } from './ferramentasDeDev.js'
 import { navegar } from './navegacao.js'
 import { novoPersonagem, progressoInicial } from './progresso.js'
-import { modosLeves } from './preferencias.js'
+import { modosLeves, volumeValido } from './preferencias.js'
 import { ehDaEquipe, ferramentasDeDevLigadas } from '../regras/administracao.js'
 import { dicasDasTelas } from '../dados/ajuda.js'
 import { dicaVisivel, registrarItensVistos, telaDeCima } from '../regras/interface.js'
@@ -234,7 +234,7 @@ function fecharDica(estado) {
 
 function conferirConquistas(estado) {
   if (estado.partidaAtual || estado.tipoJogador === 'nenhum' || !estado.progresso) return estado
-  const { progresso, novas } = aplicarConquistas(estado.progresso)
+  const { progresso, novas } = aplicarConquistas(estado.progresso, new Date().toISOString())
   if (novas.length === 0) return estado
   const comAvisos = novas.reduce((atual, conquista) => comAviso(atual, avisoDaConquista(conquista), 'conquista'), { ...estado, progresso })
   return pedirSalvamento(comAvisos)
@@ -469,6 +469,12 @@ function atualizarSemConquistas(estado, acao) {
       return ferramentaDeDev(estado, acao)
 
     // Música, som e mudo ligam/desligam (o mudo também pela tecla M); o tema alterna entre claro e escuro.
+    // Parte 16: os controles deslizantes do volume (0 a 100)
+    case 'definirVolume': {
+      if (acao.chave !== 'volumeMusica' && acao.chave !== 'volumeSom') return estado
+      return { ...estado, preferencias: { ...estado.preferencias, [acao.chave]: volumeValido(Number(acao.valor), estado.preferencias[acao.chave]) } }
+    }
+
     case 'alternarPreferencia': {
       const { preferencias } = estado
       // o tema troca entre claro e escuro; o modo leve (Parte 14) passa por automático, ligado e desligado

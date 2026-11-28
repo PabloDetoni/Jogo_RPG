@@ -13,9 +13,10 @@ export const posicoes = {
   trilha: { x: 50, y: 3.6 }, // "Reino › Forja › Equipar" (ajustes de 14/10)
   dica: { x: 50, y: 22 }, // a dica da primeira visita, logo abaixo do título
   cantos: {
-    salaoGloria: { x: 9, y: 11, toque: { x: 10.5 } },
-    configuracoes: { x: 93, y: 11, toque: { x: 90 } },
-    ajuda: { x: 83.6, y: 11, toque: { x: 77.5 } }, // o "?" (Fase 4.5): como a tela funciona
+    // Parte 16: os botões do canto ganharam o símbolo (mais largos): um pouco mais para dentro
+    salaoGloria: { x: 10, y: 11, toque: { x: 12.5 } },
+    configuracoes: { x: 91.2, y: 11, toque: { x: 87.5 } },
+    ajuda: { x: 81.6, y: 11, toque: { x: 73.5 } }, // o "?" (Fase 4.5): como a tela funciona
   },
   avisos: { x: 50, y: 30 }, // mensagens por cima da tela (partida descartada, aba ocupada...)
   avisosDeConquista: { x: 86, y: 22 }, // conquista nova (Fase 4.5): no canto, some sozinha, não tapa as abas
@@ -206,7 +207,7 @@ export const posicoes = {
   },
   salaoGloria: {
     abas: { x: 50, y: 25 },
-    conteudo: { x: 50, y: 52, toque: { y: 57, altura: 52 } },
+    conteudo: { x: 50, y: 29.5, toque: { altura: 58 } }, // Parte 16: preso pelo topo (ConteudoComAbas noTopo), como a Guilda
     voltar: { x: 10, y: 90 },
   },
 

@@ -31,7 +31,7 @@ export default function SalaoGloria() {
 
   return (
     <Tela>
-      <ConteudoComAbas pos={pos} abas={abas} />
+      <ConteudoComAbas pos={pos} abas={abas} noTopo />
       <Botao em={pos.voltar} onClick={acoes.voltar} desativado={estado.anteriores.length === 0}>
         Voltar
       </Botao>

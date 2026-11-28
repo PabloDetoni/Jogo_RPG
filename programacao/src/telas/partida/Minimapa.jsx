@@ -156,6 +156,16 @@ export function MapaGrande({ bioma, minimapa, aoFechar }) {
     return r ? { largura: r.width, altura: r.height } : { largura: 1, altura: 1 }
   }
   const aqui = minimapa?.lider ? { x: minimapa.lider.x / largura, y: minimapa.lider.y / altura } : null
+  // Ao abrir, o mapa já vem aproximado e com o "você está aqui" no meio
+  const abriu = useRef(false)
+  useEffect(() => {
+    if (abriu.current || !aqui) return undefined
+    const quadro = requestAnimationFrame(() => {
+      abriu.current = true
+      setVista(centralizar({ escala: 2.5, x: 0, y: 0 }, aqui, tamanho()))
+    })
+    return () => cancelAnimationFrame(quadro)
+  })
   const zoom = (fator, ponto = null) => {
     const t = tamanho()
     setVista((atual) => zoomNoPonto(atual, fator, ponto ?? { x: t.largura / 2, y: t.altura / 2 }, t))

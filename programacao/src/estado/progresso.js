@@ -41,6 +41,7 @@ export function progressoInicial() {
     // Rodadas dos minijogos hoje (ajustes de 14/10, RF54): { dia: 'AAAA-MM-DD' de Brasília, rodadas: { fazenda, mina, lago } }
     minijogosDoDia: null,
     conquistas: {}, // conquistas concluídas: { id: true } (Fase 4, regras/conquistas.js); o progresso sai das estatísticas
+    datasDasConquistas: {}, // Parte 16: quando cada uma foi concluída ({ id: data ISO }; as de antes ficam sem data)
     // Para o Resumo, o ranking e as conquistas. bossesDerrotados, grandesVitorias e missoesEntregues entraram na Fase 4.
     estatisticas: { partidasJogadas: 0, monstrosDerrotados: 0, bossesDerrotados: 0, grandesVitorias: 0, missoesEntregues: 0 },
   }
@@ -218,6 +219,12 @@ export function normalizarProgresso(dados) {
     minijogosDoDia: normalizarMinijogosDoDia(dados.minijogosDoDia),
     // Só conquistas que existem, marcadas como concluídas
     conquistas: Object.fromEntries(listaDeConquistas.filter((conquista) => ehObjeto(dados.conquistas) && dados.conquistas[conquista.id] === true).map((conquista) => [conquista.id, true])),
+    // Parte 16: só datas de conquistas que existem, em texto
+    datasDasConquistas: Object.fromEntries(
+      listaDeConquistas
+        .filter((conquista) => ehObjeto(dados.datasDasConquistas) && typeof dados.datasDasConquistas[conquista.id] === 'string' && !Number.isNaN(Date.parse(dados.datasDasConquistas[conquista.id])))
+        .map((conquista) => [conquista.id, dados.datasDasConquistas[conquista.id]]),
+    ),
     estatisticas: {
       partidasJogadas: inteiroNaoNegativo(estatisticas.partidasJogadas),
       monstrosDerrotados: inteiroNaoNegativo(estatisticas.monstrosDerrotados),

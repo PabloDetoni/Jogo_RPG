@@ -271,6 +271,7 @@ export default function ProvedorDoJogo({ children }) {
       noReino: (operacao, ...argumentos) => despachar({ tipo: 'noReino', operacao, argumentos }),
       levarNaPartida: (id, quantidade) => despachar({ tipo: 'levarNaPartida', id, quantidade }),
       alternarPreferencia: (chave) => despachar({ tipo: 'alternarPreferencia', chave }),
+      definirVolume: (chave, valor) => despachar({ tipo: 'definirVolume', chave, valor }),
 
       // Painel de desenvolvimento (só no npm run dev; mexem no save só fora da partida)
       salvarAgora,

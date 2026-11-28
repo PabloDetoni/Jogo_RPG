@@ -3,8 +3,9 @@
 
 // Quanto cada parte toca, pelas Configurações: Música e Som ligam e desligam cada uma; o mudo (tecla M) silencia tudo sem
 // mudar a escolha de cada uma
-export function volumesDasPreferencias({ musica, som, mudo }) {
-  return { musica: !mudo && musica ? 1 : 0, efeitos: !mudo && som ? 1 : 0 }
+export function volumesDasPreferencias({ musica, som, mudo, volumeMusica = 100, volumeSom = 100 }) {
+  // Parte 16: o controle deslizante de cada um (0 a 100) multiplica o volume de sempre
+  return { musica: !mudo && musica ? volumeMusica / 100 : 0, efeitos: !mudo && som ? volumeSom / 100 : 0 }
 }
 
 // A música de cada momento (Parte 13): a calma na Tela inicial, no Reino e nas telas de conta; a de aventura no Mapa,
