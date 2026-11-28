@@ -736,7 +736,8 @@ try {
   await pausa(300)
   const boss = await cena(`({ tipo: c.boss?.tipo, nome: c.boss?.config.nome, x: Math.round(c.boss.x), y: Math.round(c.boss.y), noDominio: c.noDominioDeBoss(c.boss), liderNoDominio: c.noDominioDeBoss(c.lider), blocos: !!c.boss.desenhoEmCodigo?.grafico.visible })`)
   conferir('o Ogro nasce no domínio do fim do mapa, e o Líder está na entrada do domínio', boss.tipo === 'ogro' && boss.noDominio && boss.liderNoDominio, boss)
-  conferir('o Ogro é desenhado em blocos (sem imagem ainda)', boss.blocos, boss)
+  // Parte 18: com a pixel art do Ogro (assets/arte/bichos), a imagem; sem ela, os blocos
+  conferir('o Ogro é desenhado (a pixel art ou os blocos)', boss.blocos || (await cena(`!!c.boss.boneco`)), boss)
   conferir('no domínio do Boss, a barra de vida grande aparece no HUD', await aba.avaliar(`!!document.querySelector('.barra-do-boss')`))
   // Ataque avisado: o pisão perto do Líder, sem Invencível
   // (Parte 8: os golpes do Ogro tiram 70 a 110; o Arqueiro de teste ganha vida de sobra para a conferência não acabar a partida)

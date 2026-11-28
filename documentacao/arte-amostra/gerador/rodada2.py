@@ -531,9 +531,9 @@ def toco():
     return contornar(im)
 
 
-def ponte(em_pe=True):
+def ponte(em_pe=True, comprimento=96):
     # tábuas atravessadas no sentido de quem passa, com os corrimãos dos dois lados
-    l, a = (48, 96) if em_pe else (96, 48)
+    l, a = (48, comprimento) if em_pe else (comprimento, 48)
     im = nova(l, a)
     sombra(im, l / 2, a - 4, l * 0.45, 4)
     for y in range(4, a - 6):
@@ -563,6 +563,55 @@ def ponte(em_pe=True):
                 px(im, ao_longo, e, MADEIRA[1])
                 px(im, ao_longo, a - 1 - e, MADEIRA[1])
     return contornar(im)
+
+
+def penhasco(semente):
+    # a face do penhasco sobre o mar (Parte 19): a beirada de grama em cima, a rocha alaranjada com camadas e a espuma
+    # embaixo; vai na casa de mar logo abaixo da terra (o mapa em leque acaba em penhascos)
+    r = random.Random(semente)
+    im = nova(32, 32)
+    ROCHA = [(108, 62, 40), (150, 92, 56), (190, 128, 78), (220, 162, 104)]
+    for y in range(32):
+        for x in range(32):
+            if y < 3:
+                cor = GRAMA[3] if y < 2 else GRAMA[1]
+            elif y == 3:
+                cor = CONTORNO
+            elif y < 27:
+                faixa = (y - 4) // 5
+                luz = ((x + faixa * 3) % 11) / 11
+                cor = ROCHA[3] if luz < 0.15 else (ROCHA[2] if luz < 0.6 else ROCHA[1])
+                if (y - 4) % 5 == 4:
+                    cor = ROCHA[0]
+            elif y < 29:
+                cor = ROCHA[0]
+            else:
+                cor = AGUA[5] if (x + y + semente) % 3 else AGUA[4]
+            px(im, x, y, cor)
+    for _ in range(4):
+        x, y = r.randrange(32), r.randrange(6, 24)
+        px(im, x, y, ROCHA[0])
+        px(im, x, y + 1, ROCHA[0])
+    # tufinhos pendurados na beirada
+    for x in range(0, 32, 5):
+        px(im, (x + semente) % 32, 4, GRAMA[2])
+    return im
+
+
+def cachoeira(quadro):
+    # a água do rio caindo do penhasco: faixas brancas e azuis descendo (3 quadros) e a espuma embaixo
+    im = nova(32, 32)
+    for y in range(32):
+        for x in range(32):
+            if y >= 28:
+                cor = AGUA[5] if (x + quadro) % 2 else AGUA[4]
+            else:
+                listra = (y - quadro * 4 + (x % 5) * 3) % 12
+                cor = AGUA[5] if listra < 2 else (AGUA[4] if listra < 6 else AGUA[3])
+                if x in (0, 31):
+                    cor = AGUA[2]
+            px(im, x, y, cor)
+    return im
 
 
 def cogumelos():
@@ -602,6 +651,10 @@ pecas['arvore-enorme-96x112'] = arvore(96, 112, 31)
 pecas['pedra-64x48'] = pedra(64, 48, 17)
 pecas['pedra-80x60'] = pedra(80, 60, 23, musgo=True)
 pecas['pedra-96x72'] = pedra(96, 72, 29, musgo=True)
+pecas['rochedo-128x96'] = pedra(128, 96, 37, musgo=True)
+pecas['ponte-em-pe-48x192'] = ponte(True, 192)
+pecas['ponte-deitada-192x48'] = ponte(False, 192)
+pecas['penhasco'] = penhasco(1)
 pecas['toco'] = toco()
 pecas['ponte-em-pe-48x96'] = ponte(True)
 pecas['ponte-deitada-96x48'] = ponte(False)
@@ -610,6 +663,8 @@ pecas['cogumelos-16x16'] = cogumelos()
 for nome, im in pecas.items():
     salvar(nome, im)
 salvar('bloco-agua-animada', quadros_da_agua[0], quadros_da_agua)
+quadros_da_cachoeira = [cachoeira(q) for q in range(3)]
+salvar('cachoeira', quadros_da_cachoeira[0], quadros_da_cachoeira)
 # as 16 beiras (a folha com todas, numerada pela máscara, e cada quadro da espuma)
 beiras = [[beira_dagua(m, q) for m in range(16)] for q in range(3)]
 for q in range(3):
@@ -729,13 +784,16 @@ if JOGO:
         'pedra-pequena': 'pedra-64x48',
         'pedra-media': 'pedra-80x60',
         'pedra-grande': 'pedra-96x72',
-        'ponte-em-pe': 'ponte-em-pe-48x96',
-        'ponte-deitada': 'ponte-deitada-96x48',
+        'ponte-em-pe': 'ponte-em-pe-48x192',
+        'ponte-deitada': 'ponte-deitada-192x48',
+        'pedra-gigante': 'rochedo-128x96',
+        'penhasco': 'penhasco',
     }
     for destino, origem in copias.items():
         pecas[origem].save(os.path.join(JOGO, f'{destino}.png'))
     for q in range(3):
         quadros_da_agua[q].save(os.path.join(JOGO, f'agua-{q + 1}.png'))
+        quadros_da_cachoeira[q].save(os.path.join(JOGO, f'cachoeira-{q + 1}.png'))
         folha = nova(32 * 16, 32)
         for m in range(16):
             folha.paste(beiras[q][m], (m * 32, 0))
