@@ -2,7 +2,7 @@ import * as Phaser from 'phaser'
 import { coresDaArena } from '../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../dados/arte.js'
 import { chaveDaArte, escolherPedra, gramaDaRegiao } from '../regras/arte.js'
-import { retangulosDoTipo } from '../regras/terreno.js'
+import { AGUA, MAR, retangulosDoTipo } from '../regras/terreno.js'
 import { criarSorteio, dentroDaRegiao } from '../regras/mundo.js'
 import { imagemDaArte, texturaDaArte } from './arte.js'
 import { camadas } from './efeitos.js'
@@ -97,12 +97,70 @@ export function desenharFloresta(cena, mapa) {
   const imagens = (nomes) => nomes.map((nome) => imagemDaArte(cena, nome)).filter(Boolean)
   const umaDe = (lista) => lista[Math.floor(sorteio() * lista.length)]
 
-  // A mata fechada: o tile dela no mapa todo, embaixo das regiões; sem ele, o fundo da câmera (a mesma cor, sem desenhar)
+  // Pedaços do chão: cada enfeite vai para o pedaço onde fica o centro dele (a cena esconde os pedaços fora da tela)
+  const pedacos = new Map()
+  const guardar = (objeto, x, y) => {
+    const c = Math.floor(x / tamanhoDoPedaco)
+    const l = Math.floor(y / tamanhoDoPedaco)
+    const chave = `${c},${l}`
+    if (!pedacos.has(chave)) {
+      // Folga: um enfeite pode passar um pouco da beira do pedaço
+      pedacos.set(chave, { objetos: [], visivel: true, x0: c * tamanhoDoPedaco - 200, y0: l * tamanhoDoPedaco - 200, x1: (c + 1) * tamanhoDoPedaco + 200, y1: (l + 1) * tamanhoDoPedaco + 200 })
+    }
+    pedacos.get(chave).objetos.push(objeto)
+    return objeto
+  }
+  // Floresta em leque (Parte 19): o mapa é grande; os retângulos do chão viram pedaços do tamanho dos pedaços da tela,
+  // para a cena esconder o que está longe (TEST-005)
+  const leque = Boolean(mapa.borda)
+  const emPedacos = (r) => {
+    if (!leque) return [r]
+    const lista = []
+    const x0 = r.x - r.largura / 2
+    const y0 = r.y - r.altura / 2
+    for (let x = x0; x < x0 + r.largura; x = (Math.floor(x / tamanhoDoPedaco) + 1) * tamanhoDoPedaco) {
+      const x1 = Math.min(x0 + r.largura, (Math.floor(x / tamanhoDoPedaco) + 1) * tamanhoDoPedaco)
+      for (let y = y0; y < y0 + r.altura; y = (Math.floor(y / tamanhoDoPedaco) + 1) * tamanhoDoPedaco) {
+        const y1 = Math.min(y0 + r.altura, (Math.floor(y / tamanhoDoPedaco) + 1) * tamanhoDoPedaco)
+        lista.push({ x: (x + x1) / 2, y: (y + y1) / 2, largura: x1 - x, altura: y1 - y })
+      }
+    }
+    return lista
+  }
+  const noPedaco = (objeto, x, y) => (leque ? guardar(objeto, x, y) : objeto)
+
+  // A água (Parte 19): o mar em volta do leque e os rios, animada (3 quadros), embaixo de tudo
+  const { largura: larguraDoMapa, altura: alturaDoMapa } = mapa.tamanho
+  if (leque) {
+    const aguas = imagens(arteDaFloresta.agua.quadros)
+    if (aguas.length) {
+      const agua = cena.add.tileSprite(larguraDoMapa / 2, alturaDoMapa / 2, larguraDoMapa, alturaDoMapa, aguas[0].textura).setTileScale(escalaDaArte).setDepth(camadas.manchas - 16)
+      let quadro = 0
+      cena.time.addEvent({
+        delay: arteDaFloresta.agua.msPorQuadro,
+        loop: true,
+        callback: () => {
+          quadro = (quadro + 1) % aguas.length
+          agua.setTexture(aguas[quadro].textura)
+          for (const cachoeira of cena.cachoeiras ?? []) cachoeira.imagem.setTexture(cachoeira.quadros[quadro % cachoeira.quadros.length].textura)
+        },
+      })
+    }
+  }
+
+  // A mata fechada: o tile dela embaixo das regiões; sem ele, o fundo da câmera (a mesma cor, sem desenhar). No leque, só
+  // onde há mata (o resto é água ou chão)
   const mata = imagemDaArte(cena, arteDaFloresta.mata)
-  if (mata) {
-    const { largura, altura } = mapa.tamanho
+  if (leque) {
+    for (const r of retangulosDoTipo(mapa.terreno, 0).flatMap(emPedacos)) {
+      const objeto = mata
+        ? cena.add.tileSprite(r.x, r.y, r.largura, r.altura, mata.textura).setTileScale(escalaDaArte).setTilePosition((r.x - r.largura / 2) / escalaDaArte, (r.y - r.altura / 2) / escalaDaArte)
+        : cena.add.rectangle(r.x, r.y, r.largura, r.altura, cores.mata)
+      guardar(objeto.setDepth(camadas.manchas - 14), r.x, r.y)
+    }
+  } else if (mata) {
     cena.add
-      .tileSprite(largura / 2, altura / 2, largura, altura, mata.textura)
+      .tileSprite(larguraDoMapa / 2, alturaDoMapa / 2, larguraDoMapa, alturaDoMapa, mata.textura)
       .setTileScale(escalaDaArte)
       .setDepth(camadas.manchas - 14)
   }
@@ -119,16 +177,17 @@ export function desenharFloresta(cena, mapa) {
       const chao = texturaDoChao(cena, grama.chaves, sorteio)
       // Floresta grande (Parte 5): a grama cobre só as casas da zona (retângulos do terreno), não a caixa do polígono
       const indice = mapa.regioes.indexOf(regiao)
-      const pedacos = mapa.terreno ? retangulosDoTipo(mapa.terreno, indice + 1) : [{ x: (x0 + x1) / 2, y: (y0 + y1) / 2, largura: x1 - x0, altura: y1 - y0 }]
+      const retangulos = mapa.terreno ? retangulosDoTipo(mapa.terreno, indice + 1).flatMap(emPedacos) : [{ x: (x0 + x1) / 2, y: (y0 + y1) / 2, largura: x1 - x0, altura: y1 - y0 }]
       // (o deslocamento do tile, em px da textura, faz os pedaços vizinhos continuarem o mesmo desenho)
       const escalaDoTile = tamanhoDoTile / chao.lado
-      for (const pedaco of pedacos) {
-        cena.add
+      for (const pedaco of retangulos) {
+        const objeto = cena.add
           .tileSprite(pedaco.x, pedaco.y, pedaco.largura, pedaco.altura, chao.nome)
           .setTilePosition((pedaco.x - pedaco.largura / 2) / escalaDoTile, (pedaco.y - pedaco.altura / 2) / escalaDoTile)
           .setTileScale(escalaDoTile)
           .setTint(grama.tinta)
           .setDepth(camadas.manchas - 12)
+        noPedaco(objeto, pedaco.x, pedaco.y)
       }
     } else if (regiao.poligono) {
       // Floresta grande (Parte 5): o chão é o polígono da zona
@@ -138,19 +197,8 @@ export function desenharFloresta(cena, mapa) {
     }
   }
 
-  // Pedaços do chão: cada enfeite vai para o pedaço onde fica o centro dele
-  const pedacos = new Map()
-  const guardar = (objeto, x, y) => {
-    const c = Math.floor(x / tamanhoDoPedaco)
-    const l = Math.floor(y / tamanhoDoPedaco)
-    const chave = `${c},${l}`
-    if (!pedacos.has(chave)) {
-      // Folga: um enfeite pode passar um pouco da beira do pedaço
-      pedacos.set(chave, { objetos: [], visivel: true, x0: c * tamanhoDoPedaco - 200, y0: l * tamanhoDoPedaco - 200, x1: (c + 1) * tamanhoDoPedaco + 200, y1: (l + 1) * tamanhoDoPedaco + 200 })
-    }
-    pedacos.get(chave).objetos.push(objeto)
-    return objeto
-  }
+  // A beira d'água curva, os penhascos sobre o mar e as cachoeiras (Parte 19)
+  if (leque) desenharBeiras(cena, mapa, guardar, escalaDaArte)
 
   // Manchas de verde mais escuro no chão de cada região (só sem os tiles: a grama já tem as variações dela)
   for (const regiao of mapa.regioes.filter((uma) => !comGrama.has(uma.id))) {
@@ -288,5 +336,66 @@ export function desenharFloresta(cena, mapa) {
     }
   }
 
+  // As pontes sobre os rios (Parte 19): a de tábuas atravessadas, por cima da água e embaixo de quem anda
+  for (const ponte of mapa.pontes ?? []) {
+    const imagem = imagemDaArte(cena, ponte.deitada ? arteDaFloresta.ponte.deitada : arteDaFloresta.ponte.emPe)
+    const objeto = imagem
+      ? cena.add.image(ponte.x, ponte.y, imagem.textura).setScale(escalaDaArte)
+      : cena.add.rectangle(ponte.x, ponte.y, ponte.largura, ponte.altura * 0.75, cores.tronco).setStrokeStyle(3, coresDaArena.contorno)
+    guardar(objeto.setDepth(camadas.manchas - 3), ponte.x, ponte.y)
+  }
+
   cena.pedacosDoChao = [...pedacos.values()]
+}
+
+// As beiras da água (Parte 19). A grade de desenho tem tiles de 40 px (meia casa do terreno); cada canto de tile é
+// terra se alguma casa do terreno que encosta nele não é água. Nos tiles da água com canto de terra vai a beira curva
+// certa (16 jeitos, pelos cantos, como os autotiles do Stardew Valley); no mar logo abaixo da terra, o penhasco; onde
+// o rio encontra o mar, a cachoeira (animada junto com a água).
+function desenharBeiras(cena, mapa, guardar, escala) {
+  const { terreno } = mapa
+  const { colunas, linhas, tipos, celula } = terreno
+  const meio = celula / 2
+  const tipo = (c, l) => (c < 0 || l < 0 || c >= colunas || l >= linhas ? MAR : tipos[l * colunas + c])
+  const ehAgua = (t) => t >= AGUA
+  const vizinhas = (i) => (i % 2 === 0 ? [i / 2 - 1, i / 2] : [(i - 1) / 2])
+  const terraNoCanto = (i, j) => vizinhas(i).some((c) => vizinhas(j).some((l) => !ehAgua(tipo(c, l))))
+  const beira = imagemDaArte(cena, arteDaFloresta.agua.beira)
+  const penhasco = imagemDaArte(cena, arteDaFloresta.agua.penhasco)
+  const cachoeiras = arteDaFloresta.agua.cachoeira.map((nome) => imagemDaArte(cena, nome)).filter(Boolean)
+  cena.cachoeiras = []
+  if (beira) {
+    const textura = cena.textures.get(beira.textura)
+    for (let m = 1; m < 16; m++) if (!textura.has(`m${m}`)) textura.add(`m${m}`, 0, m * 32, 0, 32, 32)
+  }
+  for (let l = 0; l < linhas; l++) {
+    for (let c = 0; c < colunas; c++) {
+      const aqui = tipo(c, l)
+      if (!ehAgua(aqui)) continue
+      // a cachoeira: o rio caindo no mar (a casa de cima é rio)
+      if (aqui === MAR && tipo(c, l - 1) === AGUA && cachoeiras.length) {
+        for (let a = 0; a < 2; a++) {
+          const x = c * celula + a * meio + meio / 2
+          const y = l * celula + meio / 2
+          const imagem = guardar(cena.add.image(x, y, cachoeiras[0].textura).setScale(escala).setDepth(camadas.manchas - 13), x, y)
+          cena.cachoeiras.push({ imagem, quadros: cachoeiras })
+        }
+        continue
+      }
+      for (let b = 0; b < 2; b++) {
+        for (let a = 0; a < 2; a++) {
+          const i = c * 2 + a
+          const j = l * 2 + b
+          const mascara = (terraNoCanto(i, j) ? 1 : 0) | (terraNoCanto(i + 1, j) ? 2 : 0) | (terraNoCanto(i + 1, j + 1) ? 4 : 0) | (terraNoCanto(i, j + 1) ? 8 : 0)
+          if (!mascara) continue
+          const x = i * meio + meio / 2
+          const y = j * meio + meio / 2
+          let objeto
+          if (aqui === MAR && mascara === 3 && penhasco) objeto = cena.add.image(x, y, penhasco.textura)
+          else if (beira) objeto = cena.add.image(x, y, beira.textura, `m${mascara}`)
+          if (objeto) guardar(objeto.setScale(escala).setDepth(camadas.manchas - 13), x, y)
+        }
+      }
+    }
+  }
 }

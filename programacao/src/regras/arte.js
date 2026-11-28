@@ -137,9 +137,16 @@ export function direcaoDoVetor(x, y, anterior = 'baixo', minimo = 0.001) {
 // A pedra de cada tamanho de hitbox; sem a do tamanho, a mais parecida, e por fim "pedra.png"
 export function escolherPedra(chaves, largura) {
   const { pedras, larguraDaPedra } = arteDaFloresta
-  const tamanho = largura >= larguraDaPedra.grande ? 'grande' : largura >= larguraDaPedra.media ? 'media' : 'pequena'
-  const ordem = { pequena: ['pequena', 'media', 'grande'], media: ['media', 'grande', 'pequena'], grande: ['grande', 'media', 'pequena'] }[tamanho]
-  const nomes = [...ordem.map((qual) => chaveDaArte(pedras[qual])), 'pedra']
+  // (Parte 19: a pedra gigante, das que separam as regiões; sem ela, a grande)
+  const tamanho =
+    larguraDaPedra.gigante && largura >= larguraDaPedra.gigante ? 'gigante' : largura >= larguraDaPedra.grande ? 'grande' : largura >= larguraDaPedra.media ? 'media' : 'pequena'
+  const ordem = {
+    pequena: ['pequena', 'media', 'grande'],
+    media: ['media', 'grande', 'pequena'],
+    grande: ['grande', 'media', 'pequena'],
+    gigante: ['gigante', 'grande', 'media', 'pequena'],
+  }[tamanho]
+  const nomes = [...ordem.filter((qual) => pedras[qual]).map((qual) => chaveDaArte(pedras[qual])), 'pedra']
   return nomes.find((nome) => chaves.has(nome)) ?? null
 }
 

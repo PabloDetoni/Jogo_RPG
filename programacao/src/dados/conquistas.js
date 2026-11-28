@@ -18,7 +18,7 @@ export const conquistas = [
   { id: 'quedaDoGuardiao', icone: '👑', nome: 'Queda do chefe', descricao: 'Derrote o chefe da Floresta (o Ogro).', condicao: { tipo: 'estatistica', campo: 'bossesDerrotados', meta: 1 }, recompensa: { ouro: 200 } },
   { id: 'grandeVitoria', icone: '🏆', nome: 'Volta triunfal', descricao: 'Consiga uma Grande Vitória.', condicao: { tipo: 'estatistica', campo: 'grandesVitorias', meta: 1 }, recompensa: { ouro: 100 } },
   { id: 'aServicoDaGuilda', icone: '📜', nome: 'A serviço da Guilda', descricao: 'Entregue 5 missões na Guilda.', condicao: { tipo: 'estatistica', campo: 'missoesEntregues', meta: 5 }, recompensa: { ouro: 150 } },
-  { id: 'explorador', icone: '🧭', nome: 'Explorador', descricao: 'Descubra todas as áreas da Floresta.', condicao: { tipo: 'areas', bioma: 'floresta', meta: 9 }, recompensa: { ouro: 150 } },
+  { id: 'explorador', icone: '🧭', nome: 'Explorador', descricao: 'Descubra todas as áreas da Floresta.', condicao: { tipo: 'areas', bioma: 'floresta', meta: 10 }, recompensa: { ouro: 150 } },
   { id: 'aventureiro', icone: '⭐', nome: 'Aventureiro', descricao: 'Leve um personagem ao nível 10.', condicao: { tipo: 'nivel', meta: 10 }, recompensa: { ouro: 100 } },
   { id: 'mestre', icone: '🌟', nome: 'Mestre', descricao: 'Leve um personagem ao nível 100.', condicao: { tipo: 'nivel', meta: 100 }, recompensa: { ouro: 2000 } },
   { id: 'grupoCompleto', icone: '👥', nome: 'Grupo completo', descricao: 'Tenha as 5 classes como personagens permanentes.', condicao: { tipo: 'classes', meta: 5 }, recompensa: { ouro: 300 } },

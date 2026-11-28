@@ -3,7 +3,7 @@ import { combateDeTeste, mundo } from '../dados/balanceamento.js'
 import { floresta } from '../dados/mundo/floresta.js'
 import { murosDoForte, raioExterno, torresDoForte, troncosDaPalicada } from './acampamento.js'
 import { distanciaAteABorda, gerarObstaculos } from './mundo.js'
-import { beiraDaMata, caixaDoPoligono, criarTerreno, paredesDoTerreno } from './terreno.js'
+import { andavelNoTerreno, beiraDaMata, caixaDoPoligono, caixaDosPoligonos, criarTerreno, paredesDoTerreno, pontesDoRio } from './terreno.js'
 
 // O mapa pronto para a partida (Fase 3): a Floresta, ou a arena de teste da Fase 1 (só no npm run dev).
 // Junta o layout (dados/mundo/) com o que sai das regras: a mata fechada em volta, as árvores e pedras, o ponto
@@ -17,8 +17,15 @@ import { beiraDaMata, caixaDoPoligono, criarTerreno, paredesDoTerreno } from './
 
 function montarFloresta() {
   const config = mundo.obstaculos
-  // Floresta grande (Parte 5): cada zona é um polígono; a caixa em volta dele deixa as contas rápidas
-  const regioes = floresta.regioes.map((regiao) => ({ ...regiao, ...caixaDoPoligono(regiao.poligono) }))
+  // Floresta grande (Parte 5): cada zona é um polígono; a caixa em volta dele deixa as contas rápidas. Floresta em leque
+  // (Parte 19): a zona pode ter várias manchas ("poligonos"), e os Campos são o leque inteiro (a borda)
+  const regioes = floresta.regioes.map((regiao) => {
+    const poligonos = regiao.campos ? [floresta.borda] : regiao.manchas ? regiao.manchas.map((mancha) => mancha.poligono) : [regiao.poligono]
+    return { ...regiao, poligonos, poligono: poligonos[0], ...(poligonos.length > 1 ? caixaDosPoligonos(poligonos) : caixaDoPoligono(poligonos[0])) }
+  })
+  // Os rios e as pontes (Parte 19): a ponte é um retângulo atravessado no rio, onde dá para passar
+  const rios = floresta.rios ?? []
+  const pontes = rios.flatMap((rio) => pontesDoRio(rio, mundo.rio.ponte))
   const livres = [
     ...regioes.map((regiao) => ({ ...regiao.inicio, raio: config.raioLivreDoInicio })),
     { ...floresta.lugarDoChefe, raio: config.raioLivreDoBoss },
@@ -26,9 +33,32 @@ function montarFloresta() {
     ...(floresta.acampamentos ?? []).map((acampamento) => ({ ...acampamento.centro, raio: raioExterno(acampamento) + mundo.acampamento.longeDosOutros })),
   ]
   // A grade do terreno: a mata fechada vira retângulos (as paredes) e a beira dela dá os pontos das copas
-  const terreno = criarTerreno(regioes, floresta.tamanho, floresta.celulaDoTerreno)
-  const mata = paredesDoTerreno(terreno).map((parede) => ({ ...parede, tipo: 'mata' }))
+  const terreno = criarTerreno(regioes, floresta.tamanho, floresta.celulaDoTerreno, { borda: floresta.borda, matas: floresta.matas ?? [], rios, pontes })
+  // As paredes (a mata fechada e, no leque, o rio e o mar)
+  const mata = paredesDoTerreno(terreno)
+  // As árvores e pedras soltas só onde dá para andar em volta (nunca no rio, no mar nem na mata: Parte 19)
+  const folga = config.margem
+  const pisavel = (o) =>
+    [
+      [o.x, o.y],
+      [o.x - o.largura / 2 - folga, o.y - o.altura / 2 - folga],
+      [o.x + o.largura / 2 + folga, o.y - o.altura / 2 - folga],
+      [o.x - o.largura / 2 - folga, o.y + o.altura / 2 + folga],
+      [o.x + o.largura / 2 + folga, o.y + o.altura / 2 + folga],
+    ].every(([x, y]) => andavelNoTerreno(terreno, { x, y }))
+  const perto = (a, b, distancia) => Math.hypot(a.x - b.x, a.y - b.y) < distancia
+  // As pedras gigantes (Parte 19): bloqueiam e separam as regiões; perto delas não nasce outra árvore ou pedra
+  // (nunca no rio, na beira dele nem perto das pontes: todo o círculo em volta, com folga, tem de ser chão)
+  const chaoEmVolta = (o, raio) =>
+    Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2).every((angulo) => andavelNoTerreno(terreno, { x: o.x + Math.cos(angulo) * raio, y: o.y + Math.sin(angulo) * raio }))
+  const gigantes = (floresta.pedrasGigantes ?? [])
+    .map(([x, y]) => ({ x, y, ...mundo.pedraGigante, tipo: 'pedra', gigante: true }))
+    .filter((g) => pisavel(g) && chaoEmVolta(g, Math.max(g.largura, g.altura) + folga * 2))
+    .filter((g) => !pontes.some((ponte) => perto(g, ponte, Math.max(ponte.largura, ponte.altura) + Math.max(g.largura, g.altura))))
   const soltos = gerarObstaculos(regioes, livres, config, floresta.semente)
+    .filter(pisavel)
+    .filter((o) => !gigantes.some((g) => perto(o, g, (Math.max(g.largura, g.altura) + Math.max(o.largura, o.altura)) / 2 + config.passagemMinima)))
+    .filter((o) => !pontes.some((ponte) => perto(o, ponte, Math.max(ponte.largura, ponte.altura))))
   // Acampamentos goblin (Parte 6b): a paliçada vira troncos (paredes) e a fogueira do meio também bloqueia. O forte
   // (Parte 6c) tem muros retos com portões e as torres dos arqueiros nos cantos (as torres são só desenho: o arqueiro
   // fica em cima, parado)
@@ -49,7 +79,9 @@ function montarFloresta() {
     beiraDaMata: beiraDaMata(terreno),
     comCamera: true,
     area: { x: largura / 2, y: altura / 2, largura, altura },
-    obstaculos: [...mata, ...soltos, ...doAcampamento],
+    obstaculos: [...mata, ...gigantes, ...soltos, ...doAcampamento],
+    rios,
+    pontes,
     acampamentos,
     inicio,
     distanciaAteABorda: distanciaAteABorda(inicio, regioes),

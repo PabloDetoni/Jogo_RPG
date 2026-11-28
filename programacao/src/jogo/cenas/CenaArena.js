@@ -336,7 +336,8 @@ export default class CenaArena extends Phaser.Scene {
     const camera = this.cameras.main
     camera.setViewport(0, 0, largura, altura - faixaDeBaixo)
     camera.setBounds(0, 0, this.mapa.tamanho.largura, this.mapa.tamanho.altura)
-    camera.setBackgroundColor(this.mapa.cores.mata)
+    // (no leque, Parte 19: o mar em volta; no mapa antigo, a mata)
+    camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
   }

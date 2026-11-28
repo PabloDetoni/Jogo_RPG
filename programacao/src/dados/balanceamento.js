@@ -103,7 +103,7 @@ export const mundo = {
   obstaculos: {
     espacamento: 300,
     desvio: 55,
-    densidade: { zonaSegura: 0.25, facil: 0.45, media: 0.55, dificil: 0.62, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15 },
+    densidade: { zonaSegura: 0.25, facil: 0.45, media: 0.55, dificil: 0.62, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15, campos: 0.3 },
     arvore: { min: 56, max: 96 },
     pedra: { largura: [70, 120], altura: [50, 90] },
     chanceDePedra: 0.3,
@@ -456,7 +456,7 @@ export const mundo = {
   // típica na região perto dela. Partida típica (PROVISÓRIO): o grupo derruba "fracaoDosMobs" dos mobs da região (os
   // soltos, as matilhas e os acampamentos) e, no domínio do chefe, também o chefe. Arredondado para múltiplos de
   // "arredondar"; o início é de graça; uma parada mais longe nunca custa menos que a de antes.
-  caravana: { fracaoDosMobs: 0.6, arredondar: 5 },
+  caravana: { fracaoDosMobs: 0.4, arredondar: 5 }, // Parte 19: o leque tem 1,5 vez os mobs de antes (0,6 → 0,4 mantém o preço)
   // Bando (Parte 6a): quem começa a perseguir chama os do mesmo bando a até este raio (a matilha do Alfa; na 6b, o
   // acampamento goblin acorda junto)
   // raioProvocado: atacado (ou chamado pelo bando), o mob só desiste do alvo além deste raio (um tiro de longe tem
@@ -472,6 +472,10 @@ export const mundo = {
   // arqueiros nela (lá de cima eles veem e atiram mais longe; ficam parados)
   // folgaDaLeva (Parte 11): quanto cada parte do forte enxerga e persegue para fora da faixa dela; longeDosMuros: onde
   // os goblins de cada parte nascem (longe dos muros e da fogueira)
+  // Floresta em leque (Parte 19): a ponte sobre o rio (comprida de margem a margem; larga para o grupo passar) e a pedra
+  // gigante que separa as regiões (px). PROVISÓRIO.
+  rio: { ponte: { comprido: 320, largo: 160 } },
+  pedraGigante: { largura: 150, altura: 110 },
   forte: { espessura: 40, larguraDoPortao: 170, pedaco: 180, recuoDaTorre: 75, torre: 84, alcanceNaTorre: 1.3, folgaDaLeva: 150, longeDosMuros: 110 },
   acampamento: { tronco: 34, larguraDaEntrada: 140, longeDaFogueira: 95, longeDaPalicada: 85, folgaDoTerritorio: 220, fogueira: 44, longeDosOutros: 200 },
   pacificos: { raioFugindo: 1.3, raioAtacado: 1.8, msFugindoAtacado: 4000, msParadoDepoisDoSusto: 1200 },

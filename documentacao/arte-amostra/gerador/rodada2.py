@@ -531,9 +531,9 @@ def toco():
     return contornar(im)
 
 
-def ponte(em_pe=True, comprimento=96):
+def ponte(em_pe=True, comprimento=96, largo=48):
     # tábuas atravessadas no sentido de quem passa, com os corrimãos dos dois lados
-    l, a = (48, comprimento) if em_pe else (comprimento, 48)
+    l, a = (largo, comprimento) if em_pe else (comprimento, largo)
     im = nova(l, a)
     sombra(im, l / 2, a - 4, l * 0.45, 4)
     for y in range(4, a - 6):
@@ -652,8 +652,8 @@ pecas['pedra-64x48'] = pedra(64, 48, 17)
 pecas['pedra-80x60'] = pedra(80, 60, 23, musgo=True)
 pecas['pedra-96x72'] = pedra(96, 72, 29, musgo=True)
 pecas['rochedo-128x96'] = pedra(128, 96, 37, musgo=True)
-pecas['ponte-em-pe-48x192'] = ponte(True, 192)
-pecas['ponte-deitada-192x48'] = ponte(False, 192)
+pecas['ponte-em-pe-96x256'] = ponte(True, 256, 96)
+pecas['ponte-deitada-256x96'] = ponte(False, 256, 96)
 pecas['penhasco'] = penhasco(1)
 pecas['toco'] = toco()
 pecas['ponte-em-pe-48x96'] = ponte(True)
@@ -784,8 +784,8 @@ if JOGO:
         'pedra-pequena': 'pedra-64x48',
         'pedra-media': 'pedra-80x60',
         'pedra-grande': 'pedra-96x72',
-        'ponte-em-pe': 'ponte-em-pe-48x192',
-        'ponte-deitada': 'ponte-deitada-192x48',
+        'ponte-em-pe': 'ponte-em-pe-96x256',
+        'ponte-deitada': 'ponte-deitada-256x96',
         'pedra-gigante': 'rochedo-128x96',
         'penhasco': 'penhasco',
     }
