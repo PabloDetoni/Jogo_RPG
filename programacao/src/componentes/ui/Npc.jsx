@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import Botao from '../Botao.jsx'
+import { urlDaArte } from '../../arte/indice.js'
 import { npcs } from '../../dados/npcs.js'
 import { pecasDoNpc } from '../../regras/bonecos.js'
 import { falaDaVez } from '../../regras/npcs.js'
@@ -40,7 +41,12 @@ export default function Npc({ id, conhecido, aoConhecer, aoEscolher, aoSair }) {
   return (
     <div className="npc">
       <div className="npc-retrato">
-        <BonecoEmBlocos pecas={pecas} rotulo={`${npc.nome}, ${npc.oficio}`} />
+        {/* Parte 18: o desenho em pixel art do NPC (npc-<id>.png), quando existe; senão, o boneco em blocos */}
+        {urlDaArte(`npc-${id}`) ? (
+          <img className="npc-pixel" src={urlDaArte(`npc-${id}`)} alt={`${npc.nome}, ${npc.oficio}`} />
+        ) : (
+          <BonecoEmBlocos pecas={pecas} rotulo={`${npc.nome}, ${npc.oficio}`} />
+        )}
         <span className="npc-nome">{npc.nome}</span>
         <span className="npc-oficio">{npc.oficio}</span>
       </div>

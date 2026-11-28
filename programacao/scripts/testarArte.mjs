@@ -249,8 +249,9 @@ try {
     return { lobo: desenho(um('lobo')), aranha: desenho(um('aranha')), javali: desenho(um('javali')), cervo: desenho(um('cervo')), boss: desenho(c.boss) }
   })()`)
   conferir('o lobo virou imagem (nome em inglês do PixelLab), sem o desenho em blocos', mobs.lobo?.imagem && !mobs.lobo.quadrado && !mobs.lobo.blocos, mobs.lobo)
-  conferir('a aranha usa a imagem única', mobs.aranha?.imagem && mobs.aranha.anim === 'arte:aranha', mobs.aranha)
-  conferir('o javali e o cervo, sem imagem, são bichos em blocos (Parte 4b), sem o quadrado', !mobs.javali?.imagem && mobs.javali?.blocos && !mobs.javali.quadrado && !mobs.cervo?.imagem && mobs.cervo?.blocos && !mobs.cervo.quadrado, [mobs.javali, mobs.cervo])
+  // Parte 18: a pixel art de verdade (assets/arte/bichos) vem antes da de teste: a aranha e o javali e o cervo têm a deles
+  conferir('a aranha usa uma imagem (a de verdade, da Parte 18, ou a única de teste)', mobs.aranha?.imagem && !mobs.aranha.quadrado, mobs.aranha)
+  conferir('o javali e o cervo usam a pixel art da Parte 18, sem o quadrado nem os blocos', mobs.javali?.imagem && !mobs.javali.quadrado && !mobs.javali.blocos && mobs.cervo?.imagem && !mobs.cervo.quadrado && !mobs.cervo.blocos, [mobs.javali, mobs.cervo])
   conferir('o Boss virou imagem e a coroa de quadradinho sumiu', mobs.boss?.imagem && !(await cena(`c.boss.coroa.visible`)), mobs.boss)
   const boteDoLobo = await cena(`(() => {
     const lobo = c.inimigos.find((i) => i.tipo === 'lobo')

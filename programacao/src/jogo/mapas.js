@@ -92,7 +92,10 @@ export function desenharFloresta(cena, mapa) {
   const sorteio = criarSorteio(mapa.semente + 7)
   const entre = (min, max) => min + (max - min) * sorteio()
   const disponiveis = cena.arte?.disponiveis ?? new Set()
-  const { tamanhoDoTile } = arteDaFloresta
+  const { tamanhoDoTile, escalaDaArte } = arteDaFloresta
+  // (Parte 18) as variações de cada peça que existem na pasta da arte
+  const imagens = (nomes) => nomes.map((nome) => imagemDaArte(cena, nome)).filter(Boolean)
+  const umaDe = (lista) => lista[Math.floor(sorteio() * lista.length)]
 
   // A mata fechada: o tile dela no mapa todo, embaixo das regiões; sem ele, o fundo da câmera (a mesma cor, sem desenhar)
   const mata = imagemDaArte(cena, arteDaFloresta.mata)
@@ -100,7 +103,7 @@ export function desenharFloresta(cena, mapa) {
     const { largura, altura } = mapa.tamanho
     cena.add
       .tileSprite(largura / 2, altura / 2, largura, altura, mata.textura)
-      .setTileScale(tamanhoDoTile / mata.altura)
+      .setTileScale(escalaDaArte)
       .setDepth(camadas.manchas - 14)
   }
 
@@ -162,10 +165,33 @@ export function desenharFloresta(cena, mapa) {
     }
   }
 
+  // Enfeites soltos no chão (Parte 18): cogumelos, pedrinhas, tocos e arbustos, sorteados com a semente do mapa (o chão
+  // não parece um ladrilho repetido). Não bloqueiam; ficam embaixo de quem anda.
+  const enfeites = imagens(arteDaFloresta.enfeites.nomes)
+  if (enfeites.length) {
+    for (const regiao of mapa.regioes) {
+      const quantos = Math.round(((regiao.x1 - regiao.x0) * (regiao.y1 - regiao.y0)) / arteDaFloresta.enfeites.areaPorEnfeite)
+      for (let i = 0; i < quantos; i++) {
+        const x = entre(regiao.x0, regiao.x1)
+        const y = entre(regiao.y0, regiao.y1)
+        if (regiao.poligono && !dentroDaRegiao(regiao, { x, y })) continue
+        const imagem = umaDe(enfeites)
+        guardar(cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.8).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 5), x, y)
+      }
+    }
+  }
+
   // Copas na beira da mata (com a arte, árvores e arbustos)
   const arvore = imagemDaArte(cena, arteDaFloresta.arvore)
   const arbusto = imagemDaArte(cena, arteDaFloresta.arbusto)
+  const daBeira = imagens(arteDaFloresta.arvoresDaBeira)
   const copa = (x, y) => {
+    if (daBeira.length) {
+      // Parte 18: as árvores da arte, na escala única, viradas para um lado ou outro
+      const imagem = umaDe(daBeira)
+      guardar(cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.78).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 4), x, y)
+      return
+    }
     if (arvore || arbusto) {
       const imagem = arbusto && (!arvore || sorteio() < 0.35) ? arbusto : arvore
       const largura = entre(70, 110)
@@ -188,16 +214,25 @@ export function desenharFloresta(cena, mapa) {
   // Árvores e pedras soltas (as hitboxes são os retângulos; o desenho cabe neles)
   cena.copas = []
   const tronco = imagemDaArte(cena, arteDaFloresta.tronco)
+  // Parte 18: a árvore pela largura da hitbox (uma faixa de tamanhos para cada variação)
+  const faixasDeArvore = arteDaFloresta.arvores.map((faixa) => ({ ate: faixa.ate, imagens: imagens(faixa.nomes) })).filter((faixa) => faixa.imagens.length)
+  const arvoreDaLargura = (largura) => {
+    const faixa = faixasDeArvore.find((uma) => largura <= uma.ate) ?? faixasDeArvore.at(-1)
+    return faixa ? umaDe(faixa.imagens) : arvore
+  }
   for (const obstaculo of mapa.obstaculos.filter((um) => um.tipo !== 'mata')) {
     const { x, y, largura, altura } = obstaculo
     if (obstaculo.tipo === 'arvore') {
-      if (arvore) {
-        // O tronco embaixo, na hitbox, e a copa crescendo para cima; a profundidade é a da base (como os bonecos)
+      const desenho = arvoreDaLargura(largura)
+      if (desenho) {
+        // O tronco embaixo, na hitbox, e a copa crescendo para cima; a profundidade é a da base (como os bonecos).
+        // Com a arte da Parte 18, na escala única (sem esticar)
         const base = y + altura / 2
         const imagem = cena.add
-          .image(x, base + 4, arvore.textura)
+          .image(x, base + 4, desenho.textura)
           .setOrigin(0.5, 1)
-          .setScale((largura * arteDaFloresta.larguraDaArvore) / arvore.largura)
+          .setScale(faixasDeArvore.length ? escalaDaArte : (largura * arteDaFloresta.larguraDaArvore) / desenho.largura)
+          .setFlipX(sorteio() < 0.5)
           .setDepth(base)
         guardar(imagem, x, y)
         const meia = imagem.displayWidth * 0.42
@@ -233,8 +268,9 @@ export function desenharFloresta(cena, mapa) {
     const comprida = largura >= altura * 1.8
     const chave = tronco && comprida && sorteio() < 0.5 ? chaveDaArte(arteDaFloresta.tronco) : escolherPedra(disponiveis, largura)
     if (chave) {
-      const folga = arteDaFloresta.folgaDaPedra
-      guardar(cena.add.image(x, y, texturaDaArte(chave)).setDisplaySize(largura * folga, altura * folga).setDepth(camadas.manchas - 2), x, y)
+      // a pedra (ou o tronco) na escala única da arte, com o pé na base da hitbox; profundidade pela base, como as árvores
+      const base = y + altura / 2
+      guardar(cena.add.image(x, base + 6, texturaDaArte(chave)).setOrigin(0.5, 1).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(base), x, y)
       continue
     }
     guardar(cena.add.rectangle(x + 6, y + 8, largura, altura, 0x000000, 0.22).setDepth(camadas.manchas - 3), x, y)

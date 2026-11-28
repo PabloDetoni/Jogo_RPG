@@ -27,6 +27,7 @@
     "testar:celular:publicado": "node scripts/testarCelular.mjs --publicado",
     "conferir:configuracao": "node scripts/conferirConfiguracao.mjs",
     "conferir:equipe": "node scripts/conferirEquipe.mjs",
+    "testar:administracao": "node scripts/testarAdministracao.mjs --tela",
     "pendencias": "node scripts/pendencias.mjs",
     "balanceamento": "node scripts/gerarBalanceamento.js",
     "simular": "node scripts/simular.js"
