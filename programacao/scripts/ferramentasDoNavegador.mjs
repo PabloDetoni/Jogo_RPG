@@ -407,7 +407,8 @@ function criarAba(cdp, nome, pastaDosPrints) {
         const letraPequena = []
         const foraDaTela = []
         const cortados = []
-        const ignorar = '.painel-dev, .painel-dev-mini, .barra-de-teste, .so-leitor, [aria-hidden="true"], .camada-do-mouse'
+        // (o desenho do mapa grande tem zoom e arrastar: o que fica fora da janela dele está fora de propósito)
+        const ignorar = '.painel-dev, .painel-dev-mini, .barra-de-teste, .so-leitor, [aria-hidden="true"], .camada-do-mouse, .mapa-grande-janela'
         for (const e of moldura.querySelectorAll('*')) {
           if (e.closest(ignorar) || !temTexto(e) || !visivel(e)) continue
           const s = getComputedStyle(e)

@@ -369,7 +369,8 @@ async function jogarNoAparelho(aparelho, primeiro) {
   console.log('8. O mapa, a pausa, o mudo e o Q')
   await tocarNoBotaoDoToque('Mapa')
   await pausa(300)
-  conferir('o botão Mapa mostra o mapa inteiro sem pausar', await aba.avaliar(`!!document.querySelector('.mapa-inteiro-do-toque') && !document.querySelector('.janela')`))
+  // Parte 16: o botão Mapa abre o mapa grande (o mesmo do Tab), que não pausa
+  conferir('o botão Mapa mostra o mapa grande sem pausar', await aba.avaliar(`!!document.querySelector('.mapa-grande') && !document.querySelector('.janela')`))
   await telaInteira('Mapa da partida (botão Mapa)')
   await aba.tocarNoBotao('Fechar o mapa')
   await pausa(200)

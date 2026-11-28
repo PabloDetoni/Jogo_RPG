@@ -71,6 +71,9 @@ const casosDeUso = {
   UC43: 'Jogar minijogo do Planalto',
   UC44: 'Viajar de Caravana',
   UC45: 'Conversar com NPC',
+  UC50: 'Entrar como dev',
+  UC54: 'Publicar balanceamento',
+  UC55: 'Criar conteúdo',
 }
 
 const clicar = (texto, comeco = false, seletor = 'button') =>
@@ -350,6 +353,12 @@ try {
   await print('mochila-da-partida', { uc: 'UC36', rf: 'RF41', tela: 'Mochila da partida (I)' })
   await aba.apertar('i')
   await pausa(300)
+  // O mapa grande (Parte 16: Tab), centrado no Líder
+  await aba.apertar('tab')
+  await pausa(700)
+  if (await aba.avaliar(`!!document.querySelector('.mapa-grande')`)) await print('mapa-grande', { uc: 'UC31', rf: 'RF68', tela: 'Mapa grande (Tab)' })
+  await aba.apertar('tab')
+  await pausa(300)
   // O Resumo: a barra de teste termina a partida com Vitória
   if (await clicar('Vitória')) {
     await aba.esperarTela('Resumo', 15000).catch(() => {})
@@ -373,6 +382,25 @@ try {
       })
       await pausa(600)
       await print('resumo-derrota', { uc: 'UC42', rf: 'RF47, RF51', tela: 'Resumo (Derrota)' })
+    }
+  }
+  // A equipe (Parte 15): "Virar equipe (só a tela)" do painel DEV mostra a escolha do modo e a Administração. Sem o SQL
+  // 006 no banco, só as abas que não dependem dele (Balanceamento e Criação) entram nos protótipos.
+  if (await clicar('Virar equipe (só a tela)')) {
+    await aba.esperarTela('Como entrar', 5000).catch(() => {})
+    await pausa(400)
+    await print('escolher-modo', { uc: 'UC50', rf: 'RF64', tela: 'Como entrar (só a equipe)' })
+    await passo('Entrar como dev', true)
+    await pausa(500)
+    await irPara('administracao')
+    await pausa(800)
+    if (await abaChamada('Balanceamento')) {
+      await pausa(600)
+      await print('administracao-balanceamento', { uc: 'UC54', rf: 'RF66', tela: 'Administração: Balanceamento' })
+    }
+    if (await abaChamada('Criação')) {
+      await pausa(2000) // o Ateliê abre dentro da aba
+      await print('administracao-criacao', { uc: 'UC55', rf: 'RF67', tela: 'Administração: Criação com o Ateliê' })
     }
   }
   console.log(`${tirados.length} prints em ${PASTA}`)
