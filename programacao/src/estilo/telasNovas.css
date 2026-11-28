@@ -1,0 +1,107 @@
+/* Parte 16 (28/11/2026): o mapa grande (Tab), o botão do mudo no HUD, o Salão da Glória e as Configurações novas e os
+   botões do canto. Só aparência. */
+
+/* ---------- O botão do mudo no HUD (o HUD não pega o clique; só este botão) ---------- */
+.hud-botao-do-som {
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  font: inherit;
+  font-weight: bold;
+}
+
+/* ---------- O mapa grande ---------- */
+.mapa-grande {
+  position: absolute;
+  inset: 4cqh 6cqw 6cqh;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  padding: 0.7em;
+  background: rgb(10 14 22 / 0.94);
+  border: 0.2cqw solid #f0a000;
+  border-radius: 0.5cqw;
+  color: #fff6d8;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+}
+
+.mapa-grande-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+}
+
+.mapa-grande-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+}
+
+.mapa-grande-botoes .botao {
+  min-width: 2.4em;
+}
+
+.mapa-grande-janela {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  cursor: grab;
+  touch-action: none;
+}
+
+.mapa-grande-janela:active {
+  cursor: grabbing;
+}
+
+.mapa-grande-desenho {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+
+.mapa-grande-desenho canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.voce-esta-aqui {
+  position: absolute;
+  translate: -50% calc(-100% - 6px);
+  scale: calc(1 / var(--escala, 1));
+  transform-origin: 50% 100%;
+  padding: 0.1em 0.5em;
+  border: 1px solid #f0a000;
+  border-radius: 0.3em;
+  background: #a80000;
+  color: #fff;
+  font-weight: bold;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.voce-esta-aqui::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  translate: -50% 0;
+  border: 6px solid transparent;
+  border-top-color: #f0a000;
+  border-bottom: 0;
+}
+
+.mapa-grande-dica {
+  margin: 0;
+  opacity: 0.85;
+  font-size: max(0.85em, var(--letra-minima, 0px));
+}

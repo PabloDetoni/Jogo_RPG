@@ -390,7 +390,7 @@ async function jogarNoAparelho(aparelho, primeiro) {
   await aba.tocarNoBotao(mudoAntes.includes('Ligar o som') ? 'Ligar o som' : 'Mudo')
   await pausa(200)
   const mudoDepois = await aba.avaliar(`document.querySelector('.toque-mais')?.textContent ?? ''`)
-  conferir('"Mudo (M)" no "Mais" liga e desliga o mudo', mudoAntes.includes('Mudo (M)') !== mudoDepois.includes('Mudo (M)'), { mudoAntes, mudoDepois })
+  conferir('"Mudo" no "Mais" liga e desliga o mudo', mudoAntes.includes('Ligar o som') !== mudoDepois.includes('Ligar o som'), { mudoAntes, mudoDepois })
   await telaInteira('Partida com o "Mais" aberto')
   await aba.tocarNoBotao('Voltar ao Reino (Q)')
   await pausa(400)

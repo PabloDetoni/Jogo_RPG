@@ -13,7 +13,7 @@ import { musicaDaTela } from '../../regras/som.js'
 import { montarGrupoDaPartida } from '../../regras/grupoDaPartida.js'
 import BarraDeTeste from './BarraDeTeste.jsx'
 import HudDaPartida, { AvisosDaPartida } from './HudDaPartida.jsx'
-import { MapaInteiro } from './Minimapa.jsx'
+import { MapaGrande, MapaInteiro } from './Minimapa.jsx'
 import MochilaNaPartida from './MochilaNaPartida.jsx'
 import { itensDaJanela } from '../../regras/itensNaPartida.js'
 import { useGradeComMao } from '../../componentes/ui/useGradeComMao.js'
@@ -208,19 +208,25 @@ export default function Partida() {
     [ponte],
   )
 
-  // O mapa inteiro sem pausar (Parte 14: o botão Mapa do toque; na pausa ele aparece sempre)
-  const [mapaAberto, setMapaAberto] = useState(false)
+  // O mapa grande (Parte 16: Tab, ou o botão Mapa do toque): uma janela que não pausa (Esc e Tab fecham)
+  const mapaAberto = janelas.at(-1) === 'mapaDaPartida'
 
-  // O que as teclas fazem, também pelos botões de toque (Parte 14): Tab abre e fecha a mochila (com outra janela por
-  // cima, nada); Q só sem janela aberta (a mochila não conta); F abre o aviso da fuga e, com ele aberto, confirma.
+  // O que as teclas fazem, também pelos botões de toque (Parte 14). Parte 16: Tab abre e fecha o mapa grande; a tecla
+  // das aspas (em cima do Tab) ou I, a mochila (com outra janela por cima, nada); Q só sem janela aberta (a mochila e o
+  // mapa não contam); F abre o aviso da fuga e, com ele aberto, confirma.
   const comandos = useMemo(() => {
-    const bloqueiam = () => atual.current.janelas.filter((janela) => janela !== 'mochilaDaPartida')
+    const bloqueiam = () => atual.current.janelas.filter((janela) => janela !== 'mochilaDaPartida' && janela !== 'mapaDaPartida')
+    const alternar = (janela) => {
+      const abertas = atual.current.janelas
+      if (abertas.at(-1) === janela) acoes.fecharJanela()
+      else if (abertas.length === 0) acoes.abrirJanela(janela)
+      else if (abertas.length === 1 && ['mochilaDaPartida', 'mapaDaPartida'].includes(abertas[0])) {
+        acoes.fecharJanela()
+        acoes.abrirJanela(janela)
+      }
+    }
     return {
-      mochila: () => {
-        const abertas = atual.current.janelas
-        if (abertas.at(-1) === 'mochilaDaPartida') acoes.fecharJanela()
-        else if (abertas.length === 0) acoes.abrirJanela('mochilaDaPartida')
-      },
+      mochila: () => alternar('mochilaDaPartida'),
       retorno: () => {
         if (bloqueiam().length === 0) ponte.avisar('comando', { tipo: 'alternarRetorno' })
       },
@@ -230,7 +236,7 @@ export default function Partida() {
         else if (bloqueiam().length === 0 && !fugindo && agora) acoes.pedirFuga(agora.custoDaFuga)
       },
       pausar: () => acoes.esc(),
-      mapa: () => setMapaAberto((aberto) => !aberto),
+      mapa: () => alternar('mapaDaPartida'),
       mudo: () => acoes.alternarPreferencia('mudo'),
     }
   }, [ponte, acoes])
@@ -240,8 +246,15 @@ export default function Partida() {
       if (evento.ctrlKey || evento.altKey || evento.metaKey) return
       const tecla = evento.key.toLowerCase()
       const mochila = atual.current.janelas.at(-1) === 'mochilaDaPartida'
-      // Tab nunca troca o foco da página na partida
+      const digitando = evento.target instanceof HTMLElement && evento.target.matches('input, textarea, select')
+      // Tab nunca troca o foco da página na partida: abre e fecha o mapa grande (Parte 16)
       if (tecla === 'tab') {
+        evento.preventDefault()
+        if (!evento.repeat) comandos.mapa()
+        return
+      }
+      // A mochila: a tecla em cima do Tab (no teclado brasileiro, a das aspas) ou o I
+      if (!digitando && (evento.code === 'Backquote' || tecla === 'i')) {
         evento.preventDefault()
         if (!evento.repeat) comandos.mochila()
         return
@@ -264,6 +277,7 @@ export default function Partida() {
       <HudDaPartida
         situacao={situacao}
         mudo={estado.preferencias.mudo}
+        aoMudo={comandos.mudo}
         bioma={bioma}
         // Só no npm run dev (RF61): clicar no minimapa teletransporta o grupo
         aoTeletransportar={ferramentas ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
@@ -271,10 +285,10 @@ export default function Partida() {
       <AvisosDaPartida situacao={situacao} mensagens={mensagens} />
       {/* Na pausa, o mapa inteiro com a névoa do que não foi descoberto (Parte 5); no toque, também pelo botão Mapa */}
       {pausado && situacao?.minimapa && <MapaInteiro bioma={bioma} minimapa={situacao.minimapa} />}
-      {!pausado && mapaAberto && situacao?.minimapa && <MapaInteiro bioma={bioma} minimapa={situacao.minimapa} aoFechar={() => setMapaAberto(false)} />}
+      {mapaAberto && situacao?.minimapa && <MapaGrande bioma={bioma} minimapa={situacao.minimapa} aoFechar={acoes.fecharJanela} />}
       <BarraDeTeste ponte={ponte} situacao={situacao} />
       {toque && (
-        <ControlesDeToque ponte={ponte} situacao={situacao} mudo={estado.preferencias.mudo} comandos={comandos} ativo={janelas.length === 0 && carregado && !mapaAberto} />
+        <ControlesDeToque ponte={ponte} situacao={situacao} mudo={estado.preferencias.mudo} comandos={comandos} ativo={janelas.length === 0 && carregado} />
       )}
       {mochilaAberta && (
         <MochilaNaPartida

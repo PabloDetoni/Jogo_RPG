@@ -152,7 +152,7 @@ describe('o que cada tela mostra', () => {
       expect(html).toContain(`>${botao}</button>`)
     }
     expect(html).toContain('>Testar foco</button>')
-    expect(html).toContain('Q volta ao Reino · F foge · M muta')
+    expect(html).toContain('Q volta ao Reino · F foge · Esc pausa')
   })
 
   it('aviso da fuga: custo, F de novo para confirmar e Esc para cancelar (RF46)', () => {
@@ -267,7 +267,7 @@ describe('telas de acesso com contas (Fase 2)', () => {
 describe('HUD completo da partida (TASK-049)', () => {
   it('tempo, pontos, ouro, custo da fuga, em combate, foco, mudo e o lugar do minimapa', () => {
     const html = renderToString(<HudDaPartida situacao={situacao} mudo />).replace(/<!-- -->/g, '')
-    for (const texto of ['Tempo', '02:15', 'Pontos', '340', 'Ouro', '85', 'Fuga (F): ', '12%', '10 de ouro', 'Em combate', 'Foco!', 'Mudo (M)', 'Minimapa', 'Região: —']) {
+    for (const texto of ['Tempo', '02:15', 'Pontos', '340', 'Ouro', '85', 'Fuga (F): ', '12%', '10 de ouro', 'Em combate', 'Foco!', '🔇 Mudo', 'Minimapa', 'Região: —']) {
       expect(html).toContain(texto)
     }
     expect(html).toContain('IA média')

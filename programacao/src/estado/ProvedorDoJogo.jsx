@@ -158,16 +158,11 @@ export default function ProvedorDoJogo({ children }) {
     salvarPreferencias(armazenamento, estado.preferencias)
   }, [armazenamento, estado.preferencias])
 
-  // Esc funciona em qualquer tela. M liga e desliga o mudo a qualquer momento, até em combate (RF18),
-  // menos enquanto se digita num campo de texto (o "m" de um e-mail não pode mutar o jogo).
+  // Esc funciona em qualquer tela. Parte 16: a tecla M deixou de ser o mudo (o mudo fica nas Configurações e no botão
+  // pequeno do HUD da partida).
   useEffect(() => {
     function aoApertarTecla(evento) {
       if (evento.key === 'Escape') despachar({ tipo: 'esc' })
-      const digitando = evento.target instanceof HTMLElement && evento.target.matches('input, textarea, select, [contenteditable="true"]')
-      const comAtalho = evento.ctrlKey || evento.altKey || evento.metaKey
-      if (evento.key.toLowerCase() === 'm' && !digitando && !comAtalho && !evento.repeat) {
-        despachar({ tipo: 'alternarPreferencia', chave: 'mudo' })
-      }
     }
     window.addEventListener('keydown', aoApertarTecla)
     return () => window.removeEventListener('keydown', aoApertarTecla)

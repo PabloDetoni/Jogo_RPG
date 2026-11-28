@@ -86,7 +86,7 @@ export default function Configuracoes() {
         </Botao>
       </div>
       <Botao selecionado={preferencias.mudo} onClick={() => acoes.alternarPreferencia('mudo')}>
-        Mudo (tecla M): {preferencias.mudo ? 'sim' : 'não'}
+        Mudo: {preferencias.mudo ? 'sim' : 'não'}
       </Botao>
 
       <h3>Tela</h3>

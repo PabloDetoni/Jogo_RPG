@@ -2,17 +2,18 @@
 // nas Configurações. Os números exatos (taxa, preços) ficam nas próprias telas; aqui, só o jeito de jogar.
 
 export const controlesDoJogo = [
-  { teclas: ['W', 'A', 'S', 'D'], acao: 'Andar' },
+  { teclas: ['W', 'A', 'S', 'D'], acao: 'Andar (as setas também andam)' },
   { teclas: ['Mouse'], acao: 'Mirar' },
   { teclas: ['Clique'], acao: 'Atacar. Arqueiro: segure para puxar o arco (vai mais longe, mais rápido e bate mais forte) e solte para atirar' },
   { teclas: ['Espaço'], acao: 'Esquivar (só o Líder): para onde anda; parado, para a mira' },
   { teclas: ['1', '2', '3'], acao: 'Habilidades (gastam mana e têm recarga)' },
   { teclas: ['E'], acao: 'Pegar o item do chão perto do Líder' },
-  { teclas: ['Tab'], acao: 'Abrir a mochila no meio da tela (o jogo não pausa, mas o Líder fica parado). Clique pega a pilha, botão direito a metade; clique fora joga no chão. Com o mouse num consumível: E usa no Líder, R no aliado que mais precisa' },
+  { teclas: ['Tab'], acao: 'Abrir o mapa grande, com "você está aqui": roda do mouse ou + e − dão zoom, e dá para arrastar (o jogo não pausa)' },
+  { teclas: ["'", 'I'], acao: 'Abrir a mochila (a tecla em cima do Tab, das aspas, ou o I; o jogo não pausa, mas o Líder fica parado). Clique pega a pilha, botão direito a metade; clique fora joga no chão. Com o mouse num consumível: E usa no Líder, R no aliado que mais precisa' },
   { teclas: ['Q'], acao: 'Voltar ao Reino: 15 s de contagem fora de combate, só com a taxa normal (Q de novo cancela)' },
   { teclas: ['F'], acao: 'Fugir: 5 s, mesmo em combate, pagando uma parte do ouro (não se cancela)' },
   { teclas: ['Esc'], acao: 'Fechar a janela aberta; na partida, pausar (fora de combate); nas telas, voltar' },
-  { teclas: ['M'], acao: 'Ligar e desligar o som' },
+  { teclas: ['Mudo'], acao: 'O botão pequeno do HUD da partida, ou as Configurações, ligam e desligam o som' },
 ]
 
 export const regrasDoJogo = [

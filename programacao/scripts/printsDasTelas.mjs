@@ -345,10 +345,10 @@ try {
     await pausa(1300)
     await print('partida-chefe-ogro', { uc: 'UC34', rf: 'RF39', tela: 'Partida: o chefe Ogro' })
   }
-  await aba.apertar('tab')
+  await aba.apertar('i')
   await pausa(400)
-  await print('mochila-da-partida', { uc: 'UC36', rf: 'RF41', tela: 'Mochila da partida (Tab)' })
-  await aba.apertar('tab')
+  await print('mochila-da-partida', { uc: 'UC36', rf: 'RF41', tela: 'Mochila da partida (I)' })
+  await aba.apertar('i')
   await pausa(300)
   // O Resumo: a barra de teste termina a partida com Vitória
   if (await clicar('Vitória')) {

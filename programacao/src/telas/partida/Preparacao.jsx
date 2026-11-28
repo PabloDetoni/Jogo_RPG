@@ -117,7 +117,7 @@ function MochilaDaPartida() {
     <div className="mochila-da-preparacao">
       <h2>Mochila da partida</h2>
       <Barra fracao={peso / Math.max(1, capacidade)} texto={`Peso ${peso} de ${capacidade}`} alerta={peso >= capacidade} rotulo="Peso da mochila da partida" />
-      <p className="nota">A capacidade vem da Força de quem vai; o que for coletado na partida também ocupa. Na partida, Tab abre a mochila.</p>
+      <p className="nota">A capacidade vem da Força de quem vai; o que for coletado na partida também ocupa. Na partida, a tecla das aspas (em cima do Tab) ou I abre a mochila.</p>
       <div className="duas-grades">
         <Painel titulo="Mochila do Reino" className="grade-da-preparacao">
           <GradeDeItens

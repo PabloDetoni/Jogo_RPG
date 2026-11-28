@@ -49,7 +49,7 @@ export default function ControlesDeToque({ ponte, situacao, mudo, comandos, ativ
               {situacao.fuga ? 'Fugindo...' : `Fugir (F) · ${situacao.custoDaFuga.taxa}%`}
             </button>
             <button type="button" role="menuitem" className="toque-mais-item" onClick={() => comandos.mudo()}>
-              {mudo ? 'Ligar o som (M)' : 'Mudo (M)'}
+              {mudo ? 'Ligar o som' : 'Mudo'}
             </button>
           </div>
         )}

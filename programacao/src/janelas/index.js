@@ -15,5 +15,6 @@ export const componentesDasJanelas = {
   comoJogar: ComoJogar,
   confirmarFuga: ConfirmarFuga,
   mochilaDaPartida: desenhadaPelaPartida,
+  mapaDaPartida: desenhadaPelaPartida, // Parte 16: o mapa grande (Tab), que não pausa
   ajuda: Ajuda, // o "?" de cada tela (Fase 4.5)
 }

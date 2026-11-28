@@ -5,7 +5,7 @@ import { nomeDoNivelDaIA } from '../../regras/nivelDaIA.js'
 import { useJogo } from '../../estado/contexto.js'
 import { ferramentasDeDevLigadas } from '../../regras/administracao.js'
 
-const teclas = 'WASD anda · mouse mira · clique ataca · 1 2 3 habilidades · Espaço esquiva · Q volta ao Reino · F foge · M muta · Esc pausa'
+const teclas = 'WASD ou setas anda · mouse mira · clique ataca · 1 2 3 habilidades · Espaço esquiva · Tab mapa · \' ou I mochila · Q volta ao Reino · F foge · Esc pausa'
 
 // Barra de TESTE da arena (Fase 1). Fica numa faixa embaixo, fora da área jogável (ninguém anda embaixo dela).
 // Os botões de teste existem só no npm run dev; no jogo publicado (npm run build, Vercel) a faixa mostra só as teclas.

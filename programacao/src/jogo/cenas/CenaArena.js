@@ -239,6 +239,11 @@ export default class CenaArena extends Phaser.Scene {
       habilidade2: 'TWO',
       habilidade3: 'THREE',
       interagir: 'E',
+      // Parte 16: as setas também andam
+      setaCima: 'UP',
+      setaBaixo: 'DOWN',
+      setaEsquerda: 'LEFT',
+      setaDireita: 'RIGHT',
     })
     // Clique: o ataque da classe. O Arqueiro (ajustes de 14/10) puxa o arco enquanto segura e atira ao soltar
     this.input.on('pointerdown', (ponteiro) => {
@@ -873,8 +878,9 @@ export default class CenaArena extends Phaser.Scene {
       this.toque.pedidos.length = 0 // o mesmo com os botões de toque
       return
     }
-    let dx = (this.teclas.direita.isDown ? 1 : 0) - (this.teclas.esquerda.isDown ? 1 : 0)
-    let dy = (this.teclas.baixo.isDown ? 1 : 0) - (this.teclas.cima.isDown ? 1 : 0)
+    const t = this.teclas
+    let dx = (t.direita.isDown || t.setaDireita.isDown ? 1 : 0) - (t.esquerda.isDown || t.setaEsquerda.isDown ? 1 : 0)
+    let dy = (t.baixo.isDown || t.setaBaixo.isDown ? 1 : 0) - (t.cima.isDown || t.setaCima.isDown ? 1 : 0)
     // O joystick do toque (Parte 14) vale quando nenhuma tecla de andar está apertada
     if (this.modoToque && !dx && !dy) {
       dx = this.toque.mover.x

@@ -1277,7 +1277,7 @@ try {
   conferir(
     'HUD: tempo, pontos, ouro, custo da fuga, "Fora de combate", som e o lugar do minimapa e da região',
     // A região fica embaixo do minimapa só com o nome (na arena, "Arena de teste"); "Região: ..." vai na dica do mouse
-    ['Tempo', 'Pontos', 'Ouro', 'Fuga (F)', 'Fora de combate', 'Som (M)', 'Minimapa'].every((t) => hudCompleto.includes(t)) &&
+    ['Tempo', 'Pontos', 'Ouro', 'Fuga (F)', 'Fora de combate', '🔊 Som', 'Minimapa'].every((t) => hudCompleto.includes(t)) &&
       (await avaliar(`(document.querySelector('.hud-regiao')?.title ?? '').startsWith('Região: ')`)),
     hudCompleto.replace(/\n/g, ' · '),
   )
@@ -1601,15 +1601,15 @@ try {
   conferir('a barra mostra as decisões do foco, e eles quase não erram (≤ 20%)', foco.decisoes >= 4 && foco.erros / foco.decisoes <= 0.2 && /Foco: \d+ erros? em \d+ decisões/.test(await textoDe('.barra-de-teste')), foco)
   await print('44-foco')
 
-  console.log('32. Tecla M: mudo a qualquer momento, até em combate (RF18)')
+  console.log('32. O botão do mudo no HUD: a qualquer momento, até em combate (RF18; Parte 16, a tecla M deixou de ser o mudo)')
   conferir('o teste do foco deixou o grupo em combate', await cena(`c.emCombate`))
-  await apertar('m')
+  await avaliar(`(document.querySelector('.hud-botao-do-som').click(), true)`)
   await pausa(200)
-  conferir('M liga o mudo: o HUD mostra "Mudo (M)" e a preferência fica salva', (await textoDe('.hud')).includes('Mudo (M)') && (await preferenciasSalvas()).mudo === true)
+  conferir('o botão liga o mudo: o HUD mostra "Mudo" e a preferência fica salva', (await textoDe('.hud')).includes('🔇 Mudo') && (await preferenciasSalvas()).mudo === true)
   await print('45-mudo')
-  await apertar('m')
+  await avaliar(`(document.querySelector('.hud-botao-do-som').click(), true)`)
   await pausa(200)
-  conferir('M de novo desliga', (await textoDe('.hud')).includes('Som (M)') && (await preferenciasSalvas()).mudo === false)
+  conferir('o botão de novo desliga', (await textoDe('.hud')).includes('🔊 Som') && (await preferenciasSalvas()).mudo === false)
 
   console.log('33. Crítico: número amarelo e mensagem no HUD')
   await cena(`(c.lider.chanceDeCritico = 1, true)`)
