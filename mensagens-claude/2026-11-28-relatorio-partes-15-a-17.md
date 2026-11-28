@@ -6,11 +6,11 @@ Escrito para: o Pablo (o técnico) e, na seção 11, o grupo (Uener e Lucas).
 
 A Administração está pronta no jogo: dono e ADMs com título, a escolha "Jogar normalmente" ou "Entrar como dev", o modo dev de teste e as 8 abas. **Ela só passa a funcionar de verdade depois do SQL 006, que ainda não foi rodado** (conferi no banco: não existem as tabelas nem as funções). O Claude do chat roda o SQL 006. Sem ele, o jogo funciona igual para todo mundo: ninguém vira equipe.
 A Parte 16 trouxe o Salão da Glória com pódio e cartões, as Configurações com interruptores e volume, os botões do canto com os símbolos e as teclas novas (Tab é o mapa grande, a mochila vai para as aspas ou o I, as setas andam e o M não é mais o mudo).
-A Parte 17 é uma amostra de pixel art que está fora do jogo e espera a sua aprovação. {{PUBLICADO}}
+A Parte 17 é uma amostra de pixel art que está fora do jogo e espera a sua aprovação. As Partes 15 e 16 estão publicadas em https://jogo-rpg-six.vercel.app (`8e6b9da` no `main`).
 
 Páginas do grupo:
-- Parte 15: {{PAGINA15}}
-- Parte 16: {{PAGINA16}}
+- Parte 15: https://claude.ai/artifact/WqEqQxZB5j4fEBKHsN3zPh
+- Parte 16: https://claude.ai/artifact/4rgrojuvEsDy3FAVSJE6QN
 - Parte 17: https://claude.ai/artifact/YCWbMLJ49hpJ8aH96BCZL4
 
 As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma.
@@ -21,8 +21,8 @@ As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma
 |---|---|
 | Etapas 1 a 9, Fase 4.5, visual novo, Reino e Mapa em camadas | ✔ |
 | Partes 0 a 14 (até o celular) | ✔ publicadas |
-| Parte 15 (Administração) | ✔ programada e {{P15}}; **falta rodar o SQL 006** (Claude do chat) |
-| Parte 16 (telas e teclas) | ✔ {{P16}} |
+| Parte 15 (Administração) | ✔ programada e publicada (`8e6b9da`); **falta rodar o SQL 006** (Claude do chat) |
+| Parte 16 (telas e teclas) | ✔ publicada (`8e6b9da`) |
 | Parte 17 (amostra de pixel art) | ✔ feita, fora do jogo, esperando a sua aprovação |
 | Fase 5 (testes, protótipos, DOC-006) | protótipos refeitos com as telas novas |
 | Fase 6 (entrega, 03/12) | falta |
@@ -74,7 +74,21 @@ As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma
 |---|---|
 | Unitários (Vitest) | 1.121 de 1.121 |
 | Lint e build | ok (o Ateliê já montado ficou fora do lint) |
-{{TABELA}}
+| Floresta | 109 de 109 (o passo 10 agora usa um aliado de pé: caído não volta, de propósito) |
+| Reino | 86 de 86 |
+| Paredes | 12 de 12 |
+| Botões | 54 de 54 (a Administração fica fora: o convidado volta ao Reino) |
+| Camadas | 34 de 34 |
+| Arte | 39 de 39 |
+| Som | 30 de 30 (o mudo pelas Configurações) |
+| Celular, no computador | 197 de 197, depois de três ajustes: o botão Mapa abre o mapa grande; em 640 × 360, o "?", o Salão e a Mochila da Preparação mudaram de lugar no toque; e o que fica fora da janela do mapa por causa do zoom não conta como cortado |
+| Arena (`testar:navegador`) | **184 de 191**: as mesmas 7 falhas da Parte 14 (ver a seção 8) |
+| Contas | 52 de 52 no computador e 54 de 54 no site. O roteiro passou a aceitar o pódio: com até 3 jogadores não há tabela, e a própria conta tem o selo "você" |
+| Celular, no site | 168 de 168 |
+| Site como convidado | 11 de 11 |
+| Configuração (Supabase e Vercel) | ok, e o site está com o último `main` |
+| Protótipos | 60 prints no tema claro, 60 no escuro e 60 no celular, nada cortado |
+| A Administração com o banco | **não testada**: o SQL 006 ainda não foi rodado. As abas Balanceamento e Criação, que não dependem do banco, foram conferidas nos prints |
 
 ## 5. Teste para o Pablo
 
@@ -129,7 +143,7 @@ As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma
 
 ## 7. Pendências
 
-**Comigo:** {{PENDENCIAS_MINHAS}}
+**Comigo:** nada, até o SQL 006 rodar. Depois dele: rodar o `npm run conferir:equipe` (pede as senhas abaixo) e testar a Administração de verdade (as abas que usam o banco só foram conferidas com a mensagem de "falta o SQL 006").
 
 **Com o Claude do chat:** rodar o `programacao/supabase/006_administracao.sql` (passo J do [Supabase_passo_a_passo.md](../documentacao/Supabase_passo_a_passo.md)). Depois, eu rodo o `npm run conferir:equipe`.
 
@@ -146,7 +160,7 @@ As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma
 ## 8. Problemas conhecidos e riscos
 
 - **Sem o SQL 006**, as abas da Administração que usam o banco dizem "A Administração ainda não está no banco: falta rodar o supabase/006_administracao.sql". O jogo comum não muda.
-- {{ARENA}}
+- **A arena (`testar:navegador`) dá 184 de 191**: são as mesmas 7 falhas da Parte 14, que também aparecem no `main` antigo. O Edge fica lento no roteiro longo (cai para uns 14 FPS), e as conferências de tempo falham. Não é das Partes 15 e 16.
 - **O código de 6 dígitos não foi testado com um app autenticador de verdade**, porque não dá para ler o QR daqui. Ele usa o próprio cadastro do Supabase.
 
 ## 9. Perguntas
@@ -159,7 +173,7 @@ As páginas são privadas; para mostrar ao grupo, use o botão Share de cada uma
 
 Rodar o `conferir:equipe` depois do SQL 006 e esperar a próxima mensagem (Fase 6: a entrega em 03/12).
 
-**Commits:** {{COMMITS}}
+**Commits:** `cc35928`, `bf3e834`, `db2fc92` (Parte 15); `915fe5d`, `8475e45` (Parte 16); `bc79a67` (Parte 17); `3b0dc25` (documentação e o código de 6 dígitos); `602fdbe` (roteiros e o toque em 640 × 360); `b6e4acc` (protótipos); `8e6b9da` (merge no `main`).
 
 ## 11. Para o grupo (Uener e Lucas)
 

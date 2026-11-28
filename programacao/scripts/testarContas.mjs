@@ -407,7 +407,9 @@ try {
     await aba1.clicar(nomeDaAba)
     await aba1.esperar(`!document.body.innerText.includes('Carregando o ranking')`, `a aba ${nomeDaAba} carregar`, 15000)
     const texto = await aba1.texto()
-    conferir(`aba "${nomeDaAba}" carrega sem login`, (texto.includes('Jogador') || texto.includes('Ninguém no ranking')) && !texto.includes('Tentar de novo'))
+    // Parte 16: com até 3 jogadores, todos ficam no pódio (sem a tabela)
+    const temPodio = await aba1.avaliar(`!!document.querySelector('.podio-lugar')`)
+    conferir(`aba "${nomeDaAba}" carrega sem login`, (texto.includes('Jogador') || texto.includes('Ninguém no ranking') || temPodio) && !texto.includes('Tentar de novo'))
     if (nomeDaAba === 'Por classe') {
       conferir('a aba "Por classe" tem a escolha da classe', await aba1.temBotao('Sacerdote', true))
       await aba1.clicar('Sacerdote')
@@ -506,7 +508,8 @@ try {
   await aba1.print('04-minhas-partidas')
   await aba1.clicar('Melhores pontuações')
   await aba1.esperar(`!document.body.innerText.includes('Carregando o ranking')`, 'o ranking', 15000)
-  const destaque = await aba1.avaliar(`document.querySelector('.linha-minha')?.innerText ?? ''`)
+  // a própria linha na tabela ou o próprio lugar no pódio (Parte 16)
+  const destaque = await aba1.avaliar(`document.querySelector('.linha-minha, .podio-meu')?.innerText ?? ''`)
   conferir('o ranking destaca a própria conta', destaque.includes(apelidoDaA), destaque)
   await aba1.print('05-ranking-com-conta')
 
