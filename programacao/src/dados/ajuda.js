@@ -10,6 +10,8 @@ export const dicasDasTelas = {
   confirmeEmail: 'Abra o e-mail que enviamos e clique no link. Depois volte ao Login e entre.',
   esqueciSenha: 'Digite o e-mail da conta: chega um link para criar uma senha nova.',
   novaSenha: 'Escolha a senha nova (8 ou mais) e confirme. Depois é só entrar.',
+  administracao: 'Só a equipe, no modo dev. Cada aba fala com o banco, que confere o seu papel e registra o que você fizer.',
+  escolherModo: 'Só a equipe vê esta tela. Entrar como dev liga as ferramentas de teste e a Administração, sem mexer no seu progresso de verdade.',
   escolherApelido: 'O apelido é o seu nome no ranking: 3 a 16 letras, números ou _. Não dá para trocar depois.',
   narrativaInicial: 'A história do começo. Clique em Continuar para escolher a sua primeira classe.',
   selecaoClasse: 'Clique numa classe para ver o que ela faz. A escolhida vira o seu primeiro personagem e o Líder.',

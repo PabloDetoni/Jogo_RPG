@@ -22,6 +22,7 @@ import { useToque } from '../../componentes/useToque.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { deveLigarModoLeve, modoLeveAtivo } from '../../regras/toque.js'
 import ControlesDeToque from './ControlesDeToque.jsx'
+import { ferramentasDeDevLigadas } from '../../regras/administracao.js'
 
 const pos = posicoes.partida
 const { msDaMensagem, mensagensNoMaximo, msParaJuntar } = combateDeTeste.hud
@@ -57,6 +58,9 @@ export default function Partida() {
   // ligado. O modo leve "automático" liga sozinho com o FPS abaixo do limite por alguns segundos seguidos.
   const { toque } = useToque()
   useEffect(() => ponte.definirToque(toque), [ponte, toque])
+  // Parte 15: as ferramentas de dev da partida também valem para a equipe no modo dev
+  const ferramentas = ferramentasDeDevLigadas({ dev: import.meta.env.DEV, modoDev: Boolean(estado.modoDev) })
+  useEffect(() => ponte.definirFerramentasDeDev(ferramentas), [ponte, ferramentas])
   const opcaoDoModoLeve = estado.preferencias.modoLeve
   const [leveSozinho, setLeveSozinho] = useState(false)
   const leve = modoLeveAtivo({ opcao: opcaoDoModoLeve, ligouSozinho: leveSozinho })
@@ -262,7 +266,7 @@ export default function Partida() {
         mudo={estado.preferencias.mudo}
         bioma={bioma}
         // Só no npm run dev (RF61): clicar no minimapa teletransporta o grupo
-        aoTeletransportar={import.meta.env.DEV ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
+        aoTeletransportar={ferramentas ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
       />
       <AvisosDaPartida situacao={situacao} mensagens={mensagens} />
       {/* Na pausa, o mapa inteiro com a névoa do que não foi descoberto (Parte 5); no toque, também pelo botão Mapa */}

@@ -4,6 +4,7 @@ import { pedirTelaCheia, sairDaTelaCheia, telaCheiaSuportada } from '../componen
 import { useReduzirMovimento } from '../componentes/cenario/useReduzirMovimento.js'
 import { telas } from '../dados/telas.js'
 import { useJogo } from '../estado/contexto.js'
+import { ehDaEquipe } from '../regras/administracao.js'
 
 const nomesDoModoLeve = { automatico: 'automático', ligado: 'ligado', desligado: 'desligado' }
 const explicacaoDoModoLeve = {
@@ -39,11 +40,39 @@ export default function Configuracoes() {
         <>
           <p>
             Conta: <strong>{conta?.apelido ?? 'de teste'}</strong>
+            {ehDaEquipe(conta?.papel) && <span className="marca-adm marca-adm-no-ranking">{conta?.titulo ? `ADM · ${conta.titulo}` : 'ADM'}</span>}
             {conta?.email ? ` (${conta.email})` : ''}. O progresso fica salvo na nuvem.
           </p>
           {/* Sem internet, o jogo segue e o progresso espera neste navegador (RNF09) */}
           {nuvem?.situacao === 'pendente' && <p className="mensagem-da-guilda-erro">{nuvem.mensagem}</p>}
           <Botao onClick={acoes.sair}>Sair da conta</Botao>
+        </>
+      )}
+      {/* Parte 15: só a equipe (dono e ADM). O modo dev é um teste: nada dele vai para a nuvem nem para o ranking */}
+      {!naPartida && tipoJogador === 'conta' && ehDaEquipe(conta?.papel) && (
+        <>
+          <h3>Equipe</h3>
+          <div className="linha">
+            <Botao selecionado={Boolean(estado.modoDev)} onClick={() => acoes.escolherModo(!estado.modoDev)}>
+              Modo dev: {estado.modoDev ? 'ligado' : 'desligado'}
+            </Botao>
+            {estado.modoDev && (
+              <Botao
+                onClick={() => {
+                  acoes.fecharJanela()
+                  acoes.irPara('administracao')
+                }}
+              >
+                Abrir a Administração
+              </Botao>
+            )}
+          </div>
+          <p className="dica-das-configuracoes">
+            {estado.modoDev
+              ? 'Ligado: ferramentas de dev e a Administração. O que você fizer agora é um teste e some ao desligar.'
+              : 'Desligado: você joga como qualquer jogador e aparece no ranking.'}
+          </p>
+          {conta?.papel === 'adm' && estado.modoDev && conta?.precisa2fa && <p className="dica-das-configuracoes">Com o código de 6 dígitos ligado, entre como dev pelo Login para usar a Administração.</p>}
         </>
       )}
 

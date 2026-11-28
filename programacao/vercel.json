@@ -5,5 +5,11 @@
       "main": true,
       "**": false
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/((?!assets/|icones/|atelie/|sw\\.js|manifest\\.webmanifest|favicon\\.svg).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

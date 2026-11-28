@@ -24,6 +24,8 @@ export const acoes = {
   aplicar: { nome: 'Aplicar', cor: '#5c940d', simbolo: '+', significado: 'fixar pontos e escolhas' },
   jogar: { nome: 'Jogar', cor: '#4263eb', simbolo: '▶', significado: 'começar a partida ou a rodada' },
   viajar: { nome: 'Viajar', cor: '#b5651d', simbolo: '➜', significado: 'a Caravana leva o grupo mais à frente no bioma' },
+  // Parte 15: o que é só da equipe (entrar como dev, a Administração)
+  dev: { nome: 'Dev', cor: '#495057', simbolo: '⚙', significado: 'ferramentas e Administração da equipe' },
 }
 
 // Cor da borda de cada raridade (o nome fica no detalhe do item)

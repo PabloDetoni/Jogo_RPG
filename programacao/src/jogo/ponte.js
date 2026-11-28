@@ -12,6 +12,7 @@ export function criarPonte() {
   let pausado = false
   let toque = false
   let modoLeve = false
+  let ferramentasDeDev = Boolean(import.meta.env?.DEV) // Parte 15: também a equipe no modo dev
 
   function avisar(evento, dados) {
     for (const funcao of ouvintes.get(evento) ?? []) funcao(dados)
@@ -45,6 +46,12 @@ export function criarPonte() {
     },
     definirModoLeve(valor) {
       modoLeve = Boolean(valor)
+    },
+    get ferramentasDeDev() {
+      return ferramentasDeDev
+    },
+    definirFerramentasDeDev(valor) {
+      ferramentasDeDev = Boolean(valor)
     },
   }
 }

@@ -71,6 +71,16 @@ export const posicoes = {
     voltarAoLogin: { x: 10, y: 90 },
   },
   // Conta sem apelido (criada fora do jogo, ou o apelido foi tomado entre o cadastro e a confirmação)
+  // Parte 15: "Jogar normalmente" ou "Entrar como dev" (só a equipe)
+  escolherModo: {
+    saudacao: { x: 50, y: 30 },
+    opcoes: { x: 50, y: 60 },
+  },
+  // Parte 15: a Administração (abas no alto, o conteúdo rola por dentro)
+  administracao: {
+    conteudo: { x: 50, y: 21, toque: { altura: 70 } },
+    voltarAoReino: { x: 10, y: 92 },
+  },
   escolherApelido: {
     explicacao: { x: 50, y: 24 },
     apelido: { x: 50, y: 38 },

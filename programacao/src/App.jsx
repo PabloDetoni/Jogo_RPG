@@ -1,17 +1,20 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { aplicarPreferencias, prepararAudio, tocarMusica } from './audio/gerenciador.js'
 import Avisos from './componentes/Avisos.jsx'
 import ControleDaTelaCheia from './componentes/ControleDaTelaCheia.jsx'
 import GireOCelular from './componentes/GireOCelular.jsx'
 import { useToque } from './componentes/useToque.js'
 import { preCarregarCenario } from './componentes/cenario/preCarregar.js'
-import PainelDev from './componentes/PainelDev.jsx'
+import { ferramentasDeDevLigadas } from './regras/administracao.js'
 import { useJogo } from './estado/contexto.js'
 import ProvedorDoJogo from './estado/ProvedorDoJogo.jsx'
 import { componentesDasJanelas } from './janelas/index.js'
 import { arteDaInterfaceNaRaiz } from './componentes/ui/arteDaInterface.js'
 import { componentesDasTelas } from './telas/index.js'
 import { musicaDaTela } from './regras/som.js'
+
+// O painel DEV é carregado à parte (Parte 15): no npm run dev e, no jogo publicado, só para a equipe no modo dev
+const PainelDev = lazy(() => import('./componentes/PainelDev.jsx'))
 
 // Sem React Router: a tela atual fica no estado do jogo (estado/estadoDoJogo.js).
 export default function App() {
@@ -60,9 +63,19 @@ function Jogo() {
         })}
         <Avisos />
         <ControleDaTelaCheia />
+        {/* Parte 15: a equipe no modo dev sabe que está num teste (nada vai para a nuvem nem para o ranking) */}
+        {estado.modoDev && (
+          <span className="selo-modo-dev" role="status">
+            MODO DEV · teste
+          </span>
+        )}
       </div>
       {girar && <GireOCelular />}
-      {import.meta.env.DEV && <PainelDev />}
+      {ferramentasDeDevLigadas({ dev: import.meta.env.DEV, modoDev: Boolean(estado.modoDev) }) && (
+        <Suspense fallback={null}>
+          <PainelDev />
+        </Suspense>
+      )}
     </>
   )
 }

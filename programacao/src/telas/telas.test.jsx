@@ -24,6 +24,7 @@ import { ContratosPermanentes, ContratosTemporarios } from './reino/Contratos.js
 import { Comprar as ComprarNoMercado } from './reino/Mercado.jsx'
 import { Equipar } from './reino/Forja.jsx'
 import { MissoesDaGuilda } from './reino/Missoes.jsx'
+import Administracao from './administracao/Administracao.jsx'
 
 // Desenha cada tela com todas as janelas, os avisos e o painel, para cada tipo de jogador.
 // Pega telas que quebram ao aparecer e confere o que cada uma precisa mostrar.
@@ -675,3 +676,30 @@ describe('minijogos do Planalto (Fase 4, TASK-080 e TASK-081)', () => {
     }
   })
 })
+
+describe('a equipe (Parte 15)', () => {
+  const dono = { id: 'u1', email: 'a@b.com', apelido: 'Pitufo', papel: 'dono', titulo: 'Pitufo' }
+  it('Como entrar: Jogar normalmente ou Entrar como dev, com a marca de ADM', () => {
+    const html = desenhar('escolherModo', 'conta', null, { mudancas: { conta: dono } })
+    expect(html).toContain('Jogar normalmente')
+    expect(html).toContain('Entrar como dev')
+    expect(html).toContain('ADM · Pitufo')
+  })
+  it('as Configurações da equipe mostram o Modo dev; as de um jogador comum, não', () => {
+    expect(desenhar('reino', 'conta', null, { mudancas: { conta: dono } })).toContain('Modo dev: <!-- -->desligado')
+    expect(desenhar('reino', 'conta')).not.toContain('Modo dev:')
+  })
+  it('no modo dev: o selo, a Administração no Reino e nas Configurações', () => {
+    const html = desenhar('reino', 'conta', null, { mudancas: { conta: dono, modoDev: { progressoReal: progresso } } })
+    expect(html).toContain('Abrir a Administração')
+    expect(html).toContain('⚙ Administração')
+  })
+  it('a porta da Administração não abre para quem não é da equipe no modo dev', () => {
+    expect(desenhar('administracao', 'conta')).not.toContain('>Jogadores</button>')
+  })
+  it('a Administração mostra as 8 abas', () => {
+    const html = desenhar('administracao', 'conta', null, { mudancas: { conta: dono, modoDev: { progressoReal: progresso } }, componente: Administracao })
+    for (const aba of ['Painel', 'Jogadores', 'Equipe', 'Balanceamento', 'Criação', 'Pendências', 'Imagens e sons', 'Testes']) expect(html, aba).toContain(`>${aba}</button>`)
+  })
+})
+

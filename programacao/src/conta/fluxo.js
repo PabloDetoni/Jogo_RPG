@@ -1,6 +1,7 @@
 import { normalizarProgresso } from '../estado/progresso.js'
 import { definirHoraDoServidor, definirHoraPeloToken, esquecerHoraDoServidor } from './horaDoServidor.js'
 import { emailValido, escolherProgressoNoLogin, mensagemDoErro, tamanhoMinimoDaSenha, validarCadastro } from '../regras/contas.js'
+import { mensagemDaPunicao } from '../regras/administracao.js'
 import { chaves } from '../salvamento/chaves.js'
 import { formatoAtual } from '../salvamento/formato.js'
 
@@ -85,6 +86,13 @@ export function criarFluxoDaConta({
       await servico.sairDoSupabase()
       return erro('emUso')
     }
+    // Parte 15: a conta suspensa ou banida vê o motivo e o prazo e não entra
+    if (sessao.situacao === 'punida') {
+      const punicao = (await servico.minhaPunicao?.())?.punicao
+      await largarEntrada()
+      await servico.sairDoSupabase()
+      return { ok: false, codigo: 'punida', mensagem: mensagemDaPunicao(punicao) ?? 'Esta conta não pode entrar agora. Fale com a equipe do jogo.' }
+    }
 
     const perfil = await servico.carregarPerfil()
     if (!perfil.ok) {
@@ -118,7 +126,10 @@ export function criarFluxoDaConta({
     const escolha = escolherProgressoNoLogin({ local, banco, convidado })
     if (escolha.de !== 'novo') salvador.comecarCom({ progresso: escolha.progresso, versao: escolha.versao, versaoNoBanco: escolha.versaoNoBanco })
     versaoAceita = escolha.versaoNoBanco
-    despachar({ tipo: 'entrarNaConta', conta: { id: usuario.id, email: usuario.email, apelido }, escolha, partidasGuardadas })
+    // Parte 15: o papel na equipe (dono ou ADM) faz o login perguntar "Jogar normalmente" ou "Entrar como dev"
+    const papel = (await servico.meuPapel?.()) ?? null
+    const equipe = papel?.papel ? { papel: papel.papel, titulo: papel.titulo ?? null, precisa2fa: Boolean(papel.precisa2fa) } : {}
+    despachar({ tipo: 'entrarNaConta', conta: { id: usuario.id, email: usuario.email, apelido, ...equipe }, escolha, partidasGuardadas })
     medirHora()
 
     if (escolha.enviar) {

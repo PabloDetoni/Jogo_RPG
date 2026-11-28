@@ -2,6 +2,8 @@ import { emCqw, faixas } from '../../dados/arenaDeTeste.js'
 import { combateDeTeste } from '../../dados/balanceamento.js'
 import { classes } from '../../dados/classes.js'
 import { nomeDoNivelDaIA } from '../../regras/nivelDaIA.js'
+import { useJogo } from '../../estado/contexto.js'
+import { ferramentasDeDevLigadas } from '../../regras/administracao.js'
 
 const teclas = 'WASD anda · mouse mira · clique ataca · 1 2 3 habilidades · Espaço esquiva · Q volta ao Reino · F foge · M muta · Esc pausa'
 
@@ -13,7 +15,9 @@ const teclas = 'WASD anda · mouse mira · clique ataca · 1 2 3 habilidades · 
 // Desde os ajustes de 14/10, no jogo publicado a faixa de baixo não existe: as teclas ficam embaixo da barra de ações do
 // HUD, e o mapa vai até o fim da tela.
 export default function BarraDeTeste({ ponte, situacao }) {
-  if (!import.meta.env.DEV) return null
+  const { estado } = useJogo()
+  // Parte 15: no jogo publicado, só para a equipe no modo dev
+  if (!ferramentasDeDevLigadas({ dev: import.meta.env.DEV, modoDev: Boolean(estado.modoDev) })) return null
   return <BotoesDeTeste ponte={ponte} situacao={situacao} />
 }
 

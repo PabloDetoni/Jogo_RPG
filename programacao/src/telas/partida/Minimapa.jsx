@@ -79,7 +79,7 @@ export default function Minimapa({ bioma, minimapa, aoClicar }) {
     desenhar(tela.current, celulas, minimapa, janela)
   }, [celulas, minimapa, janela])
 
-  if (!import.meta.env.DEV || !aoClicar) return <canvas ref={tela} className="minimapa" width={180} height={90} aria-label="Minimapa da partida" />
+  if (!aoClicar) return <canvas ref={tela} className="minimapa" width={180} height={90} aria-label="Minimapa da partida" />
   const clicar = (evento) => {
     const caixa = evento.currentTarget.getBoundingClientRect()
     const ponto = pontoDoMinimapa({ x: evento.clientX - caixa.left, y: evento.clientY - caixa.top }, { largura: caixa.width, altura: caixa.height }, janela)

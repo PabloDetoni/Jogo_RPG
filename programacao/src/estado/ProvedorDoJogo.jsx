@@ -198,6 +198,11 @@ export default function ProvedorDoJogo({ children }) {
       fecharJanela: () => despachar({ tipo: 'fecharJanela' }),
       fecharDica: () => despachar({ tipo: 'fecharDica' }),
       esc: () => despachar({ tipo: 'esc' }),
+      // Parte 15: a equipe entra (ou sai) do modo dev; fica no registro da equipe no banco
+      escolherModo: (dev) => {
+        despachar({ tipo: 'escolherModo', dev: Boolean(dev) })
+        servico.registrarModoDev?.(Boolean(dev))
+      },
       reabrirDica: () => despachar({ tipo: 'reabrirDica' }),
       fecharAviso: (id) => despachar({ tipo: 'fecharAviso', id }),
 
@@ -256,6 +261,7 @@ export default function ProvedorDoJogo({ children }) {
         }),
 
       trocarTipoJogador: () => despachar({ tipo: 'trocarTipoJogador' }),
+      devVirarEquipe: () => despachar({ tipo: 'devVirarEquipe' }),
       escolherClasseInicial: (classe) => despachar({ tipo: 'escolherClasseInicial', classe }),
       escolherBioma: (bioma) => despachar({ tipo: 'escolherBioma', bioma }),
       escolherPontoPartida: (pontoPartida) => despachar({ tipo: 'escolherPontoPartida', pontoPartida }),
@@ -286,7 +292,8 @@ export default function ProvedorDoJogo({ children }) {
   }, [salvadorDoConvidado, fluxo, servico])
 
   const contas = useMemo(() => ({ disponivel: servico.disponivel, guardada: contaGuardada }), [servico, contaGuardada])
-  const valor = useMemo(() => ({ estado, acoes, salvador, contas }), [estado, acoes, salvador, contas])
+  // servico: o serviço da conta (Parte 15: o código de 6 dígitos da equipe)
+  const valor = useMemo(() => ({ estado, acoes, salvador, contas, servico }), [estado, acoes, salvador, contas, servico])
 
   return <ContextoJogo value={valor}>{children}</ContextoJogo>
 }

@@ -245,7 +245,7 @@ export default class CenaArena extends Phaser.Scene {
       if (!ponteiro.leftButtonDown() || this.lider.caido || this.mochilaAberta) return
       // No toque (Parte 14), o dedo no mapa não ataca: o ataque é o botão dos controles de toque
       if (this.modoToque && ponteiro.wasTouch) return
-      if (import.meta.env.DEV && this.teclaDeTeletransporte?.isDown) return // T + clique: teletransporte (só no dev)
+      if (this.ferramentasDeDev && this.teclaDeTeletransporte?.isDown) return // T + clique: teletransporte (só no dev ou no modo dev da equipe)
       if (usaArco(this.lider)) {
         if (podePuxar(this.lider, this.agora)) {
           comecarAPuxar(this.lider, this.agora)
@@ -264,7 +264,7 @@ export default class CenaArena extends Phaser.Scene {
     this.desenhoDoArco = new DesenhoDoArco(this)
     // Super velocidade e teletransporte (RF61): só no npm run dev. Dentro do if, o import() some do jogo publicado
     this.superVelocidade = 1
-    if (import.meta.env.DEV) {
+    if (this.ferramentasDeDev) {
       import('../opcoesDeDev.js').then(({ ligarOpcoesDeDev }) => {
         if (this.sys?.isActive?.() !== false) ligarOpcoesDeDev(this)
       })
@@ -901,6 +901,12 @@ export default class CenaArena extends Phaser.Scene {
 
   // ---------- Toque (Parte 14) ----------
 
+  // As ferramentas de dev (barra de teste, super velocidade, teletransporte): no npm run dev e, no jogo publicado, só
+  // para a equipe no modo dev (Parte 15; o React diz pela ponte)
+  get ferramentasDeDev() {
+    return Boolean(this.ponte?.ferramentasDeDev)
+  }
+
   // O jogo está no toque (celular, tablet)? O React diz pela ponte; com mouse e teclado é sempre false
   get modoToque() {
     return Boolean(this.ponte?.toque)
@@ -1045,7 +1051,7 @@ export default class CenaArena extends Phaser.Scene {
       const rapido = multiplicadorAtivo(entidade.efeitos, 'velocidade', agora) * multiplicadorDaVelocidade(entidade) // puxando o arco, mais devagar
       if (!empurrado && rapido !== 1 && !(entidade.lider && agora < this.fimDaEsquiva)) base = { x: base.x * rapido, y: base.y * rapido }
       // Super velocidade (só no npm run dev; RF61): o grupo anda mais rápido para testar o mapa grande
-      if (import.meta.env.DEV && this.superVelocidade > 1 && this.grupo.includes(entidade)) {
+      if (this.ferramentasDeDev && this.superVelocidade > 1 && this.grupo.includes(entidade)) {
         const vezes = multiplicadorQueVale(this.superVelocidade, true)
         base = { x: base.x * vezes, y: base.y * vezes }
       }
@@ -1302,7 +1308,7 @@ export default class CenaArena extends Phaser.Scene {
   // O máximo que um corpo pode andar num quadro (regras/movimento.js): o monitor dos roteiros usa (ajustes de 14/10)
   // (com a super velocidade do dev, a trava cresce junto; no jogo publicado é sempre a de verdade: regras/opcoesDeDev.js)
   saltoMaximoPorQuadro(ms) {
-    return saltoMaximoComDev(ms, { dev: import.meta.env.DEV, multiplicador: this.superVelocidade })
+    return saltoMaximoComDev(ms, { dev: this.ferramentasDeDev, multiplicador: this.superVelocidade })
   }
 
   // ---------- Arco que carrega (Arqueiro; ajustes de 14/10, jogo/arco.js) ----------
@@ -1956,7 +1962,7 @@ export default class CenaArena extends Phaser.Scene {
     if (comando.tipo === 'descartarItem') this.descartarItem(comando.id, comando.quantidade)
     if (comando.tipo === 'toque') this.receberToque(comando)
     // Barra de teste: só no npm run dev (no jogo publicado a faixa mostra só as teclas e nenhum comando de teste vale)
-    if (import.meta.env.DEV) this.comandoDeTeste(comando)
+    if (this.ferramentasDeDev) this.comandoDeTeste(comando)
     if (this.terminou) return
     this.avisarSituacao()
   }
@@ -2204,7 +2210,7 @@ export default class CenaArena extends Phaser.Scene {
       perdidos: this.perdidos.map((perdido) => perdido.classe),
       houveDesmaio: this.houveDesmaio,
       invencivel: this.invencivel,
-      superVelocidade: import.meta.env.DEV ? this.superVelocidade : 1,
+      superVelocidade: this.ferramentasDeDev ? this.superVelocidade : 1,
       aliadosAjudam: this.aliadosAjudam,
       iaForcada: this.iaForcada,
       // O foco só existe na IA avançada: o HUD mostra "Foco!" quando algum aliado de pé está nela

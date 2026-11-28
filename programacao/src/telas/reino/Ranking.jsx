@@ -83,6 +83,8 @@ export function RankingDaAba({ aba }) {
                   <td>{linha.posicao <= 3 ? <span className={`medalha medalha-${linha.posicao}`}>{linha.posicao}º</span> : `${linha.posicao}º`}</td>
                   <td>
                     {linha.apelido}
+                    {/* Parte 15: a equipe aparece com a marca de ADM e o título */}
+                    {linha.adm && <span className="marca-adm marca-adm-no-ranking">{linha.titulo ? `ADM · ${linha.titulo}` : 'ADM'}</span>}
                     {minha && <span className="selo selo-forte selo-voce">você</span>}
                   </td>
                   <td>{formatar(linha.valor)}</td>

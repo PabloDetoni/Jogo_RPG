@@ -1,0 +1,69 @@
+/* A equipe (Parte 15): a marca de ADM (no ranking, no login e na Administração), a tela "Como entrar" e o selo do
+   modo dev. Fica no jogo principal (a Administração em si é carregada à parte). */
+.marca-adm {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid #b07a10;
+  border-radius: 0.3em;
+  background: #2b1d12;
+  color: #f0b429;
+  font-size: max(0.8em, var(--letra-minima, 0px));
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.escolher-modo-saudacao p {
+  margin: 0.2em 0;
+}
+
+.escolher-modo-opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2cqw;
+}
+
+.escolher-modo-opcao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  max-width: 30cqw;
+}
+
+.moldura[data-toque] .escolher-modo-opcao {
+  max-width: 44cqw;
+}
+
+/* A marca do modo dev, num canto (só a equipe vê) */
+.selo-modo-dev {
+  position: absolute;
+  left: 50%;
+  bottom: 0.4cqw;
+  transform: translateX(-50%);
+  z-index: 35;
+  padding: 0.1em 0.7em;
+  border: 1px solid #f0b429;
+  border-radius: 0.3em;
+  background: rgb(43 29 18 / 0.85);
+  color: #f0b429;
+  font-size: max(0.8cqw, var(--letra-minima, 0px));
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+
+/* O botão da Administração no Reino (só a equipe no modo dev) */
+.botao-da-administracao {
+  position: absolute;
+  left: 50%;
+  top: 9cqh;
+  transform: translateX(-50%);
+  z-index: 6;
+}
+
+.marca-adm-no-ranking {
+  margin-left: 0.5em;
+  vertical-align: middle;
+}
