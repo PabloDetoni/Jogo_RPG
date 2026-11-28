@@ -134,7 +134,8 @@ Cada arquivo de `programacao/supabase/` roda **uma vez**, em ordem, do mesmo jei
 | `003_...` | **Só para a Área do Desenvolvedor** (extra, fora do beta): existe só no ramo `area-dev` e **não deve ser rodado** no projeto do jogo | não rodar |
 | `004_apelido_de_conta_nao_confirmada.sql` | O apelido passa a ser reservado só quando a conta **confirma o e-mail**: quem se cadastra e nunca confirma não prende mais o apelido | **rodado em 27/11/2026** (os gatilhos `ao_criar_conta` e `ao_confirmar_conta` conferidos) |
 | `005_contas_de_teste_fora_do_ranking.sql` | As contas de teste (TesteA, TesteB e TesteC) saem do ranking público, sem apagar nada (cada uma ainda se vê quando está logada, para o roteiro das contas) | **rodado em 27/11/2026** (pelo Claude do chat; o ranking público mostra só as contas reais) |
-| `006_administracao.sql` | A Administração (Parte 15): dono e ADM com título, registro das ações, suspensão e banimento, balanceamento publicado, criações e o armazenamento de imagens e sons; a TesteA vira Pitufo (dono) | **falta rodar** (o Claude do chat roda; Passo J) |
+| `006_administracao.sql` | A Administração (Parte 15): dono e ADM com título, registro das ações, suspensão e banimento, balanceamento publicado, criações e o armazenamento de imagens e sons; a TesteA vira Pitufo (dono) | rodado em 28/11 (pelo Pablo) |
+| `007_biblioteca_da_administracao.sql` | A equipe lista e apaga os arquivos da biblioteca de imagens e sons (o 006 só deixava enviar) | **falta rodar** (o Claude do chat roda; Passo K) |
 
 ### Passo G · Rodar o 002 (se o projeto for novo)
 
@@ -152,7 +153,7 @@ Cada arquivo de `programacao/supabase/` roda **uma vez**, em ordem, do mesmo jei
 3. Teste (opcional): crie uma conta com um apelido novo e **não** confirme o e-mail; numa aba anônima, a tela Criar conta tem que aceitar o mesmo apelido.
 4. Avise o Claude que rodou (ele marca no `PLANO.md` e em `programacao/supabase/README.md`).
 
-### Passo J · Rodar o 006 (a Administração) · falta (o Claude do chat roda)
+### Passo J · Rodar o 006 (a Administração) · rodado em 28/11
 
 1. SQL Editor → New query → cole `programacao/supabase/006_administracao.sql` inteiro → **Run**. Deve aparecer "Success".
 2. Conferir quem é quem (deve listar **Pitufo** como dono e **Lucas** e **Uener** como adm, com os títulos Pitufo, Little B e Linguiçaiolo):
@@ -172,6 +173,12 @@ conferir as contas do Lucas e do Uener, ponha no `programacao/.env.local` (fora 
 `EQUIPE_LUCAS_SENHA`, `EQUIPE_UENER_EMAIL` e `EQUIPE_UENER_SENHA`. Para o `npm run pendencias`, `ADM_EMAIL` e `ADM_SENHA`
 (uma conta da equipe).
 
+
+### Passo K · Rodar o 007 (a biblioteca da Administração) · falta (o Claude do chat roda)
+
+1. SQL Editor → New query → cole `programacao/supabase/007_biblioteca_da_administracao.sql` inteiro → **Run**. Deve aparecer "Success".
+2. Conferir: `select policyname, cmd from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'administracao%';` lista 4 políticas (envia, troca, apaga e lista).
+3. Depois, no `programacao/`: `npm run testar:administracao` (a parte "Imagens e sons" passa a listar e apagar).
 ### Passo I · Rodar o 005 (as contas de teste fora do ranking) · feito em 27/11
 
 1. SQL Editor → New query → cole `programacao/supabase/005_contas_de_teste_fora_do_ranking.sql` inteiro → **Run**. Deve aparecer "Success" (ou "3 rows affected": as três contas marcadas).
