@@ -170,7 +170,12 @@ try {
   if (CELULAR) await aba.emularCelular({ largura: larguraDoCelular, altura: alturaDoCelular, densidade: 2 })
   await aba.abrir(vite.site)
   // no celular o painel DEV começa minimizado; o roteiro usa a lista "Pular para" dele (e o esconde nos prints)
-  if (CELULAR) await aba.avaliar(`(document.querySelector('.painel-dev-mini')?.click(), true)`)
+  // (o painel DEV é carregado à parte desde a Parte 15: espera ele aparecer antes de abrir)
+  if (CELULAR) {
+    await aba.esperar(`!!document.querySelector('.painel-dev-mini, .painel-dev select')`, 'o painel DEV', 10000)
+    await aba.avaliar(`(document.querySelector('.painel-dev-mini')?.click(), true)`)
+    await aba.esperar(`!!document.querySelector('.painel-dev select')`, 'a lista do painel DEV', 5000)
+  }
   if (tema === 'escuro') {
     await passo('Configurações')
     await passo('Tema', true)
