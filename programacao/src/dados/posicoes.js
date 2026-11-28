@@ -13,9 +13,10 @@ export const posicoes = {
   trilha: { x: 50, y: 3.6 }, // "Reino › Forja › Equipar" (ajustes de 14/10)
   dica: { x: 50, y: 22 }, // a dica da primeira visita, logo abaixo do título
   cantos: {
-    salaoGloria: { x: 9, y: 11, toque: { x: 10.5 } },
-    configuracoes: { x: 93, y: 11, toque: { x: 90 } },
-    ajuda: { x: 83.6, y: 11, toque: { x: 77.5 } }, // o "?" (Fase 4.5): como a tela funciona
+    // Parte 16: os botões do canto ganharam o símbolo (mais largos): um pouco mais para dentro
+    salaoGloria: { x: 10, y: 11, toque: { x: 12.5 } },
+    configuracoes: { x: 91.2, y: 11, toque: { x: 87.5 } },
+    ajuda: { x: 81.6, y: 11, toque: { x: 73.5, y: 12.5 } }, // o "?" (Fase 4.5): como a tela funciona; no toque, um pouco abaixo da trilha
   },
   avisos: { x: 50, y: 30 }, // mensagens por cima da tela (partida descartada, aba ocupada...)
   avisosDeConquista: { x: 86, y: 22 }, // conquista nova (Fase 4.5): no canto, some sozinha, não tapa as abas
@@ -71,6 +72,16 @@ export const posicoes = {
     voltarAoLogin: { x: 10, y: 90 },
   },
   // Conta sem apelido (criada fora do jogo, ou o apelido foi tomado entre o cadastro e a confirmação)
+  // Parte 15: "Jogar normalmente" ou "Entrar como dev" (só a equipe)
+  escolherModo: {
+    saudacao: { x: 50, y: 30 },
+    opcoes: { x: 50, y: 60 },
+  },
+  // Parte 15: a Administração (abas no alto, o conteúdo rola por dentro)
+  administracao: {
+    conteudo: { x: 50, y: 21, toque: { altura: 70 } },
+    voltarAoReino: { x: 10, y: 92 },
+  },
   escolherApelido: {
     explicacao: { x: 50, y: 24 },
     apelido: { x: 50, y: 38 },
@@ -196,7 +207,7 @@ export const posicoes = {
   },
   salaoGloria: {
     abas: { x: 50, y: 25 },
-    conteudo: { x: 50, y: 52, toque: { y: 57, altura: 52 } },
+    conteudo: { x: 50, y: 29.5, toque: { altura: 54 } }, // Parte 16: preso pelo topo (ConteudoComAbas noTopo), como a Guilda
     voltar: { x: 10, y: 90 },
   },
 
@@ -260,7 +271,7 @@ export const posicoes = {
   preparacao: {
     tituloLider: { x: 25, y: 25 },
     lideres: { x: 25, y: 50 },
-    mochila: { x: 70, y: 48 },
+    mochila: { x: 70, y: 48, toque: { y: 49.5, altura: 60 } }, // no toque, rola por dentro (não encosta no "?" nem no Começar)
     comecarPartida: { x: 80, y: 88, grande: true },
     voltarAoReino: { x: 10, y: 90 },
     voltarAoMapa: { x: 27, y: 90, toque: { x: 33 } },

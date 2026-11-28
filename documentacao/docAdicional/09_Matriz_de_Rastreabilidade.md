@@ -75,6 +75,12 @@ Como ler as colunas:
 | RF60 | Acampamento goblin na região média e forte goblin na difícil, com… | UC32 | HU32 | Partida (04) | — | acampamento, metasDoBalanceamento · `testar:floresta` | Feito |
 | RF61 | Opções de desenvolvedor, só no `npm run dev` (nunca no site… | UC46 | HU46 | — | — | opcoesDeDev · `testar:floresta` | Feito |
 | RF62 | Simulador de balanceamento, só para o desenvolvedor (`npm run… | UC47 | HU47 | — | — | simulador, metasDoBalanceamento | Feito |
+| RF63 | Equipe: dono e ADM, com título | UC53 | HU52 | Casos de uso (02) | — | administracao · telas.test | Feito |
+| RF64 | Entrar como dev e o modo dev de teste | UC50, UC46, UC48 | HU50 | Casos de uso (02) | — | administracao, estadoDoJogo · telas.test | Feito |
+| RF65 | Jogadores: corrigir, suspender e banir | UC52, UC49 | HU51, HU49 | Casos de uso (02) | — | administracao (aplicarCorrecao, resumoDaCorrecao, mensagemDaPunicao) | Feito |
+| RF66 | Balanceamento publicado com as metas do simulador | UC54, UC47 | HU53 | Casos de uso (02) | — | balanceamentoPublicado, metasDoBalanceamento | Feito |
+| RF67 | Criação, Pendências, Imagens e sons, Testes | UC55, UC56 | HU54 | Casos de uso (02) | — | criacoes · `npm run pendencias` | Feito |
+| RF68 | Teclas novas e mapa grande | UC31, UC36, UC14 | HU31, HU36 | Partida (04) | — | zoomDoMapa · `testar:reino`, `testar:som`, `testar:navegador` | Feito |
 
 ## Requisitos não funcionais
 
@@ -95,6 +101,7 @@ Como ler as colunas:
 | RNF13 | Boas práticas de código | 1.044 testes automáticos em `src/regras/` | Feito |
 | RNF14 | Limitação conhecida | — (limitação conhecida) | Limitação conhecida (validar o progresso no servidor: trabalho futuro) |
 | RNF15 | Bonecos desenhados em código | bonecos · `testar:arte` | Feito |
+| RNF16 | Segurança da Administração (Parte 15) | `supabase/006_administracao.sql` (papel conferido em cada função, registro só de acréscimo); `conferir:equipe` | Feito (o SQL 006 é rodado pelo Claude do chat) |
 
 ## Casos de uso
 
@@ -147,8 +154,15 @@ Como ler as colunas:
 | UC45 Conversar com NPC | RF57 | HU45 | Guilda (05) |
 | UC46 Usar opções de desenvolvedor (feito, 11/2026) | RF61 | HU46 | — |
 | UC47 Simular balanceamento (feito, 11/2026) | RF62 | HU47 | — |
-| UC48 Acessar a Área do Desenvolvedor (extra, trabalho futuro) | — (extra, fora do beta) | HU48 | — |
-| UC49 Banir e desbanir conta (extra, trabalho futuro) | — (extra, fora do beta) | HU49 | — |
+| UC48 Acessar a Administração (feito, Parte 15) | RF63 a RF67, RNF16 | HU48 | — |
+| UC49 Suspender ou banir conta (feito, Parte 15) | RF65 | HU49 | — |
+| UC50 Entrar como dev (feito, Parte 15) | RF64 | HU50 | — |
+| UC51 Ver o painel (feito, Parte 15) | RF63 a RF67 | HU48 | — |
+| UC52 Corrigir dados de um jogador (feito, Parte 15) | RF65 | HU51 | — |
+| UC53 Gerenciar a equipe (feito, Parte 15) | RF63 | HU52 | — |
+| UC54 Publicar balanceamento (feito, Parte 15) | RF66 | HU53 | — |
+| UC55 Criar conteúdo (feito, Parte 15) | RF67 | HU54 | — |
+| UC56 Revisar pendências (feito, Parte 15) | RF67 | HU54 | — |
 
 Resumo da conferência (26/11/2026):
 

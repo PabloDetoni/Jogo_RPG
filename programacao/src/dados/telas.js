@@ -15,6 +15,8 @@ export const telas = {
   esqueciSenha: { nome: 'Esqueci minha senha', grupo: 'Acesso', pai: 'login' },
   novaSenha: { nome: 'Senha nova', grupo: 'Acesso', pai: 'login' },
   escolherApelido: { nome: 'Escolha seu apelido', grupo: 'Acesso', pai: 'login' },
+  // Parte 15: só a equipe, logo depois da senha
+  escolherModo: { nome: 'Como entrar', grupo: 'Acesso' },
   narrativaInicial: { nome: 'Narrativa inicial', grupo: 'Acesso' },
   selecaoClasse: { nome: 'Seleção de classe', grupo: 'Acesso' },
 
@@ -25,6 +27,8 @@ export const telas = {
   mochila: { nome: 'Mochila', grupo: 'Reino', pai: 'reino' },
   arvores: { nome: 'Árvores de Habilidades', grupo: 'Reino', pai: 'reino' },
   salaoGloria: { nome: 'Salão da Glória', grupo: 'Reino', soConfiguracoes: true, pai: '*' },
+  // Parte 15: só a equipe no modo dev (o código é carregado à parte)
+  administracao: { nome: 'Administração', grupo: 'Reino', soConfiguracoes: true, pai: 'reino', soEquipe: true },
 
   mapa: { nome: 'Mapa', grupo: 'Mapa e partida', pai: 'reino' },
   fazenda: { nome: 'Minijogo da Fazenda', grupo: 'Mapa e partida', pai: 'mapa' },

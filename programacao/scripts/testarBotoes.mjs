@@ -19,8 +19,9 @@ async function desligar(codigo) {
 }
 const { estado, conferir, parar } = criarConferencias(() => desligar(1))
 
-// A partida e a cutscene ficam de fora (canvas do Phaser e HUD que muda sozinho; a partida tem roteiros próprios)
-const telasPuladas = new Set(['partida', 'cutsceneDerrota'])
+// A partida e a cutscene ficam de fora (canvas do Phaser e HUD que muda sozinho; a partida tem roteiros próprios). A
+// Administração (Parte 15) só abre para a equipe no modo dev: o convidado do roteiro volta ao Reino na hora.
+const telasPuladas = new Set(['partida', 'cutsceneDerrota', 'administracao'])
 // Até quantos botões por tela (as listas longas, como as do Mercado, repetem o mesmo botão)
 const botoesPorTela = 28
 // Peças de jogo dos minijogos andam de propósito; o painel DEV e a barra de teste só existem no npm run dev

@@ -11,6 +11,7 @@ import { useToque } from './useToque.js'
 import Botao from './Botao.jsx'
 import { estiloPosicao } from './posicao.js'
 import { ContextoDaTrilha } from './trilha.js'
+import SimboloDaPlaca from './cenario/SimboloDaPlaca.jsx'
 
 const telasComTransicao = new Set(['reino', 'mapa', 'preparacao', 'partida', 'resumo'])
 
@@ -110,12 +111,19 @@ export default function Tela({
       )}
 
       {!tela.soConfiguracoes && !semCantos && (
-        <Botao em={posicoes.cantos.salaoGloria} onClick={() => acoes.irPara('salaoGloria')}>
+        <Botao em={posicoes.cantos.salaoGloria} className="botao-do-canto" onClick={() => acoes.irPara('salaoGloria')}>
+          {/* Parte 16: o símbolo desenhado das placas do Reino (a coroa) ao lado do nome */}
+          <span className="botao-do-canto-simbolo botao-do-canto-coroa" aria-hidden="true">
+            <SimboloDaPlaca nome="coroa" />
+          </span>
           Salão da Glória
         </Botao>
       )}
       {!semCantos && (
-        <Botao em={configuracoesEm} onClick={() => acoes.abrirJanela('configuracoes')}>
+        <Botao em={configuracoesEm} className="botao-do-canto" onClick={() => acoes.abrirJanela('configuracoes')}>
+          <span className="botao-do-canto-simbolo" aria-hidden="true">
+            <SimboloDaPlaca nome="engrenagem" />
+          </span>
           Configurações
         </Botao>
       )}

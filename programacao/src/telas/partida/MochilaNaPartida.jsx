@@ -72,7 +72,7 @@ export default function MochilaNaPartida({ mochila, grade, aoSoltarNoChao, toque
           </p>
         ) : (
           <p className="nota mochila-teclas">
-            Clique: pega a pilha · botão direito: pega a metade (ou põe 1) · clique fora da janela: joga no chão (some em {segundosNoChao} s) · Tab ou Esc: fecha · o
+            Clique: pega a pilha · botão direito: pega a metade (ou põe 1) · clique fora da janela: joga no chão (some em {segundosNoChao} s) · ' ou I ou Esc: fecha · o
             jogo não pausa
           </p>
         )}

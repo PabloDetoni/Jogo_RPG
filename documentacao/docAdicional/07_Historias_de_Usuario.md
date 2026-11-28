@@ -445,25 +445,80 @@ Critérios de aceite:
 - O resultado é o mesmo toda vez que rodo com os mesmos dados.
 - Requisitos atendidos: RF62.
 
-### HU48 · Acessar a Área do Desenvolvedor (UC48) — extra, fora do beta (trabalho futuro)
+### HU48 · Acessar a Administração (UC48) — feito (11/2026, Parte 15)
 
-Como desenvolvedor, quero uma área protegida para consultar o jogo, para acompanhar contas e partidas.
-
-Critérios de aceite:
-- Só contas de desenvolvedor entram, com uma segunda etapa de verificação.
-- Fica fora do beta.
-
-### HU49 · Banir e desbanir conta (UC49) — extra, fora do beta (trabalho futuro)
-
-Como desenvolvedor, quero bloquear uma conta que trapaceia, para manter o ranking justo.
+Como alguém da equipe, quero uma área protegida para cuidar do jogo, para acompanhar jogadores, números e conteúdo.
 
 Critérios de aceite:
-- O motivo fica registrado; a conta banida vê o aviso ao entrar.
-- Só se essa parte da Área do Desenvolvedor for feita.
+- Só dono e ADM, no modo dev, veem o botão; não há endereço (quem digita /admin cai na Tela inicial, sem aviso).
+- O banco confere o papel em cada ação e registra quem fez o quê, quando, o antes e o depois; ninguém apaga o registro.
+- O código de 6 dígitos é opcional: ligado, a Administração só abre depois dele.
+- Requisitos atendidos: RF63, RF64, RNF16.
+
+### HU49 · Suspender ou banir conta (UC49) — feito (11/2026, Parte 15)
+
+Como alguém da equipe, quero suspender ou banir uma conta que trapaceia, para manter o ranking justo.
+
+Critérios de aceite:
+- Suspensão com prazo (1, 7, 30 dias ou outro) ou banimento até um ADM desfazer, sempre com motivo; nunca apaga a conta.
+- A conta vê o motivo e o prazo ao tentar entrar, não abre sessão nem registra partida, e sai do ranking.
+- Ninguém pune o dono; um ADM só é punido pelo dono.
+- Requisitos atendidos: RF65.
+
+### HU50 · Entrar como dev (UC50) — feito (11/2026, Parte 15)
+
+Como alguém da equipe, quero escolher no login se jogo normalmente ou entro como dev, para testar sem estragar o meu progresso nem o ranking.
+
+Critérios de aceite:
+- Conta comum nunca vê a escolha.
+- "Jogar normalmente" é o jogo de qualquer jogador; "Entrar como dev" liga as ferramentas (super velocidade, teletransporte, subir nível, ouro, barra de teste) e a Administração, com o selo "MODO DEV".
+- No modo dev, o que se faz é uma cópia: nada vai para a nuvem nem para o ranking; ao sair do modo dev, volta o progresso de verdade.
+- Requisitos atendidos: RF64.
+
+### HU51 · Corrigir dados de um jogador (UC52) — feito (11/2026, Parte 15)
+
+Como alguém da equipe, quero corrigir o ouro, o nível ou os itens de um jogador, para resolver um problema do jogo.
+
+Critérios de aceite:
+- Busca pelo apelido e vê o save, os personagens, os itens e as partidas.
+- Antes de corrigir, a tela mostra o antes → depois; o motivo é obrigatório e tudo vai para o registro.
+- Requisitos atendidos: RF65.
+
+### HU52 · Gerenciar a equipe (UC53) — feito (11/2026, Parte 15)
+
+Como dono, quero dar e tirar ADM e dar um título a cada um, para organizar a equipe.
+
+Critérios de aceite:
+- Só o dono dá e tira ADM e muda títulos (nem o próprio ADM); ninguém tira o dono.
+- O título aparece com a marca ADM no ranking, no perfil e na Administração (aceita acentos).
+- Requisitos atendidos: RF63.
+
+### HU53 · Publicar balanceamento (UC54) — feito (11/2026, Parte 15)
+
+Como alguém da equipe, quero mudar os números do jogo e ver na hora se as metas continuam valendo, para balancear sem programar.
+
+Critérios de aceite:
+- Os números aparecem em tabelas, agrupados, com o nome em português ("Vida do lobo (na Fácil)").
+- As metas do simulador ficam verdes ou vermelhas na hora.
+- Publicar faz o jogo de todo mundo usar os números novos; número inválido ou banco fora do ar: vale o do código. Dá para voltar a uma versão.
+- Requisitos atendidos: RF66.
+
+### HU54 · Criar conteúdo e revisar pendências (UC55, UC56) — feito (11/2026, Parte 15)
+
+Como alguém da equipe, quero criar um item, mob, NPC ou som com o desenho do Ateliê, para o jogo crescer sem depender só do programador.
+
+Critérios de aceite:
+- O Ateliê Pixel RPG abre dentro da aba Criação; o PNG baixado dele vai no campo da imagem.
+- Cada criação tem nome, descrição livre, campos de jogo e o efeito de uma lista pronta (ou "precisa de programação").
+- Na Pendência: aprovar e publicar (item e equipamento com efeito da lista entram no catálogo e no Mercado), pedir mudança, recusar ou mandar para o Claude.
+- Requisitos atendidos: RF67.
 
 ## Alterações do projeto
 
 Decisões tomadas durante a programação (outubro de 2026). Os critérios acima já estão com o texto novo:
+
+- **HU48 a HU54 (Parte 15, 28/11):** a Área do Desenvolvedor virou a Administração (feita), com os papéis de dono e ADM; HU48 e HU49 mudaram de texto; HU50 a HU54 são novas.
+- **Parte 16 (28/11):** teclas novas na HU31 e na HU36: Tab abre o mapa grande; a mochila é a tecla das aspas (em cima do Tab) ou I; as setas também andam; a tecla M deixou de ser o mudo (fica nas Configurações e no botão do HUD).
 
 - **HU44 a HU49 (planejamento de 11/2026):** histórias novas, ainda não feitas (Caravana, NPCs, opções de desenvolvedor, simulador e, como extra, a Área do Desenvolvedor). A HU28 (ponto de partida) será substituída pela HU44 quando a Caravana existir; HU16, HU17 e HU21 passarão a começar pela conversa com o NPC; HU31, HU32 e HU34 ganharão o mapa maior, os mobs novos e o Ogro; HU43, a pesca visual.
 - **HU27 (visual novo, 20/10):** o mapa é a imagem do Pablo, e cada região clica no formato dela.

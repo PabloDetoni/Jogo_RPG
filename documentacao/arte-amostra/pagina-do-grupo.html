@@ -1,0 +1,124 @@
+<title>Amostra de pixel art da Floresta</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+  /* Layout: uma coluna de leitura; a cena de prova grande no alto, as peças numa grade em escala única (4×) */
+  :root {
+    --fundo: #eef1e6;
+    --papel: #fbfcf7;
+    --texto: #23281f;
+    --suave: #5d6655;
+    --linha: #cfd6c2;
+    --destaque: #3f6b2a;
+    --quadro: #20202a;
+    --fonte-titulo: 'Pixelify Sans', 'Courier New', monospace;
+    --fonte-texto: 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #161a14; --papel: #1f241c; --texto: #e6ebdd; --suave: #a3ad96; --linha: #343c2e; --destaque: #9fd27c; --quadro: #0c0d10;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #161a14; --papel: #1f241c; --texto: #e6ebdd; --suave: #a3ad96; --linha: #343c2e; --destaque: #9fd27c; --quadro: #0c0d10;
+    color-scheme: dark;
+  }
+  body { background: var(--fundo); color: var(--texto); font: 16px/1.6 var(--fonte-texto); }
+  main {
+    max-width: 1100px; margin: 0 auto;
+    padding-block: 32px 64px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex; flex-direction: column; gap: 40px;
+  }
+  h1, h2 { font-family: var(--fonte-titulo); font-weight: 700; text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(28px, 5vw, 44px); line-height: 1.1; }
+  h2 { font-size: 24px; }
+  p { margin: 0; max-width: 68ch; }
+  .rotulo { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--destaque); font-weight: 600; }
+  header { display: flex; flex-direction: column; gap: 12px; }
+  .aviso { border-left: 4px solid var(--destaque); padding: 8px 14px; background: var(--papel); }
+  section { display: flex; flex-direction: column; gap: 14px; }
+  .pixel { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
+  .cena { background: var(--quadro); padding: 10px; overflow-x: auto; }
+  .cena img { width: 1366px; max-width: none; height: auto; }
+  @media (max-width: 1400px) { .cena img { width: 100%; max-width: 100%; } }
+  .regras { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .regras div { background: var(--papel); border: 1px solid var(--linha); padding: 14px 16px; min-width: 0; }
+  .regras strong { display: block; font-family: var(--fonte-titulo); font-size: 18px; margin-bottom: 4px; }
+  .grade { display: flex; flex-wrap: wrap; gap: 22px 18px; align-items: flex-end; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  figure .moldura { background: repeating-conic-gradient(var(--linha) 0 25%, var(--papel) 0 50%) 0 0 / 16px 16px; padding: 6px; border: 1px solid var(--linha); }
+  figcaption { font-size: 13px; color: var(--suave); line-height: 1.35; }
+  figcaption b { color: var(--texto); font-weight: 600; display: block; }
+  .tam { font-variant-numeric: tabular-nums; }
+  .agua { width: 128px; height: 128px; background-size: 384px 128px; animation: quadros 0.9s steps(3) infinite; image-rendering: pixelated; }
+  .agua-1 { background-image: url('bloco-agua-animada_quadros.png'); }
+  .agua-2 { background-image: url('bloco-beira-dagua_quadros.png'); }
+  @keyframes quadros { to { background-position: -384px 0; } }
+  @media (prefers-reduced-motion: reduce) { .agua { animation: none; } }
+  .decidir { background: var(--papel); border: 2px solid var(--destaque); padding: 18px 20px; }
+  .decidir ul { margin: 6px 0 0; padding-left: 20px; }
+</style>
+
+<main>
+  <header>
+    <span class="rotulo">Parte 17 · 28/11/2026 · para o grupo ver</span>
+    <h1>Amostra de pixel art da Floresta</h1>
+    <p>Antes de refazer o jogo inteiro em pixel art, o Pablo quer ver se o estilo combina com os personagens que ele desenhou.
+      Esta é só uma amostra: blocos de chão, árvores, pedras, arbustos, um tronco e uma ponte, todos no estilo dos 5 personagens
+      (o mesmo contorno escuro e 2 a 3 tons por cor, com as cores tiradas deles).</p>
+    <p class="aviso"><strong>Nada disto está no jogo.</strong> O jogo continua com os bonecos em blocos até o Pablo aprovar o estilo.</p>
+  </header>
+
+  <section>
+    <h2>A cena de prova</h2>
+    <p>Um pedaço da Floresta com 20 × 12 blocos e os 5 personagens no tamanho de verdade, do jeito que apareceria numa tela de
+      1366 × 768 (cada pixel do desenho vira 2 × 2 pixels da tela).</p>
+    <div class="cena"><img class="pixel" src="cena-de-prova-1366x768.png" alt="Pedaço de floresta em pixel art com grama, trilha de terra, um rio com ponte, árvores, pedras, arbustos, um tronco caído e os cinco personagens: Guerreiro, Mago, Tanque, Sacerdote e Arqueiro" width="1366" height="768"></div>
+  </section>
+
+  <section>
+    <h2>As duas regras</h2>
+    <div class="regras">
+      <div><strong>Escala única</strong>Todo pixel tem o mesmo tamanho na tela. Os personagens têm 32 × 32; uma árvore tem 64 × 96, mas um pixel dela é do tamanho de um pixel do cavaleiro. Nada de peça "mais nítida" do que outra.</div>
+      <div><strong>Blocos que se repetem</strong>O chão é feito de blocos de 32 × 32 que encaixam uns nos outros, como no Minecraft. Três variações de grama evitam que o chão pareça um tabuleiro.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cada peça, em 4×</h2>
+    <p>Todas as peças abaixo estão no mesmo aumento (cada pixel vira 4 × 4), então o tamanho de uma perto da outra é o tamanho de verdade no jogo. O xadrez atrás é a parte transparente.</p>
+    <div class="grade">
+      <figure><div class="moldura"><img class="pixel" src="bloco-grama-1.png" width="128" height="128" alt="Bloco de grama 1"></div><figcaption><b>Grama 1</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="bloco-grama-2.png" width="128" height="128" alt="Bloco de grama 2"></div><figcaption><b>Grama 2</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="bloco-grama-3.png" width="128" height="128" alt="Bloco de grama com florzinhas"></div><figcaption><b>Grama 3, com flores</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="bloco-terra-trilha.png" width="128" height="128" alt="Bloco de terra da trilha"></div><figcaption><b>Terra da trilha</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><div class="agua agua-1" role="img" aria-label="Água animada, 3 quadros"></div></div><figcaption><b>Água (3 quadros, animada)</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><div class="agua agua-2" role="img" aria-label="Beira d'água animada, 3 quadros"></div></div><figcaption><b>Beira d'água (3 quadros)</b><span class="tam">32 × 32</span></figcaption></figure>
+    </div>
+    <div class="grade">
+      <figure><div class="moldura"><img class="pixel" src="arvore-redonda-64x64.png" width="256" height="256" alt="Árvore redonda"></div><figcaption><b>Árvore redonda</b><span class="tam">64 × 64</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="arvore-alta-64x96.png" width="256" height="384" alt="Pinheiro alto"></div><figcaption><b>Pinheiro</b><span class="tam">64 × 96</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="tronco-caido-64x32.png" width="256" height="128" alt="Tronco caído"></div><figcaption><b>Tronco caído</b><span class="tam">64 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="ponte-96x32.png" width="384" height="128" alt="Ponte de madeira"></div><figcaption><b>Ponte</b><span class="tam">96 × 32</span></figcaption></figure>
+    </div>
+    <div class="grade">
+      <figure><div class="moldura"><img class="pixel" src="pedra-1.png" width="128" height="128" alt="Pedra pequena"></div><figcaption><b>Pedra pequena</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="pedra-2.png" width="128" height="128" alt="Pedra média"></div><figcaption><b>Pedra média</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="pedra-3-com-musgo.png" width="128" height="128" alt="Pedra grande com musgo"></div><figcaption><b>Pedra com musgo</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="arbusto.png" width="128" height="128" alt="Arbusto"></div><figcaption><b>Arbusto</b><span class="tam">32 × 32</span></figcaption></figure>
+      <figure><div class="moldura"><img class="pixel" src="arbusto-com-frutinhas.png" width="128" height="128" alt="Arbusto com frutinhas"></div><figcaption><b>Arbusto com frutinhas</b><span class="tam">32 × 32</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="decidir">
+    <h2>O que falta decidir</h2>
+    <ul>
+      <li><strong>O estilo serve?</strong> Se o Pablo aprovar, o resto (os mobs, os NPCs, a Floresta inteira e os ícones) segue o mesmo caminho.</li>
+      <li><strong>Algo para mudar?</strong> Cada peça tem o arquivo do Ateliê Pixel RPG, então dá para abrir e ajustar à mão.</li>
+    </ul>
+  </section>
+</main>

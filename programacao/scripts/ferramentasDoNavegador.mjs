@@ -81,6 +81,11 @@ const teclas = {
   esc: { key: 'Escape', code: 'Escape', vk: 27 },
   um: { key: '1', code: 'Digit1', vk: 49 },
   t: { key: 't', code: 'KeyT', vk: 84 },
+  // Parte 16: a mochila da partida é o I (ou a tecla das aspas, em cima do Tab)
+  i: { key: 'i', code: 'KeyI', vk: 73 },
+  aspas: { key: "'", code: 'Backquote', vk: 192 },
+  setaEsquerda: { key: 'ArrowLeft', code: 'ArrowLeft', vk: 37 },
+  setaDireita: { key: 'ArrowRight', code: 'ArrowRight', vk: 39 },
   enter: { key: 'Enter', code: 'Enter', vk: 13, texto: String.fromCharCode(13) },
 }
 
@@ -402,7 +407,8 @@ function criarAba(cdp, nome, pastaDosPrints) {
         const letraPequena = []
         const foraDaTela = []
         const cortados = []
-        const ignorar = '.painel-dev, .painel-dev-mini, .barra-de-teste, .so-leitor, [aria-hidden="true"], .camada-do-mouse'
+        // (o desenho do mapa grande tem zoom e arrastar: o que fica fora da janela dele está fora de propósito)
+        const ignorar = '.painel-dev, .painel-dev-mini, .barra-de-teste, .so-leitor, [aria-hidden="true"], .camada-do-mouse, .mapa-grande-janela'
         for (const e of moldura.querySelectorAll('*')) {
           if (e.closest(ignorar) || !temTexto(e) || !visivel(e)) continue
           const s = getComputedStyle(e)

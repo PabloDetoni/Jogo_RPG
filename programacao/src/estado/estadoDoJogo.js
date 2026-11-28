@@ -11,7 +11,8 @@ import { comPedido, controleInicialDaPartida } from './controleDaPartida.js'
 import { contratarTodasAsClasses, definirAtributo, itensDeTeste, mudarNivel, quaseSubir } from './ferramentasDeDev.js'
 import { navegar } from './navegacao.js'
 import { novoPersonagem, progressoInicial } from './progresso.js'
-import { modosLeves } from './preferencias.js'
+import { modosLeves, volumeValido } from './preferencias.js'
+import { ehDaEquipe, ferramentasDeDevLigadas } from '../regras/administracao.js'
 import { dicasDasTelas } from '../dados/ajuda.js'
 import { dicaVisivel, registrarItensVistos, telaDeCima } from '../regras/interface.js'
 import { custoDaCaravana } from '../regras/caravana.js'
@@ -36,7 +37,10 @@ export function criarEstadoInicial(preferencias) {
     tipoJogador: 'nenhum', // 'nenhum', 'convidado' ou 'conta'
     // De quem é o save deste navegador: 'convidado', 'conta' (a cópia local da conta, Fase 2) ou null (nada é salvo)
     perfilLocal: null,
-    conta: null, // a conta que entrou: { id, email, apelido } (Fase 2)
+    conta: null, // a conta que entrou: { id, email, apelido } (Fase 2); da equipe, também { papel, titulo } (Parte 15)
+    // Modo dev (Parte 15): só a equipe. { progressoReal }: o progresso de verdade fica guardado e é o que vai para o
+    // navegador e a nuvem; o que se faz no modo dev é uma cópia que some ao sair dele (nada vai para o ranking)
+    modoDev: null,
     mensagemDoAcesso: null, // { texto, tipo: 'bom' | 'erro' } para a tela de Login (e-mail confirmado, conta em uso...)
 
     // O que fica salvo
@@ -66,6 +70,8 @@ export const proximoTipoJogador = { nenhum: 'convidado', convidado: 'conta', con
 // O que vai para o navegador num salvamento.
 // Da partida em andamento vai só a descrição: os ganhos dela nunca são salvos antes do fim (RF12).
 export function dadosParaSalvar(estado) {
+  // no modo dev (Parte 15), o que fica salvo é o progresso de verdade, nunca a cópia de teste
+  if (estado.modoDev) return { perfil: estado.perfilLocal, progresso: estado.modoDev.progressoReal, partidaEmAndamento: null }
   const { partidaAtual } = estado
   return {
     perfil: estado.perfilLocal,
@@ -175,7 +181,7 @@ function encerrarPartida(estado, fim = {}) {
   }
 
   // Conta: a partida vai para o histórico e o ranking (TASK-100); o convidado nunca grava no banco
-  if (partidaAtual && estado.perfilLocal === 'conta') {
+  if (partidaAtual && estado.perfilLocal === 'conta' && !estado.modoDev) {
     const registro = {
       bioma,
       resultado: contas.resultado,
@@ -195,7 +201,7 @@ function encerrarPartida(estado, fim = {}) {
 // Painel "</> DEV": só no npm run dev e só fora da partida (o progresso não muda durante a partida, RF12).
 // No build do jogo, import.meta.env.DEV é falso e esta função sempre devolve o estado como estava.
 function ferramentaDeDev(estado, acao) {
-  if (!import.meta.env.DEV || estado.partidaAtual) return estado
+  if (!ferramentasDeDevLigadas({ dev: import.meta.env.DEV, modoDev: Boolean(estado.modoDev) }) || estado.partidaAtual) return estado
   const ferramentas = {
     devContratarTodas: (progresso) => contratarTodasAsClasses(progresso),
     devMudarNivel: (progresso) => mudarNivel(progresso, acao.classe, acao.quantos),
@@ -228,7 +234,7 @@ function fecharDica(estado) {
 
 function conferirConquistas(estado) {
   if (estado.partidaAtual || estado.tipoJogador === 'nenhum' || !estado.progresso) return estado
-  const { progresso, novas } = aplicarConquistas(estado.progresso)
+  const { progresso, novas } = aplicarConquistas(estado.progresso, new Date().toISOString())
   if (novas.length === 0) return estado
   const comAvisos = novas.reduce((atual, conquista) => comAviso(atual, avisoDaConquista(conquista), 'conquista'), { ...estado, progresso })
   return pedirSalvamento(comAvisos)
@@ -315,7 +321,19 @@ function atualizarSemConquistas(estado, acao) {
       }
       if (escolha.partidaDescartada) novo = comAviso(novo, avisoPartidaDescartada)
       if (escolha.de === 'convidado') novo = comAviso(novo, avisoConvidadoParaConta)
-      return navegar(novo, destinoAoEntrar(novo))
+      // Parte 15: a equipe escolhe "Jogar normalmente" ou "Entrar como dev"
+      if (ehDaEquipe(conta?.papel)) return navegar({ ...novo, modoDev: null }, 'escolherModo')
+      return navegar({ ...novo, modoDev: null }, destinoAoEntrar(novo))
+    }
+
+    // Parte 15: "Jogar normalmente" (dev: false) ou "Entrar como dev" (dev: true), no login ou pelas Configurações.
+    // Sair do modo dev devolve o progresso de verdade (o que se fez no modo dev some).
+    case 'escolherModo': {
+      if (!ehDaEquipe(estado.conta?.papel) || estado.partidaAtual) return estado
+      let novo = estado
+      if (acao.dev && !estado.modoDev) novo = { ...estado, modoDev: { progressoReal: estado.progresso } }
+      if (!acao.dev && estado.modoDev) novo = { ...estado, progresso: estado.modoDev.progressoReal, modoDev: null }
+      return estado.tela === 'escolherModo' ? navegar(novo, destinoAoEntrar(novo)) : novo
     }
 
     // Mensagem na tela de Login (e-mail confirmado, senha trocada, conta em uso, link expirado...)
@@ -337,6 +355,12 @@ function atualizarSemConquistas(estado, acao) {
     // Só para o painel de desenvolvimento: muda o que as telas mostram, não o que é salvo
     case 'trocarTipoJogador':
       return { ...estado, tipoJogador: proximoTipoJogador[estado.tipoJogador] }
+
+    // Só no npm run dev (Parte 15): a conta de agora vira "dono" só na tela, para ver a tela "Como entrar" e a
+    // Administração antes do SQL 006 (o banco continua recusando tudo o que não for da equipe de verdade)
+    case 'devVirarEquipe':
+      if (!import.meta.env.DEV) return estado
+      return navegar({ ...estado, tipoJogador: 'conta', conta: { ...(estado.conta ?? { id: 'dev', email: null, apelido: 'Dev' }), papel: 'dono', titulo: 'Teste' } }, 'escolherModo')
 
     // A classe inicial é permanente e vira o primeiro Líder (RF07). A escolha não se repete.
     case 'escolherClasseInicial':
@@ -445,6 +469,12 @@ function atualizarSemConquistas(estado, acao) {
       return ferramentaDeDev(estado, acao)
 
     // Música, som e mudo ligam/desligam (o mudo também pela tecla M); o tema alterna entre claro e escuro.
+    // Parte 16: os controles deslizantes do volume (0 a 100)
+    case 'definirVolume': {
+      if (acao.chave !== 'volumeMusica' && acao.chave !== 'volumeSom') return estado
+      return { ...estado, preferencias: { ...estado.preferencias, [acao.chave]: volumeValido(Number(acao.valor), estado.preferencias[acao.chave]) } }
+    }
+
     case 'alternarPreferencia': {
       const { preferencias } = estado
       // o tema troca entre claro e escuro; o modo leve (Parte 14) passa por automático, ligado e desligado

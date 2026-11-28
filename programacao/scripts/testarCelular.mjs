@@ -369,7 +369,8 @@ async function jogarNoAparelho(aparelho, primeiro) {
   console.log('8. O mapa, a pausa, o mudo e o Q')
   await tocarNoBotaoDoToque('Mapa')
   await pausa(300)
-  conferir('o botão Mapa mostra o mapa inteiro sem pausar', await aba.avaliar(`!!document.querySelector('.mapa-inteiro-do-toque') && !document.querySelector('.janela')`))
+  // Parte 16: o botão Mapa abre o mapa grande (o mesmo do Tab), que não pausa
+  conferir('o botão Mapa mostra o mapa grande sem pausar', await aba.avaliar(`!!document.querySelector('.mapa-grande') && !document.querySelector('.janela')`))
   await telaInteira('Mapa da partida (botão Mapa)')
   await aba.tocarNoBotao('Fechar o mapa')
   await pausa(200)
@@ -390,7 +391,7 @@ async function jogarNoAparelho(aparelho, primeiro) {
   await aba.tocarNoBotao(mudoAntes.includes('Ligar o som') ? 'Ligar o som' : 'Mudo')
   await pausa(200)
   const mudoDepois = await aba.avaliar(`document.querySelector('.toque-mais')?.textContent ?? ''`)
-  conferir('"Mudo (M)" no "Mais" liga e desliga o mudo', mudoAntes.includes('Mudo (M)') !== mudoDepois.includes('Mudo (M)'), { mudoAntes, mudoDepois })
+  conferir('"Mudo" no "Mais" liga e desliga o mudo', mudoAntes.includes('Ligar o som') !== mudoDepois.includes('Ligar o som'), { mudoAntes, mudoDepois })
   await telaInteira('Partida com o "Mais" aberto')
   await aba.tocarNoBotao('Voltar ao Reino (Q)')
   await pausa(400)

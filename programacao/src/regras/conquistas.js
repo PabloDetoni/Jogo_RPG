@@ -20,8 +20,9 @@ export function conquistaConcluida(progresso, id) {
 }
 
 // Marca as que acabaram de ser cumpridas e dá as recompensas (uma vez só). Devolve o progresso e a lista das novas.
-// Quando não há nenhuma nova, devolve o mesmo progresso (sem mudar nada).
-export function aplicarConquistas(progresso) {
+// Quando não há nenhuma nova, devolve o mesmo progresso (sem mudar nada). quando (Parte 16): a data de agora (ISO), que
+// fica em progresso.datasDasConquistas para o Salão da Glória mostrar.
+export function aplicarConquistas(progresso, quando = null) {
   const novas = conquistas.filter((conquista) => {
     if (conquistaConcluida(progresso, conquista.id)) return false
     const { atual, meta } = progressoDaConquista(progresso, conquista)
@@ -34,6 +35,7 @@ export function aplicarConquistas(progresso) {
       ...progresso,
       ouro: progresso.ouro + ouro,
       conquistas: { ...progresso.conquistas, ...Object.fromEntries(novas.map((conquista) => [conquista.id, true])) },
+      ...(quando ? { datasDasConquistas: { ...(progresso.datasDasConquistas ?? {}), ...Object.fromEntries(novas.map((conquista) => [conquista.id, quando])) } } : {}),
     },
     novas,
   }

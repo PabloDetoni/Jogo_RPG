@@ -519,11 +519,12 @@ try {
   console.log('10. Aliado longe ou preso volta por fora da tela')
   await colocarLider(faixa.x + 600, faixa.y)
   await pausa(600)
-  await cena(`(() => { const a = c.aliados[0]; a.__longe = true; a.colocarEm(c.lider.x - 1500, c.lider.y); return true })()`)
+  // um aliado de pé (caído não volta, de propósito: espera ajuda; na luta do forte algum pode ter caído)
+  await cena(`(() => { const a = c.aliados.find((um) => !um.caido) ?? c.aliados[0]; if (a.caido) a.levantar(a.vidaMaxima); a.__longe = true; a.colocarEm(c.lider.x - 1500, c.lider.y); return true })()`)
   await pausa(4500)
   const volta = await cena(`(() => {
     const a = c.aliados.find((um) => um.__longe), v = c.cameras.main.worldView
-    return { distancia: Math.round(Math.hypot(a.x - c.lider.x, a.y - c.lider.y)), naTelaOuPerto: a.x > v.x - 300 && a.x < v.right + 300 && a.y > v.y - 300 && a.y < v.bottom + 300 }
+    return { caido: a.caido, distancia: Math.round(Math.hypot(a.x - c.lider.x, a.y - c.lider.y)), naTelaOuPerto: a.x > v.x - 300 && a.x < v.right + 300 && a.y > v.y - 300 && a.y < v.bottom + 300 }
   })()`)
   conferir('o aliado que ficou longe e fora da tela volta para perto (reaparece logo além da borda)', volta.distancia < 1100 && volta.naTelaOuPerto, volta)
   await pausa(2500)

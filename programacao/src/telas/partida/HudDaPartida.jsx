@@ -16,7 +16,7 @@ import { relogio } from './formato.js'
 // - embaixo no meio: a barra de ações (clique, esquiva, 1, 2 e 3), com a recarga em volta de cada ícone.
 // Recebe a "situação" que o Phaser manda 8 vezes por segundo pela ponte.
 // aoTeletransportar (só no npm run dev, RF61): o clique no minimapa manda o grupo para aquele ponto do mapa
-export default function HudDaPartida({ situacao, mudo = false, bioma = 'floresta', aoTeletransportar }) {
+export default function HudDaPartida({ situacao, mudo = false, bioma = 'floresta', aoTeletransportar, aoMudo }) {
   const estilo = { '--barra-de-baixo': emCqw(faixaDeBaixo) }
   if (!situacao) {
     return (
@@ -63,9 +63,10 @@ export default function HudDaPartida({ situacao, mudo = false, bioma = 'floresta
         <div className="hud-linha">
           <span className={`hud-selo ${situacao.emCombate ? 'hud-combate' : 'hud-calmo'}`}>{situacao.emCombate ? 'Em combate' : 'Fora de combate'}</span>
           {situacao.emFoco && <span className="hud-selo hud-foco">Foco!</span>}
-          <span className={`hud-selo ${mudo ? 'hud-mudo' : 'hud-som'}`} title="M liga e desliga o mudo">
-            {mudo ? 'Mudo (M)' : 'Som (M)'}
-          </span>
+          {/* Parte 16: o mudo é um botão pequeno (a tecla M deixou de ser o mudo) */}
+          <button type="button" className={`hud-selo hud-botao-do-som ${mudo ? 'hud-mudo' : 'hud-som'}`} onClick={aoMudo} aria-pressed={mudo} title={mudo ? 'Ligar o som' : 'Desligar o som'}>
+            {mudo ? '🔇 Mudo' : '🔊 Som'}
+          </button>
         </div>
       </div>
 
@@ -108,7 +109,7 @@ export default function HudDaPartida({ situacao, mudo = false, bioma = 'floresta
             />
           ))}
         </div>
-        <p className="hud-teclas">WASD anda · E pega · Tab mochila · Q volta ao Reino · F foge · Esc pausa · M som</p>
+        <p className="hud-teclas">WASD anda · E pega · Tab mapa · ' ou I mochila · Q volta ao Reino · F foge · Esc pausa</p>
       </div>
     </div>
   )

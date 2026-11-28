@@ -158,16 +158,11 @@ export default function ProvedorDoJogo({ children }) {
     salvarPreferencias(armazenamento, estado.preferencias)
   }, [armazenamento, estado.preferencias])
 
-  // Esc funciona em qualquer tela. M liga e desliga o mudo a qualquer momento, até em combate (RF18),
-  // menos enquanto se digita num campo de texto (o "m" de um e-mail não pode mutar o jogo).
+  // Esc funciona em qualquer tela. Parte 16: a tecla M deixou de ser o mudo (o mudo fica nas Configurações e no botão
+  // pequeno do HUD da partida).
   useEffect(() => {
     function aoApertarTecla(evento) {
       if (evento.key === 'Escape') despachar({ tipo: 'esc' })
-      const digitando = evento.target instanceof HTMLElement && evento.target.matches('input, textarea, select, [contenteditable="true"]')
-      const comAtalho = evento.ctrlKey || evento.altKey || evento.metaKey
-      if (evento.key.toLowerCase() === 'm' && !digitando && !comAtalho && !evento.repeat) {
-        despachar({ tipo: 'alternarPreferencia', chave: 'mudo' })
-      }
     }
     window.addEventListener('keydown', aoApertarTecla)
     return () => window.removeEventListener('keydown', aoApertarTecla)
@@ -198,6 +193,11 @@ export default function ProvedorDoJogo({ children }) {
       fecharJanela: () => despachar({ tipo: 'fecharJanela' }),
       fecharDica: () => despachar({ tipo: 'fecharDica' }),
       esc: () => despachar({ tipo: 'esc' }),
+      // Parte 15: a equipe entra (ou sai) do modo dev; fica no registro da equipe no banco
+      escolherModo: (dev) => {
+        despachar({ tipo: 'escolherModo', dev: Boolean(dev) })
+        servico.registrarModoDev?.(Boolean(dev))
+      },
       reabrirDica: () => despachar({ tipo: 'reabrirDica' }),
       fecharAviso: (id) => despachar({ tipo: 'fecharAviso', id }),
 
@@ -256,6 +256,7 @@ export default function ProvedorDoJogo({ children }) {
         }),
 
       trocarTipoJogador: () => despachar({ tipo: 'trocarTipoJogador' }),
+      devVirarEquipe: () => despachar({ tipo: 'devVirarEquipe' }),
       escolherClasseInicial: (classe) => despachar({ tipo: 'escolherClasseInicial', classe }),
       escolherBioma: (bioma) => despachar({ tipo: 'escolherBioma', bioma }),
       escolherPontoPartida: (pontoPartida) => despachar({ tipo: 'escolherPontoPartida', pontoPartida }),
@@ -270,6 +271,7 @@ export default function ProvedorDoJogo({ children }) {
       noReino: (operacao, ...argumentos) => despachar({ tipo: 'noReino', operacao, argumentos }),
       levarNaPartida: (id, quantidade) => despachar({ tipo: 'levarNaPartida', id, quantidade }),
       alternarPreferencia: (chave) => despachar({ tipo: 'alternarPreferencia', chave }),
+      definirVolume: (chave, valor) => despachar({ tipo: 'definirVolume', chave, valor }),
 
       // Painel de desenvolvimento (só no npm run dev; mexem no save só fora da partida)
       salvarAgora,
@@ -286,7 +288,8 @@ export default function ProvedorDoJogo({ children }) {
   }, [salvadorDoConvidado, fluxo, servico])
 
   const contas = useMemo(() => ({ disponivel: servico.disponivel, guardada: contaGuardada }), [servico, contaGuardada])
-  const valor = useMemo(() => ({ estado, acoes, salvador, contas }), [estado, acoes, salvador, contas])
+  // servico: o serviço da conta (Parte 15: o código de 6 dígitos da equipe)
+  const valor = useMemo(() => ({ estado, acoes, salvador, contas, servico }), [estado, acoes, salvador, contas, servico])
 
   return <ContextoJogo value={valor}>{children}</ContextoJogo>
 }

@@ -1,6 +1,8 @@
 import ConfirmeEmail from './acesso/ConfirmeEmail.jsx'
 import CriarConta from './acesso/CriarConta.jsx'
 import EscolherApelido from './acesso/EscolherApelido.jsx'
+import EscolherModo from './acesso/EscolherModo.jsx'
+import Administracao from './administracao/PortaDaAdministracao.jsx'
 import EsqueciSenha from './acesso/EsqueciSenha.jsx'
 import Login from './acesso/Login.jsx'
 import NarrativaInicial from './acesso/NarrativaInicial.jsx'
@@ -31,6 +33,7 @@ export const componentesDasTelas = {
   esqueciSenha: EsqueciSenha,
   novaSenha: NovaSenha,
   escolherApelido: EscolherApelido,
+  escolherModo: EscolherModo,
   narrativaInicial: NarrativaInicial,
   selecaoClasse: SelecaoClasse,
 
@@ -41,6 +44,7 @@ export const componentesDasTelas = {
   mochila: Mochila,
   arvores: ArvoresHabilidades,
   salaoGloria: SalaoGloria,
+  administracao: Administracao,
 
   mapa: Mapa,
   fazenda: Minijogo,

@@ -16,6 +16,7 @@ import { nomeDaClasse } from '../../dados/classes.js'
 import { lugaresDoReino } from '../../dados/interface.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
+import { ehDaEquipe } from '../../regras/administracao.js'
 import { animacoesLigadas } from '../../regras/cenario.js'
 import { missaoEmUmaLinha } from '../../regras/missoes.js'
 
@@ -131,9 +132,16 @@ export default function Reino() {
       </CenaEmCamadas>
       {/* A faixa do Reino: apelido, Líder, ouro e missão ativa (RF19) */}
       <div className="faixa-do-reino hud-do-reino posicionado" style={estiloPosicao(pontoEmPorcentagem(pos.faixa, pos.imagem))}>
-        {apelido} · Líder: {lider} · <Icone nome={iconeDoOuro} tamanho="1.1em" />
+        {apelido}
+        {ehDaEquipe(estado.conta?.papel) && <span className="marca-adm marca-adm-no-ranking">{estado.conta?.titulo ? `ADM · ${estado.conta.titulo}` : 'ADM'}</span>} · Líder: {lider} · <Icone nome={iconeDoOuro} tamanho="1.1em" />
         Ouro: {progresso.ouro} · Missão: {missao}
       </div>
+      {/* Parte 15: a equipe no modo dev abre a Administração daqui (não há endereço para ela) */}
+      {estado.modoDev && (
+        <button type="button" className="botao botao-da-administracao" onClick={() => acoes.irPara('administracao')}>
+          ⚙ Administração
+        </button>
+      )}
     </Tela>
   )
 }

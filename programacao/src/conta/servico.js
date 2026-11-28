@@ -126,7 +126,58 @@ export function criarServicoDeConta(cliente, { origem = '', endereco = null, cha
     abrirSessao: (sessao) =>
       tentar(async () => {
         const { data, error } = await cliente.rpc('abrir_sessao', { p_sessao: sessao })
-        return error ? falhou(error) : { ok: true, situacao: data } // 'ok' ou 'em_uso'
+        return error ? falhou(error) : { ok: true, situacao: data } // 'ok', 'em_uso' ou 'punida' (006)
+      }),
+
+    // ---------- Equipe e punição (Parte 15; supabase/006_administracao.sql) ----------
+
+    // O papel da própria conta: null (jogador), 'adm' ou 'dono'. Sem o 006 no banco, todo mundo é jogador.
+    meuPapel: () =>
+      tentar(async () => {
+        const { data, error } = await cliente.rpc('meu_papel')
+        if (error) return { ok: true, papel: null, titulo: null, precisa2fa: false }
+        return { ok: true, papel: data?.papel ?? null, titulo: data?.titulo ?? null, precisa2fa: Boolean(data?.precisa2fa), temSegundoFator: Boolean(data?.temSegundoFator) }
+      }),
+
+    // A suspensão ou o banimento de agora ({ tipo, motivo, ate }) ou null
+    minhaPunicao: () =>
+      tentar(async () => {
+        const { data, error } = await cliente.rpc('minha_punicao')
+        return { ok: true, punicao: error ? null : (data ?? null) }
+      }),
+
+    // O código de 6 dígitos (opcional, Parte 15): o fator TOTP do Supabase. Ligado, a Administração pede o código.
+    segundoFator: () =>
+      tentar(async () => {
+        const { data, error } = await cliente.auth.mfa.listFactors()
+        if (error) return falhou(error)
+        const fator = (data?.totp ?? []).find((f) => f.status === 'verified') ?? null
+        return { ok: true, fator: fator ? { id: fator.id } : null }
+      }),
+    cadastrarSegundoFator: () =>
+      tentar(async () => {
+        // um cadastro que ficou pela metade atrapalha o novo
+        const lista = await cliente.auth.mfa.listFactors()
+        for (const fator of lista.data?.all ?? []) if (fator.status !== 'verified') await cliente.auth.mfa.unenroll({ factorId: fator.id })
+        const { data, error } = await cliente.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Jogo RPG ${Date.now()}` })
+        return error ? falhou(error) : { ok: true, fator: { id: data.id, qrCode: data.totp?.qr_code ?? null, segredo: data.totp?.secret ?? null } }
+      }),
+    confirmarCodigo: (idDoFator, codigo) =>
+      tentar(async () => {
+        const { error } = await cliente.auth.mfa.challengeAndVerify({ factorId: idDoFator, code: String(codigo).replace(/\D/g, '') })
+        return error ? { ok: false, codigo: 'codigoErrado', mensagem: 'Código errado ou vencido. Confira no app e tente de novo.' } : { ok: true }
+      }),
+    tirarSegundoFator: (idDoFator) =>
+      tentar(async () => {
+        const { error } = await cliente.auth.mfa.unenroll({ factorId: idDoFator })
+        return error ? falhou(error) : { ok: true }
+      }),
+
+    // Entrar como dev e sair do modo dev ficam no registro da equipe
+    registrarModoDev: (ligado) =>
+      tentar(async () => {
+        const { error } = await cliente.rpc('adm_registrar_modo', { p_ligado: Boolean(ligado) })
+        return error ? falhou(error) : { ok: true }
       }),
 
     sinalDaSessao: (sessao) =>

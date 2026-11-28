@@ -58,7 +58,11 @@ O painel DEV e a barra de teste (que só existem no `npm run dev`) não aparecem
 | [UC40_confirmar_fuga.png](UC40_confirmar_fuga.png) | Confirmar a fuga (janela) | UC40 Fugir com a Pedra de Retorno | RF46 |
 | [UC32_partida_com_mobs.png](UC32_partida_com_mobs.png) | Partida: o grupo de 5 e a matilha do Lobo Alfa | UC32 Combater monstros | RF36, RF42, RF53 |
 | [UC34_partida_chefe_ogro.png](UC34_partida_chefe_ogro.png) | Partida: o chefe Ogro | UC34 Enfrentar o chefe | RF39 |
-| [UC36_mochila_da_partida.png](UC36_mochila_da_partida.png) | Mochila da partida (Tab) | UC36 Usar item | RF41 |
+| [UC36_mochila_da_partida.png](UC36_mochila_da_partida.png) | Mochila da partida (I) | UC36 Usar item | RF41 |
+| [UC31_mapa_grande.png](UC31_mapa_grande.png) | Mapa grande (Tab) | UC31 Jogar partida | RF68 |
 | [UC42_resumo_vitoria.png](UC42_resumo_vitoria.png) | Resumo (Vitória) | UC42 Visualizar resumo da partida | RF47, RF48, RF51 |
 | [UC41_cutscene_derrota.png](UC41_cutscene_derrota.png) | Cutscene de derrota | UC41 Encerrar partida | RF47 |
 | [UC42_resumo_derrota.png](UC42_resumo_derrota.png) | Resumo (Derrota) | UC42 Visualizar resumo da partida | RF47, RF51 |
+| [UC50_escolher_modo.png](UC50_escolher_modo.png) | Como entrar (só a equipe) | UC50 Entrar como dev | RF64 |
+| [UC54_administracao_balanceamento.png](UC54_administracao_balanceamento.png) | Administração: Balanceamento | UC54 Publicar balanceamento | RF66 |
+| [UC55_administracao_criacao.png](UC55_administracao_criacao.png) | Administração: Criação com o Ateliê | UC55 Criar conteúdo | RF67 |

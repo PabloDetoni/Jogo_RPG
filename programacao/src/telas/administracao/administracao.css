@@ -1,0 +1,502 @@
+/* Administração (Parte 15): carregada à parte, junto com a tela. O mesmo visual do jogo: painel claro de pergaminho,
+   borda dourada, botões do jogo. Tamanhos em cqw (como o resto), com a letra mínima do toque. */
+.tela-administracao .administracao {
+  position: absolute;
+  left: 2cqw;
+  right: 2cqw;
+  top: 17cqh;
+  bottom: 13cqh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  padding: 0.8em 1em;
+  background: #f4e6c4;
+  color: #2b1d12;
+  border: 0.25cqw solid #b07a10;
+  border-radius: 0.6cqw;
+  box-shadow: 0 0.3cqw 0 rgb(0 0 0 / 0.35);
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+  text-align: left;
+}
+
+.administracao-carregando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: max(1.4cqw, var(--letra-minima, 0px));
+}
+
+.administracao-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+}
+
+.administracao-quem {
+  font-weight: bold;
+}
+
+.marca-adm {
+  display: inline-block;
+  padding: 0 0.5em;
+  border: 1px solid #b07a10;
+  border-radius: 0.3em;
+  background: #2b1d12;
+  color: #f0b429;
+  font-size: max(0.8em, var(--letra-minima, 0px));
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.administracao-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.administracao-abas .botao {
+  padding: 0.2em 0.7em;
+}
+
+.administracao-abas .botao[aria-selected='true'],
+.administracao .botao[aria-pressed='true'] {
+  outline: 0.2cqw solid #f0b429;
+  outline-offset: 0.1cqw;
+}
+
+.administracao-conteudo {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 0.4em;
+}
+
+.administracao h3 {
+  margin: 0.6em 0 0.3em;
+  font-size: max(1.15em, var(--letra-minima, 0px));
+}
+
+.administracao h4 {
+  margin: 0.5em 0 0.2em;
+}
+
+.administracao p {
+  margin: 0.25em 0;
+}
+
+.administracao input[type='text'],
+.administracao input[type='number'],
+.administracao input[type='search'],
+.administracao select,
+.administracao textarea {
+  font: inherit;
+  padding: 0.15em 0.4em;
+  border: 1px solid #8a6a3a;
+  border-radius: 0.25em;
+  background: #fffaf0;
+  color: #2b1d12;
+  max-width: 100%;
+}
+
+.administracao input[type='number'] {
+  width: 6em;
+}
+
+.administracao label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.administracao fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.administracao-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 0.8em;
+}
+
+.administracao-motivo {
+  width: 100%;
+}
+
+.administracao-motivo input,
+.administracao-motivo textarea {
+  flex: 1;
+  min-width: 14em;
+}
+
+.administracao-perigo {
+  background: #a51d1d !important;
+  color: #fff !important;
+}
+
+.administracao-mensagem {
+  padding: 0.3em 0.6em;
+  border-radius: 0.3em;
+  font-weight: bold;
+}
+
+.administracao-mensagem-bom {
+  background: rgb(43 138 62 / 0.18);
+  color: #1d5e2b;
+}
+
+.administracao-mensagem-erro {
+  background: rgb(201 42 42 / 0.15);
+  color: #8f1d1d;
+}
+
+.administracao-erro {
+  padding: 0.6em;
+  border: 1px dashed #a51d1d;
+  border-radius: 0.3em;
+}
+
+/* Painel */
+.administracao-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11em, 1fr));
+  gap: 0.5em;
+}
+
+.administracao-numero {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5em 0.7em;
+  background: #2b1d12;
+  color: #f4e6c4;
+  border: 1px solid #b07a10;
+  border-radius: 0.35em;
+}
+
+.administracao-numero strong {
+  font-size: max(1.6em, var(--letra-minima, 0px));
+  color: #f0b429;
+  font-variant-numeric: tabular-nums;
+}
+
+.administracao-numero-destaque {
+  border-color: #f0b429;
+  box-shadow: 0 0 0 2px #f0b429;
+}
+
+.administracao-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35em;
+  height: 9em;
+  padding: 0.3em;
+  border-bottom: 2px solid #8a6a3a;
+}
+
+.administracao-barra {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 1.6em;
+}
+
+.administracao-barra-cheia {
+  width: 70%;
+  min-height: 2px;
+  background: linear-gradient(to top, #b07a10, #f0b429);
+  border-radius: 0.2em 0.2em 0 0;
+}
+
+.administracao-barra-valor,
+.administracao-barra-nome {
+  font-size: max(0.8em, var(--letra-minima, 0px));
+  font-variant-numeric: tabular-nums;
+}
+
+.administracao-duas-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16em, 1fr));
+  gap: 1em;
+}
+
+.administracao-deitadas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.administracao-deitadas li {
+  display: grid;
+  grid-template-columns: 8em 1fr 3em;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.administracao-deitada-barra {
+  height: 0.8em;
+  background: rgb(43 29 18 / 0.15);
+  border-radius: 0.2em;
+}
+
+.administracao-deitada-barra span {
+  display: block;
+  height: 100%;
+  background: #4263eb;
+  border-radius: 0.2em;
+}
+
+.administracao-lista {
+  margin: 0;
+  padding-left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+}
+
+.administracao-membro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.7em;
+}
+
+/* Tabelas */
+.administracao-tabela-rola {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.administracao-tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.administracao-tabela th,
+.administracao-tabela td {
+  padding: 0.25em 0.5em;
+  border-bottom: 1px solid rgb(43 29 18 / 0.2);
+  vertical-align: middle;
+}
+
+.administracao-tabela th {
+  text-align: left;
+  background: rgb(176 122 16 / 0.2);
+}
+
+.administracao-tabela .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.administracao-json {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: max(0.8em, var(--letra-minima, 0px));
+  word-break: break-all;
+}
+
+.linha-mudada td {
+  background: rgb(240 180 41 / 0.25);
+}
+
+.linha-invalida td {
+  background: rgb(201 42 42 / 0.15);
+}
+
+.administracao-selo {
+  display: inline-block;
+  margin-left: 0.3em;
+  padding: 0 0.4em;
+  border-radius: 0.3em;
+  background: rgb(43 29 18 / 0.12);
+  font-size: max(0.85em, var(--letra-minima, 0px));
+}
+
+.administracao-selo-ruim {
+  background: #a51d1d;
+  color: #fff;
+}
+
+.administracao-busca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.5em;
+}
+
+.administracao-correcao,
+.administracao-punicao {
+  margin-top: 0.6em;
+  padding: 0.6em;
+  border: 1px solid rgb(176 122 16 / 0.6);
+  border-radius: 0.35em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+
+.administracao-itens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+}
+
+.administracao-antes-depois {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em 1em;
+  font-weight: bold;
+}
+
+.administracao-antes-depois .mudanca-boa {
+  color: #1d6e33;
+}
+
+.administracao-antes-depois .mudanca-ruim {
+  color: #a51d1d;
+}
+
+/* Balanceamento */
+.administracao-balanceamento {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 1em;
+}
+
+.administracao-balanceamento > section {
+  grid-column: 1 / -1;
+}
+
+.administracao-metas ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+
+.meta-ok {
+  color: #1d6e33;
+}
+
+.meta-falha {
+  color: #a51d1d;
+  font-weight: bold;
+}
+
+/* Criação, Pendências e Imagens */
+.administracao-criacao {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1em;
+}
+
+.administracao-criacao-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45em;
+}
+
+.administracao-atelie {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  min-height: 0;
+}
+
+.administracao-atelie-moldura {
+  width: 100%;
+  height: 36cqw;
+  border: 2px solid #b07a10;
+  border-radius: 0.3em;
+  background: #fff;
+}
+
+.administracao-faltando {
+  margin: 0;
+  padding-left: 1.2em;
+  color: #8f1d1d;
+}
+
+.administracao-previa {
+  width: 6em;
+  height: 6em;
+  object-fit: contain;
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 50% / 1em 1em;
+  border: 1px solid #8a6a3a;
+}
+
+.administracao-cartas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17em, 1fr));
+  gap: 0.6em;
+  margin-top: 0.5em;
+}
+
+.administracao-carta {
+  margin: 0;
+  padding: 0.6em;
+  background: #fffaf0;
+  border: 1px solid #b07a10;
+  border-radius: 0.35em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+
+.administracao-comentario {
+  font-style: italic;
+}
+
+@media (max-width: 700px) {
+  .administracao-balanceamento,
+  .administracao-criacao {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* No toque (Parte 14), a Administração ocupa quase a tela toda */
+.moldura[data-toque] .tela-administracao .administracao {
+  top: 15cqh;
+  bottom: 12cqh;
+  left: 1cqw;
+  right: 1cqw;
+}
+
+
+/* O código de 6 dígitos da própria conta (aba Equipe) */
+.administracao-segundo-fator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin-bottom: 1em;
+}
+.administracao-cadastro-do-codigo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.administracao-cadastro-do-codigo img {
+  background: #fff;
+  padding: 6px;
+  width: 160px;
+  height: 160px;
+}

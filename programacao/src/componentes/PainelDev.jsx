@@ -133,6 +133,11 @@ export default function PainelDev() {
       <button type="button" onClick={acoes.trocarTipoJogador}>
         Trocar para {proximoTipoJogador[estado.tipoJogador]}
       </button>
+      {import.meta.env.DEV && !estado.conta?.papel && (
+        <button type="button" onClick={acoes.devVirarEquipe} title="Só a tela: o banco não muda">
+          Virar equipe (só a tela)
+        </button>
+      )}
       <span>Salvamento: {descreverSalvamento(estado.perfilLocal, info)}</span>
       <span>Partidas jogadas: {estado.progresso.estatisticas.partidasJogadas}</span>
       <button type="button" onClick={acoes.salvarAgora} disabled={!estado.perfilLocal}>

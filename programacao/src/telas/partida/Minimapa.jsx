@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { mundo } from '../../dados/balanceamento.js'
 import { coresDaDificuldade, coresDoMinimapa } from '../../dados/mundo/minimapa.js'
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { centrosDasLevas } from '../../regras/acampamento.js'
 import { decodificarNevoa, janelaDoMinimapa, regiaoEm } from '../../regras/mundo.js'
 import { pontoDoMinimapa } from '../../regras/opcoesDeDev.js'
+import { arrastarVista, centralizar, limitesDoZoom, zoomNoPonto } from '../../regras/zoomDoMapa.js'
 
 // Minimapa da partida (Fase 3, RF40; Floresta grande na Parte 5). Começa escuro e revela por onde o grupo passa; cada
 // parte descoberta aparece na cor da dificuldade da região (a mata fechada, em verde-escuro). Mostra o Líder, os
@@ -79,7 +80,7 @@ export default function Minimapa({ bioma, minimapa, aoClicar }) {
     desenhar(tela.current, celulas, minimapa, janela)
   }, [celulas, minimapa, janela])
 
-  if (!import.meta.env.DEV || !aoClicar) return <canvas ref={tela} className="minimapa" width={180} height={90} aria-label="Minimapa da partida" />
+  if (!aoClicar) return <canvas ref={tela} className="minimapa" width={180} height={90} aria-label="Minimapa da partida" />
   const clicar = (evento) => {
     const caixa = evento.currentTarget.getBoundingClientRect()
     const ponto = pontoDoMinimapa({ x: evento.clientX - caixa.left, y: evento.clientY - caixa.top }, { largura: caixa.width, altura: caixa.height }, janela)
@@ -129,6 +130,107 @@ export function MapaInteiro({ bioma, minimapa, aoFechar }) {
           Fechar o mapa
         </button>
       )}
+    </div>
+  )
+}
+
+// O mapa grande (Parte 16, tecla Tab; no toque, o botão Mapa): o mapa inteiro com a névoa, o "você está aqui", zoom pela
+// roda do mouse e pelos botões + e −, e arrastar com o mouse ou o dedo. Não pausa. Fecha com Tab, Esc ou "Fechar o mapa".
+export function MapaGrande({ bioma, minimapa, aoFechar }) {
+  const tela = useRef(null)
+  const caixa = useRef(null)
+  const arrasto = useRef(null)
+  const celulas = useCelulas(bioma)
+  const { largura, altura } = celulas.mapa.tamanho
+  const [vista, setVista] = useState({ escala: 1, x: 0, y: 0 })
+  const lado = 1040
+  const perigos = useMemo(
+    () => (celulas.mapa.acampamentos ?? []).filter((um) => um.levas).flatMap((forte) => centrosDasLevas(forte).map((centro) => ({ ...centro, id: `${forte.id}-${centro.id}`, nome: `${centro.nome} do ${forte.nome}` }))),
+    [celulas.mapa],
+  )
+  useEffect(() => {
+    desenhar(tela.current, celulas, minimapa, { x: 0, y: 0, largura, altura })
+  }, [celulas, minimapa, largura, altura])
+  const tamanho = () => {
+    const r = caixa.current?.getBoundingClientRect()
+    return r ? { largura: r.width, altura: r.height } : { largura: 1, altura: 1 }
+  }
+  const aqui = minimapa?.lider ? { x: minimapa.lider.x / largura, y: minimapa.lider.y / altura } : null
+  // Ao abrir, o mapa já vem aproximado e com o "você está aqui" no meio
+  const abriu = useRef(false)
+  useEffect(() => {
+    if (abriu.current || !aqui) return undefined
+    const quadro = requestAnimationFrame(() => {
+      abriu.current = true
+      setVista(centralizar({ escala: 2.5, x: 0, y: 0 }, aqui, tamanho()))
+    })
+    return () => cancelAnimationFrame(quadro)
+  })
+  const zoom = (fator, ponto = null) => {
+    const t = tamanho()
+    setVista((atual) => zoomNoPonto(atual, fator, ponto ?? { x: t.largura / 2, y: t.altura / 2 }, t))
+  }
+  const emVoce = () => {
+    const t = tamanho()
+    setVista((atual) => (aqui ? centralizar({ ...atual, escala: Math.max(2, atual.escala) }, aqui, t) : atual))
+  }
+  return (
+    <div className="mapa-grande" role="dialog" aria-label="Mapa grande">
+      <div className="mapa-grande-topo">
+        <strong>Mapa · {celulas.mapa.nome}</strong>
+        <span className="mapa-grande-botoes">
+          <button type="button" className="botao" onClick={() => zoom(limitesDoZoom.passo)} aria-label="Aproximar">
+            +
+          </button>
+          <button type="button" className="botao" onClick={() => zoom(1 / limitesDoZoom.passo)} aria-label="Afastar">
+            −
+          </button>
+          <button type="button" className="botao" onClick={emVoce} disabled={!aqui}>
+            Onde estou
+          </button>
+          <button type="button" className="botao" onClick={aoFechar}>
+            Fechar o mapa
+          </button>
+        </span>
+      </div>
+      <div
+        ref={caixa}
+        className="mapa-grande-janela"
+        style={{ aspectRatio: `${largura} / ${altura}` }}
+        onWheel={(evento) => {
+          const r = caixa.current.getBoundingClientRect()
+          zoom(evento.deltaY < 0 ? limitesDoZoom.passo : 1 / limitesDoZoom.passo, { x: evento.clientX - r.left, y: evento.clientY - r.top })
+        }}
+        onPointerDown={(evento) => {
+          evento.currentTarget.setPointerCapture?.(evento.pointerId)
+          arrasto.current = { id: evento.pointerId, x: evento.clientX, y: evento.clientY }
+        }}
+        onPointerMove={(evento) => {
+          const a = arrasto.current
+          if (!a || a.id !== evento.pointerId) return
+          const dx = evento.clientX - a.x
+          const dy = evento.clientY - a.y
+          arrasto.current = { ...a, x: evento.clientX, y: evento.clientY }
+          setVista((atual) => arrastarVista(atual, dx, dy, tamanho()))
+        }}
+        onPointerUp={() => (arrasto.current = null)}
+        onPointerCancel={() => (arrasto.current = null)}
+      >
+        <div className="mapa-grande-desenho" style={{ transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.escala})` }}>
+          <canvas ref={tela} width={Math.round((lado * largura) / Math.max(largura, altura))} height={Math.round((lado * altura) / Math.max(largura, altura))} />
+          {perigos.map((perigo) => (
+            <span key={perigo.id} className="ponto-de-perigo" style={{ left: `${(perigo.x / largura) * 100}%`, top: `${(perigo.y / altura) * 100}%` }} title={`Perigo: ${perigo.nome}`}>
+              !
+            </span>
+          ))}
+          {aqui && (
+            <span className="voce-esta-aqui" style={{ left: `${aqui.x * 100}%`, top: `${aqui.y * 100}%`, '--escala': vista.escala }}>
+              Você está aqui
+            </span>
+          )}
+        </div>
+      </div>
+      <p className="mapa-grande-dica">Roda do mouse ou + e −: zoom · arraste para andar pelo mapa · Tab ou Esc fecha · o jogo não pausa</p>
     </div>
   )
 }

@@ -1103,6 +1103,8 @@ Antes: o SQL rodado e as URLs configuradas no Supabase (`documentacao/Supabase_p
 
 ## M. Tecla M e Configurações (parte 5c)
 
+> Desde a Parte 16 (28/11) a tecla M não é mais o mudo: M-01 e M-03 valem com o botão "Som" do HUD (ver TN-04).
+
 **M-01 · Mudo na partida**
 - Fazer: aperte M (também em combate) e abra as Configurações.
 - Deve acontecer: o HUD troca "Som (M)" por "Mudo (M)", e as Configurações mostram "Mudo (tecla M): sim". M de novo desliga.
@@ -1190,3 +1192,68 @@ ARTE-COMANDOS-64: importar um bloco pixel-matrix por vez no Ateliê e comparar c
 **BA-03 · Simulador**
 - Fazer: em `programacao/`, rode `npm run simular -- --nivel 5 --regiao media --classes guerreiro,mago` e `npm run simular -- --tabela`.
 - Deve acontecer: aparecem o resultado da luta, quem cai e quando, o dano dado e recebido, quantos mobs dá para enfrentar, o XP e o ouro por minuto e se fugir resolve.
+
+## AD. Administração (Parte 15, 11/2026; depois do SQL 006)
+
+**AD-01 · Conta comum não vê nada**
+- Fazer: entre com a TesteB no site e digite /admin e /dev no endereço.
+- Deve acontecer: entra direto no Reino, sem a escolha de modo e sem o botão "Administração"; os endereços abrem a Tela inicial, sem aviso.
+
+**AD-02 · Escolher o modo**
+- Fazer: entre com a conta do dono (Pitufo).
+- Deve acontecer: aparece "Jogar normalmente" ou "Entrar como dev". Jogando normalmente, é o jogo de todo mundo; como dev, o selo "MODO DEV · teste" aparece no alto e o Reino ganha o botão "⚙ Administração".
+
+**AD-03 · O modo dev não conta**
+- Fazer: como dev, use "+300 de ouro", jogue uma partida e saia do modo dev pelas Configurações.
+- Deve acontecer: o ouro e a partida do modo dev somem; volta o progresso de verdade; o ranking não mudou.
+
+**AD-04 · Painel e Jogadores**
+- Fazer: abra a Administração; no Painel, veja os números; em Jogadores, busque "TesteC", corrija o ouro com um motivo.
+- Deve acontecer: antes de confirmar aparece o antes → depois; sem motivo, o botão fica desativado dizendo o motivo; a correção aparece na Equipe, no registro.
+
+**AD-05 · Suspender e banir**
+- Fazer: suspenda a TesteC por 1 dia; tente entrar com ela; desfaça.
+- Deve acontecer: a TesteC vê o motivo e o prazo e não entra; desfeito, entra de novo. Tentar punir o dono não é possível.
+
+**AD-06 · Equipe (só o dono)**
+- Fazer: como dono, mude o título de um ADM; entre como ADM e tente o mesmo.
+- Deve acontecer: o título novo aparece no ranking com a marca ADM; para o ADM, os botões ficam desativados com o motivo.
+
+**AD-07 · Balanceamento**
+- Fazer: mude a vida do lobo e veja as metas; publique; recarregue o jogo com outra conta; volte à versão anterior.
+- Deve acontecer: as metas ficam verdes ou vermelhas na hora; depois de publicar, o jogo de todos usa o número novo; voltando, usa o antigo.
+
+**AD-08 · Criação e Pendências**
+- Fazer: na Criação, abra o Ateliê, desenhe e baixe o PNG; crie um item com esse PNG e o efeito "cura"; na Pendências, aprove.
+- Deve acontecer: o item aparece no Mercado; "Mandar para o Claude" deixa a criação pronta para o `npm run pendencias`.
+
+**AD-09 · Código de 6 dígitos**
+- Fazer: na Administração, aba Equipe, "Ligar o código de 6 dígitos" (leia o QR com o Google Authenticator e confirme com o primeiro código); saia e entre como dev.
+- Deve acontecer: a Administração só abre depois do código; código errado diz que está errado.
+
+## TN. Teclas e telas novas (Parte 16, 11/2026)
+
+**TN-01 · Tab abre o mapa grande**
+- Fazer: na Floresta, aperte Tab; gire a roda do mouse, use + e −, arraste; aperte Tab de novo.
+- Deve acontecer: abre o mapa inteiro centrado em "você está aqui", com zoom e arrastar; a partida não pausa; Tab fecha.
+
+**TN-02 · A mochila nas aspas ou no I**
+- Fazer: aperte a tecla das aspas (em cima do Tab) e depois I.
+- Deve acontecer: as duas abrem e fecham a mochila da partida; Tab não abre mais a mochila.
+
+**TN-03 · As setas andam**
+- Fazer: ande com as setas e depois com W A S D.
+- Deve acontecer: as duas andam igual.
+
+**TN-04 · O mudo**
+- Fazer: aperte M; depois clique em "🔊 Som" no HUD; abra as Configurações.
+- Deve acontecer: M não faz nada; o botão troca para "🔇 Mudo" e as Configurações mostram o mudo ligado.
+
+**TN-05 · Salão da Glória**
+- Fazer: abra o Salão da Glória com poucos jogadores e depois as Conquistas.
+- Deve acontecer: o pódio mostra os 3 primeiros (ou "lugar vago"); a sua linha fica destacada; as Conquistas são cartões com ícone, progresso e a data das concluídas.
+
+**TN-06 · Configurações**
+- Fazer: abra as Configurações, mexa nos interruptores e no volume da música.
+- Deve acontecer: grupos Som, Tela, Jogo e Conta; o interruptor diz "Ligado"/"Desligado"; o volume muda o som na hora e fica salvo.
+
