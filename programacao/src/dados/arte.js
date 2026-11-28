@@ -70,20 +70,35 @@ export const bonecos = {
 // Chão e obstáculos da Floresta. Os tiles são juntados uma vez numa textura grande (as variações de grama sorteadas), e
 // cada região ganha o seu tom: a grama pronta da região ("grama-facil"...) ou a grama comum com a tinta abaixo.
 export const arteDaFloresta = {
-  tamanhoDoTile: 32, // px na tela de cada tile, qualquer que seja o tamanho da imagem
+  // Parte 18: escala única. Cada pixel da arte vira 1,25 px do mundo em tudo (chão, árvores, pedras, personagens de 32 px
+  // → 40, o tamanho de um corpo): nenhuma peça fica "mais nítida" que outra.
+  escalaDaArte: 1.25,
+  tamanhoDoTile: 40, // px na tela de cada tile (32 px da arte × 1,25)
   tilesPorBloco: 8, // a textura grande tem 8 × 8 tiles sorteados (repetida pelo chão todo)
-  grama: ['grama-1', 'grama-2', 'grama-3', 'grama'],
+  // As variações da grama (a primeira aparece mais): lisa, tufos, florzinhas, pedrinhas, folhas caídas e trevo
+  grama: ['grama-1', 'grama-2', 'grama-3', 'grama-4', 'grama-5', 'grama-6', 'grama'],
   flores: 'flores',
   chanceDeFlores: 0.05, // a cada tile do bloco
   mata: 'mata', // tile da mata fechada (a parede em volta); sem ele, a cor escura de hoje
-  tomDaRegiao: { zonaSegura: 0xffffff, facil: 0xf0fff0, media: 0xd8f0d0, dificil: 0xbcd8b4, dominioDoBoss: 0xa8bcae },
+  // O tom de cada região por cima da grama (mais escura quanto mais difícil, sem perder a cor viva)
+  tomDaRegiao: { zonaSegura: 0xffffff, facil: 0xffffff, media: 0xe4f2dc, dificil: 0xcde0c4, dominioDoBoss: 0xbccabe },
   arvore: 'arvore',
+  // As árvores pela largura da hitbox (px): a primeira com "ate" maior ou igual; a imagem vai na escala da arte
+  arvores: [
+    { ate: 66, nomes: ['arvore-2', 'arvore-3', 'arvore-1'] },
+    { ate: 80, nomes: ['arvore-4', 'arvore-2'] },
+    { ate: Infinity, nomes: ['arvore-5'] },
+  ],
+  // As copas da beira da mata (a parede de árvores em volta das regiões)
+  arvoresDaBeira: ['arvore-2', 'arvore-4', 'arvore-1', 'arvore-3', 'arvore-5'],
   arbusto: 'arbusto',
   tronco: 'tronco',
   // A pedra pela largura da hitbox (px): até "media" é a pequena, até "grande" a média, daí para cima a grande
   pedras: { pequena: 'pedra-pequena', media: 'pedra-media', grande: 'pedra-grande' },
   larguraDaPedra: { media: 82, grande: 106 },
-  // Quanto a imagem passa da hitbox (a árvore cresce para cima: a copa fica acima do tronco)
+  // Enfeites soltos no chão (não bloqueiam): um a cada "areaPorEnfeite" px² de região
+  enfeites: { nomes: ['cogumelos', 'pedrinha-1', 'pedrinha-2', 'toco', 'arbusto', 'arbusto-2'], areaPorEnfeite: 70000 },
+  // Quanto a imagem passa da hitbox (só sem a escala da arte: a arte antiga, esticada)
   folgaDaPedra: 1.08,
   larguraDaArvore: 1.35,
   // A copa na frente do Líder fica transparente (para ninguém sumir atrás dela)
@@ -163,7 +178,17 @@ export function arteEsperada() {
   grupos.push({
     grupo: 'Floresta: chão e obstáculos',
     tipo: 'tile',
-    nomes: ['grama-1', 'grama-2', 'grama-3', arteDaFloresta.flores, arteDaFloresta.mata, arteDaFloresta.arvore, arteDaFloresta.arbusto, arteDaFloresta.tronco, ...Object.values(arteDaFloresta.pedras)],
+    nomes: [
+      ...new Set([
+        ...arteDaFloresta.grama.filter((nome) => nome !== 'grama'),
+        arteDaFloresta.mata,
+        ...arteDaFloresta.arvores.flatMap((uma) => uma.nomes),
+        arteDaFloresta.arbusto,
+        arteDaFloresta.tronco,
+        ...Object.values(arteDaFloresta.pedras),
+        ...arteDaFloresta.enfeites.nomes,
+      ]),
+    ],
   })
   grupos.push({ grupo: 'Telas (fundos)', tipo: 'fundo', nomes: [...new Set([...Object.values(fundosDasTelas), ...cutsceneDeDerrota.imagens])] })
   const reino = posicoes.reino

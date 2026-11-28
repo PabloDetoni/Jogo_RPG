@@ -5,6 +5,7 @@ import { corDaClasse } from '../../dados/classes.js'
 import { habilidadesNasTeclas } from '../../regras/habilidadesDaArvore.js'
 import { camadas } from '../efeitos.js'
 import { chapeuDaClasse, pecasDoBoneco } from '../../regras/bonecos.js'
+import DesenhoDoHeroi from '../desenhoDoHeroi.js'
 import Entidade, { BarraDeVida } from './Entidade.js'
 
 const { tamanho } = combateDeTeste.personagem
@@ -27,11 +28,20 @@ export default class Personagem extends Entidade {
     super(cena, { x, y, tamanho, cor: corDaClasse(membro.classe) })
     // O boneco em blocos da classe (RNF15, Parte 4): na cor da classe, com o chapéu dela; olha para a mira ao atacar e a
     // mão desse lado dá o "soquinho". No lugar do quadrado, até a pixel art chegar.
-    this.usarDesenhoEmBlocos({
-      gerarPecas: (pose) => pecasDoBoneco({ cor: corDaClasse(this.classe), chapeu: chapeuDaClasse(this.classe) }, pose),
-      chave: () => `boneco:${this.classe}`,
-      olharPelaMira: true,
-    })
+    // Parte 18: com os desenhos do Pablo na pasta da arte, eles no lugar dos blocos (o desenho dele recortado e mexido em
+    // código, com a arma da classe; jogo/desenhoDoHeroi.js)
+    this.classe = membro.classe
+    if (DesenhoDoHeroi.existe(cena)) {
+      this.desenhoEmCodigo = new DesenhoDoHeroi(cena, this)
+      this.visual.add(this.desenhoEmCodigo.grafico)
+      this.quadrado.setVisible(false)
+    } else {
+      this.usarDesenhoEmBlocos({
+        gerarPecas: (pose) => pecasDoBoneco({ cor: corDaClasse(this.classe), chapeu: chapeuDaClasse(this.classe) }, pose),
+        chave: () => `boneco:${this.classe}`,
+        olharPelaMira: true,
+      })
+    }
     this.contornoEscuro = cena.add.rectangle(0, 0, tamanho + 10, tamanho + 10).setStrokeStyle(2, coresDaArena.contorno)
     this.contornoDoLider = cena.add.rectangle(0, 0, tamanho - 4, tamanho - 4).setStrokeStyle(5, 0xffffff)
     this.marca = cena.add.rectangle(0, 0, tamanho + 18, tamanho + 18).setVisible(false)
