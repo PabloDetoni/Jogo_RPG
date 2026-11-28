@@ -56,11 +56,20 @@ const animacoesDasClasses = ['parado', 'andando', 'atacando', 'desmaiado']
 export const quadroDosPersonagens = 68
 export const bonecos = {
   ...Object.fromEntries(classes.map((classe) => [classe.id, { nome: classe.nome, tamanhoNaTela: quadroDosPersonagens, animacoes: animacoesDasClasses }])),
-  // Mobs da Floresta (PROVISÓRIO até a TASK-012) e o Boss
-  lobo: { nome: 'Lobo', tamanhoNaTela: 48, animacoes: ['andando', 'aviso', 'atacando'] },
-  aranha: { nome: 'Aranha', tamanhoNaTela: 44, animacoes: ['andando', 'aviso', 'atacando'] },
-  javali: { nome: 'Javali', tamanhoNaTela: 56, animacoes: ['andando', 'aviso', 'atacando'] },
-  cervo: { nome: 'Cervo', tamanhoNaTela: 48, animacoes: ['andando', 'atacando'] },
+  // Mobs da Floresta e o chefe. Parte 18: a pixel art feita por código no estilo do Pablo (documentacao/arte-amostra/
+  // gerador/bichos.py), olhando para a direita (o jogo espelha); o tamanho na tela é o do quadro × 1,25 (a escala única)
+  lobo: { nome: 'Lobo', tamanhoNaTela: 40, animacoes: ['andando', 'aviso', 'atacando'] },
+  loboAlfa: { nome: 'Lobo Alfa', tamanhoNaTela: 50, animacoes: ['andando', 'aviso', 'atacando'] },
+  aranha: { nome: 'Aranha', tamanhoNaTela: 35, animacoes: ['andando', 'aviso', 'atacando'] },
+  aranhaMae: { nome: 'Aranha-Mãe', tamanhoNaTela: 55, animacoes: ['andando', 'aviso', 'atacando'] },
+  javali: { nome: 'Javali', tamanhoNaTela: 45, animacoes: ['andando', 'aviso', 'atacando'] },
+  cervo: { nome: 'Cervo', tamanhoNaTela: 50, animacoes: ['andando', 'atacando'] },
+  coelho: { nome: 'Coelho', tamanhoNaTela: 25, animacoes: ['andando'] },
+  goblinLanceiro: { nome: 'Goblin lanceiro', tamanhoNaTela: 40, animacoes: ['andando', 'aviso', 'atacando'] },
+  goblinArqueiro: { nome: 'Goblin arqueiro', tamanhoNaTela: 40, animacoes: ['andando', 'aviso', 'atacando'] },
+  goblinXama: { nome: 'Goblin xamã', tamanhoNaTela: 40, animacoes: ['andando', 'aviso', 'atacando'] },
+  orc: { nome: 'Orc', tamanhoNaTela: 55, animacoes: ['andando', 'aviso', 'atacando'] },
+  ogro: { nome: 'Ogro (chefe)', tamanhoNaTela: 100, animacoes: ['parado', 'andando', 'aviso', 'atacando'] },
   guardiao: { nome: 'Guardião da Floresta (Boss)', tamanhoNaTela: 128, animacoes: ['parado', 'andando', 'aviso', 'atacando'] },
   // Arena de teste (só no npm run dev): sem arte própria, usam a do lobo e a da aranha
   mobVermelho: { usa: 'lobo' },

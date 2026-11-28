@@ -2387,10 +2387,15 @@ button.slot:hover {
   gap: 0.3em;
   flex: 0 0 auto;
 }
-.npc-retrato .boneco-em-blocos {
+.npc-retrato .boneco-em-blocos,
+.npc-retrato .npc-pixel {
   width: 15cqw;
   height: 15cqw;
   animation: npc-respira 2.6s ease-in-out infinite;
+}
+/* Parte 18: o NPC em pixel art, sem borrar os pixels */
+.npc-retrato .npc-pixel {
+  image-rendering: pixelated;
 }
 @keyframes npc-respira {
   50% {
@@ -2398,7 +2403,8 @@ button.slot:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .npc-retrato .boneco-em-blocos {
+  .npc-retrato .boneco-em-blocos,
+  .npc-retrato .npc-pixel {
     animation: none;
   }
 }

@@ -555,7 +555,8 @@ describe('os NPCs do Reino (Parte 9, RF57)', () => {
     expect(html).toContain('Ora, ora! Um cliente novo!')
     expect(html).toContain('Continuar (1 de 3)')
     for (const opcao of ['Comprar', 'Vender', 'Trocar', 'Ir embora']) expect(html).toContain(`${opcao}</button>`)
-    expect(html).toContain('<svg class="boneco-em-blocos')
+    // o NPC em pixel art (Parte 18) ou, sem o desenho, o boneco em blocos
+    expect(html.includes('class="npc-pixel"') || html.includes('<svg class="boneco-em-blocos')).toBe(true)
   })
 
   it('o NPC conhecido não se apresenta de novo: diz uma das falas dele', () => {
