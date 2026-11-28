@@ -33,13 +33,14 @@ else if (CHAVE.startsWith('sb_secret_') || CHAVE.includes('service_role')) {
   falta('a chave no .env.local é a SECRETA', 'troque já pela publicável (sb_publishable_...) e, no Supabase, gere uma chave secreta nova (API Keys)')
 } else falta('VITE_SUPABASE_PUBLISHABLE_KEY vazia ou estranha', 'cole a chave publicável (começa com sb_publishable_)')
 
-const contas = ['A', 'B'].map((nome) => ({ nome, email: env[`TESTE_CONTA_${nome}_EMAIL`], senha: env[`TESTE_CONTA_${nome}_SENHA`] }))
+// Parte 15 (28/11): a antiga TesteA virou a conta do Pablo (o dono); os testes usam a B e a C
+const contas = ['B', 'C'].map((nome) => ({ nome, email: env[`TESTE_CONTA_${nome}_EMAIL`], senha: env[`TESTE_CONTA_${nome}_SENHA`] }))
 const contasPreenchidas = contas.filter((conta) => conta.email && conta.senha)
 if (contasPreenchidas.length === 2) ok('as duas contas de teste estão preenchidas')
 else {
   falta(
     `contas de teste no .env.local: ${contasPreenchidas.length} de 2`,
-    'crie as contas A e B no Supabase (Authentication → Users → Add user → Create new user, com Auto Confirm User) e acrescente TESTE_CONTA_A_EMAIL, TESTE_CONTA_A_SENHA, TESTE_CONTA_B_EMAIL e TESTE_CONTA_B_SENHA (Supabase_passo_a_passo.md, passo D)',
+    'crie as contas B e C no Supabase (Authentication → Users → Add user → Create new user, com Auto Confirm User) e acrescente TESTE_CONTA_B_EMAIL, TESTE_CONTA_B_SENHA, TESTE_CONTA_C_EMAIL e TESTE_CONTA_C_SENHA (Supabase_passo_a_passo.md, passo D)',
   )
 }
 if (!URL_DO_SUPABASE || !CHAVE) {
@@ -145,8 +146,8 @@ if (entradas.length === 2) {
   const saveDaBVistoPorA = (await a.cliente.from('saves').select('conta').eq('conta', b.id)).data ?? []
   const perfisQueAVe = (await a.cliente.from('perfis').select('id')).data ?? []
   if (savesQueAVe.every((linha) => linha.conta === a.id) && saveDaBVistoPorA.length === 0 && perfisQueAVe.every((linha) => linha.id === a.id)) {
-    ok('a conta A só enxerga o que é dela (RLS)')
-  } else falta('a conta A enxerga dados da B', 'me avise: a regra de segurança não está valendo')
+    ok('a conta B só enxerga o que é dela (RLS)')
+  } else falta('a conta B enxerga dados da C', 'me avise: a regra de segurança não está valendo')
   for (const conta of entradas) {
     const perfil = (await conta.cliente.from('perfis').select('apelido').maybeSingle()).data
     const save = (await conta.cliente.from('saves').select('versao').maybeSingle()).data

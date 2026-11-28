@@ -1,6 +1,7 @@
 // Roteiro de testes das contas no navegador (TEST-007, Fase 2). Uso: npm run testar:contas
 // Precisa do Supabase pronto (documentacao/Supabase_passo_a_passo.md, parte 2): o SQL rodado e duas contas de teste
-// confirmadas no .env.local (TESTE_CONTA_A_EMAIL/SENHA e TESTE_CONTA_B_EMAIL/SENHA).
+// confirmadas no .env.local (TESTE_CONTA_B_EMAIL/SENHA e TESTE_CONTA_C_EMAIL/SENHA; desde a Parte 15, 28/11, a antiga TesteA
+// é a conta do Pablo, o dono: os roteiros usam a B no papel da "conta A" e a C no papel da "conta B").
 // Liga o Vite e DOIS Edges escondidos (dois navegadores de verdade, cada um com o seu armazenamento) e confere:
 // ranking sem login, sessão única (dois navegadores e duas abas), save no banco com versão (inclusive o save antigo
 // recusado), histórico, uma conta tentando ler ou alterar a outra, a queda de internet no meio do salvamento, o Supabase
@@ -28,12 +29,12 @@ const CHAVE = env.VITE_SUPABASE_PUBLISHABLE_KEY
 // Jogo publicado (--publicado): o endereço principal da Vercel, o mesmo do conferir:configuracao
 const PUBLICADO = process.argv.includes('--publicado')
 const ENDERECO_PUBLICADO = (process.env.ENDERECO_DA_VERCEL || env.ENDERECO_DA_VERCEL || 'https://jogo-rpg-six.vercel.app').replace(/\/+$/, '')
-const contaA = { nome: 'A', email: env.TESTE_CONTA_A_EMAIL, senha: env.TESTE_CONTA_A_SENHA, apelido: 'TesteA' }
-const contaB = { nome: 'B', email: env.TESTE_CONTA_B_EMAIL, senha: env.TESTE_CONTA_B_SENHA, apelido: 'TesteB' }
+const contaA = { nome: 'A', email: env.TESTE_CONTA_B_EMAIL, senha: env.TESTE_CONTA_B_SENHA, apelido: 'TesteB' }
+const contaB = { nome: 'B', email: env.TESTE_CONTA_C_EMAIL, senha: env.TESTE_CONTA_C_SENHA, apelido: 'TesteC' }
 if (!URL_DO_SUPABASE || !CHAVE || !contaA.email || !contaA.senha || !contaB.email || !contaB.senha) {
   console.error(
     'Faltam variáveis no programacao/.env.local: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY e as duas contas de teste\n' +
-      '(TESTE_CONTA_A_EMAIL, TESTE_CONTA_A_SENHA, TESTE_CONTA_B_EMAIL, TESTE_CONTA_B_SENHA). Veja documentacao/Supabase_passo_a_passo.md, passo D.',
+      '(TESTE_CONTA_B_EMAIL, TESTE_CONTA_B_SENHA, TESTE_CONTA_C_EMAIL, TESTE_CONTA_C_SENHA). Veja documentacao/Supabase_passo_a_passo.md, passo D.',
   )
   process.exit(1)
 }
