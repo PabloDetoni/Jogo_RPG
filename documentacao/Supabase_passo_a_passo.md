@@ -134,6 +134,7 @@ Cada arquivo de `programacao/supabase/` roda **uma vez**, em ordem, do mesmo jei
 | `003_...` | **Só para a Área do Desenvolvedor** (extra, fora do beta): existe só no ramo `area-dev` e **não deve ser rodado** no projeto do jogo | não rodar |
 | `004_apelido_de_conta_nao_confirmada.sql` | O apelido passa a ser reservado só quando a conta **confirma o e-mail**: quem se cadastra e nunca confirma não prende mais o apelido | **rodado em 27/11/2026** (os gatilhos `ao_criar_conta` e `ao_confirmar_conta` conferidos) |
 | `005_contas_de_teste_fora_do_ranking.sql` | As contas de teste (TesteA, TesteB e TesteC) saem do ranking público, sem apagar nada (cada uma ainda se vê quando está logada, para o roteiro das contas) | **rodado em 27/11/2026** (pelo Claude do chat; o ranking público mostra só as contas reais) |
+| `006_administracao.sql` | A Administração (Parte 15): dono e ADM com título, registro das ações, suspensão e banimento, balanceamento publicado, criações e o armazenamento de imagens e sons; a TesteA vira Pitufo (dono) | **falta rodar** (o Claude do chat roda; Passo J) |
 
 ### Passo G · Rodar o 002 (se o projeto for novo)
 
@@ -150,6 +151,26 @@ Cada arquivo de `programacao/supabase/` roda **uma vez**, em ordem, do mesmo jei
    Tem que listar `ao_criar_conta` e `ao_confirmar_conta`.
 3. Teste (opcional): crie uma conta com um apelido novo e **não** confirme o e-mail; numa aba anônima, a tela Criar conta tem que aceitar o mesmo apelido.
 4. Avise o Claude que rodou (ele marca no `PLANO.md` e em `programacao/supabase/README.md`).
+
+### Passo J · Rodar o 006 (a Administração) · falta (o Claude do chat roda)
+
+1. SQL Editor → New query → cole `programacao/supabase/006_administracao.sql` inteiro → **Run**. Deve aparecer "Success".
+2. Conferir quem é quem (deve listar **Pitufo** como dono e **Lucas** e **Uener** como adm, com os títulos Pitufo, Little B e Linguiçaiolo):
+   `select p.apelido, pa.papel, pa.titulo from public.papeis pa join public.perfis p on p.id = pa.conta;`
+3. Conferir que a antiga TesteA virou **Pitufo** e voltou ao ranking: `select apelido, fora_do_ranking from public.perfis order by 1;`
+4. Dentro de `programacao/`: `npm run conferir:configuracao` (tudo certo) e `npm run conferir:equipe` (o dono entra com papel "dono").
+5. No jogo: entre com a conta do Pablo; depois da senha aparece **"Jogar normalmente"** ou **"Entrar como dev"**.
+
+O que o 006 faz: a tabela dos papéis (dono vitalício e ADM, com título), o registro das ações da equipe (ninguém altera
+nem apaga), suspensão e banimento (a conta punida não abre sessão nem registra partida), as funções da Administração
+(painel, jogadores, correção do save com motivo, equipe, balanceamento publicado com versões, criações e pendências,
+testes), o armazenamento "administracao" para imagens e sons (só ADM envia) e o ranking com o título e a marca de ADM.
+Os e-mails não estão no arquivo: o dono e os ADMs são marcados pelo apelido de hoje (TesteA → Pitufo, Lucas, Uener).
+
+Depois do 006, os roteiros usam as contas **TesteB** e **TesteC** (a TesteA é a conta do Pablo). Para o `npm run conferir:equipe`
+conferir as contas do Lucas e do Uener, ponha no `programacao/.env.local` (fora do git) `EQUIPE_LUCAS_EMAIL`,
+`EQUIPE_LUCAS_SENHA`, `EQUIPE_UENER_EMAIL` e `EQUIPE_UENER_SENHA`. Para o `npm run pendencias`, `ADM_EMAIL` e `ADM_SENHA`
+(uma conta da equipe).
 
 ### Passo I · Rodar o 005 (as contas de teste fora do ranking) · feito em 27/11
 
