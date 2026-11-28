@@ -165,6 +165,22 @@ O tamanho dos cantos (a "fatia") fica em `programacao/src/dados/interface.js` (`
 - **Lugar diferente só no toque:** pelo campo `toque` de `dados/posicoes.js` (`{ x, y, altura }`); a "altura" faz o bloco
   rolar por dentro.
 
+## 7d. Interruptores, volume, pódio e a Administração (Partes 15 e 16, 28/11/2026)
+
+- **Interruptor** (liga e desliga): um trilho com a bolinha; ligado, o trilho fica na cor de "bom" e a bolinha à direita,
+  com o texto "Ligado"/"Desligado" ao lado (não só a cor). Leitor de tela: `role="switch"` e `aria-checked`.
+- **Volume:** uma barra deslizante de 0 a 100 com o número ao lado; no zero, o texto diz "sem som".
+- **Configurações em grupos:** Som, Tela, Jogo e Conta, cada grupo com o título e uma linha por opção (o nome à esquerda,
+  o controle à direita).
+- **Pódio do Salão da Glória:** o 1º no meio e mais alto (ouro), o 2º à esquerda (prata), o 3º à direita (bronze); lugar
+  sem jogador mostra "lugar vago" (a tela nunca parece vazia). A própria linha fica destacada na tabela.
+- **Conquista em cartão:** ícone, nome, a barra de progresso, a recompensa e, concluída, a data.
+- **Botões do canto:** o símbolo desenhado do Reino (coroa no Salão da Glória, engrenagem nas Configurações) e o nome.
+- **Equipe:** o título aparece junto do apelido com a marca "ADM" (pequena, na cor de destaque); no modo dev, o selo
+  "MODO DEV · teste" fica no alto da tela o tempo todo.
+- **Administração:** abas no alto; toda ação que muda dado de alguém pede o motivo e mostra o antes → depois antes de
+  confirmar, como no resto do jogo; o que só o dono faz aparece desativado para o ADM, dizendo o motivo.
+
 ## 8. Temas claro e escuro
 
 As cores ficam em variáveis (`--tela`, `--janela`, `--painel`, `--botao`, `--texto`, `--borda`, `--boa`, `--ruim`, `--destaque`, `--quadro`, `--papel`), redefinidas no tema escuro; as da identidade (`--ouro`, `--placa`, `--vermelho`, `--texto-da-placa`) são as mesmas nos dois (seção 0). Algumas peças ficam iguais nos dois temas, porque imitam objetos:

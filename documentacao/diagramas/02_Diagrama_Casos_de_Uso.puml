@@ -1,8 +1,9 @@
 @startuml Diagrama_Casos_de_Uso
-' Diagrama de Casos de Uso - versao de 26/11/2026 (o jogo de hoje, Parte 12)
-' Atores: Jogador e Desenvolvedor (o Desenvolvedor tambem joga: herda tudo do Jogador).
+' Diagrama de Casos de Uso - versao de 28/11/2026 (Parte 15: a Administracao)
+' Atores: Jogador, Administrador (ADM) e Dono. O Administrador tambem joga (herda tudo do Jogador); o Dono e um
+' Administrador vitalicio que, alem disso, mexe na equipe (UC53).
 ' UC44 a UC47 feitos em 11/2026. O UC28 (ponto de partida) foi substituido pelo UC44 (Caravana) e saiu do diagrama.
-' UC48 e UC49 (Area do Desenvolvedor) sao extra, fora do beta (ramo area-dev).
+' UC48 e UC49 viraram a Administracao (Parte 15): feitos; UC50 a UC56 sao novos.
 ' Troque [Nome do Jogo] pelo nome final quando ele for definido.
 ' PNG: java -jar plantuml.jar 02_Diagrama_Casos_de_Uso.puml (sai "Diagrama_Casos_de_Uso.png"; renomear para 02_...)
 left to right direction
@@ -18,8 +19,10 @@ skinparam usecase {
 }
 
 actor "Jogador" as J
-actor "Desenvolvedor" as D
+actor "Administrador\n(ADM)" as D
+actor "Dono" as DONO
 D --|> J
+DONO --|> D
 
 rectangle "Sistema: [Nome do Jogo]" {
 
@@ -83,14 +86,18 @@ rectangle "Sistema: [Nome do Jogo]" {
     usecase "UC43\nJogar minijogo do Planalto\n(Fazenda, Mina, Lago)" as UC43
   }
 
-  package "Desenvolvedor (só no npm run dev)" {
-    usecase "UC46\nUsar opções de desenvolvedor\n(super velocidade, teletransporte)" as UC46
+  package "Administração (só a equipe)" {
+    usecase "UC50\nEntrar como dev" as UC50
+    usecase "UC46\nUsar opções de desenvolvedor\n(super velocidade, teletransporte,\nsubir nível, ouro)" as UC46
+    usecase "UC48\nAcessar a Administração" as UC48
+    usecase "UC51\nVer o painel" as UC51
+    usecase "UC52\nCorrigir dados de um jogador" as UC52
+    usecase "UC49\nSuspender ou banir conta" as UC49
+    usecase "UC53\nGerenciar a equipe\n(dar e tirar ADM, títulos)" as UC53
+    usecase "UC54\nPublicar balanceamento" as UC54
     usecase "UC47\nSimular balanceamento" as UC47
-  }
-
-  package "Extra (fora do beta)" {
-    usecase "UC48\nAcessar a Área do Desenvolvedor" as UC48 <<extra>>
-    usecase "UC49\nBanir e desbanir conta" as UC49 <<extra>>
+    usecase "UC55\nCriar conteúdo\n(item, equipamento, mob, NPC, som)" as UC55
+    usecase "UC56\nRevisar pendências" as UC56
   }
 }
 
@@ -112,9 +119,9 @@ J -- UC25
 J -- UC26
 J -- UC31
 J -- UC43
-D -- UC46
-D -- UC47
+D -- UC50
 D -- UC48
+DONO -- UC53
 
 ' ---------- <<include>> (caso base ..> caso incluído) ----------
 UC03 ..> UC09 : <<include>>
@@ -128,6 +135,8 @@ UC26 ..> UC09 : <<include>>
 UC31 ..> UC41 : <<include>>
 UC41 ..> UC42 : <<include>>
 UC41 ..> UC09 : <<include>>
+UC48 ..> UC51 : <<include>>
+UC54 ..> UC47 : <<include>>
 
 ' ---------- <<extend>> (extensão ..> caso base) ----------
 UC03 ..> UC02 : <<extend>>
@@ -152,11 +161,18 @@ UC37 ..> UC31 : <<extend>>
 UC38 ..> UC31 : <<extend>>
 UC39 ..> UC31 : <<extend>>
 UC40 ..> UC31 : <<extend>>
-UC49 ..> UC48 : <<extend>>
+UC50 ..> UC04 : <<extend>>
+UC46 ..> UC50 : <<extend>>
+UC52 ..> UC48 : <<extend>>
+UC49 ..> UC52 : <<extend>>
+UC53 ..> UC48 : <<extend>>
+UC54 ..> UC48 : <<extend>>
+UC55 ..> UC48 : <<extend>>
+UC56 ..> UC48 : <<extend>>
 
 legend right
   Bege: feito (o jogo de 26/11/2026)
-  Cinza <<extra>>: extra, fora do beta (ramo area-dev)
+  Administração (Parte 15, 28/11/2026): só dono e ADM; o banco confere o papel em cada ação
   O UC28 (ponto de partida) virou o UC44 (Caravana)
 endlegend
 @enduml

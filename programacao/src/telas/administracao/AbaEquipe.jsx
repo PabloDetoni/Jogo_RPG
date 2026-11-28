@@ -3,6 +3,7 @@ import { podeFazer, validarTitulo } from '../../regras/administracao.js'
 import { ErroComTentar } from './AbaPainel.jsx'
 import { dataCurta, useAcao, useCarregar } from './ajudantes.js'
 import Mensagem from './Mensagem.jsx'
+import SegundoFator from './SegundoFator.jsx'
 import { servicoAdm } from './servicoAdm.js'
 
 // Equipe (Parte 15): a lista de ADMs, dar e tirar ADM e o título (só o dono), e o registro de ações (ninguém apaga)
@@ -25,6 +26,7 @@ export default function AbaEquipe({ papel }) {
 
   return (
     <div className="administracao-equipe">
+      <SegundoFator />
       <section>
         <h3>A equipe</h3>
         {equipe.erro && <ErroComTentar erro={equipe.erro} aoTentar={equipe.carregar} />}

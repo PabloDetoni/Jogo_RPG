@@ -481,3 +481,22 @@
   right: 1cqw;
 }
 
+
+/* O código de 6 dígitos da própria conta (aba Equipe) */
+.administracao-segundo-fator {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin-bottom: 1em;
+}
+.administracao-cadastro-do-codigo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.administracao-cadastro-do-codigo img {
+  background: #fff;
+  padding: 6px;
+  width: 160px;
+  height: 160px;
+}
