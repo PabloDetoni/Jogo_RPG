@@ -5,6 +5,8 @@ import { combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
 import { nomeDaClasse } from '../../dados/classes.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
+import { criacoesNoJogo } from '../../dados/criacoesNoJogo.js'
+import DesenhoDaCriacao from '../desenhoDaCriacao.js'
 import { miraDoToque, pontoNaDirecao } from '../../regras/toque.js'
 import {
   segundosDaAjuda,
@@ -124,6 +126,11 @@ export default class CenaArena extends Phaser.Scene {
   preload() {
     this.load.on('progress', (fracao) => this.ponte?.avisar('carregamento', { etapa: 'arte', fracao }))
     carregarArte(this)
+    // Parte 21: as imagens dos mobs e NPCs criados pela equipe (do armazenamento do Supabase)
+    this.load.setCORS('anonymous')
+    for (const criado of [...criacoesNoJogo.mobs, ...criacoesNoJogo.npcs]) {
+      if (criado.imagem && !this.textures.exists(`criado:${criado.id}`)) this.load.image(`criado:${criado.id}`, criado.imagem)
+    }
   }
 
   create() {
@@ -217,6 +224,7 @@ export default class CenaArena extends Phaser.Scene {
     this.prepararEscudos()
     this.prepararCamera()
     this.prepararNoite()
+    this.colocarNpcsCriados()
     this.regiaoDoLider = this.regiaoEm(this.lider)
     this.prepararExploracao()
 
@@ -426,7 +434,37 @@ export default class CenaArena extends Phaser.Scene {
     const inimigo = this.adicionarInimigo(new classeDoComportamento[ficha.comportamento](this, lugar.x, lugar.y, { ...ficha, tipo }, ficha.cor))
     inimigo.tipo = tipo
     inimigo.regiao = idDaRegiao
+    if (ficha.criado) this.usarDesenhoDaCriacao(inimigo, ficha)
     return inimigo
+  }
+
+  // O mob criado pela equipe (Parte 21): a imagem do Ateliê, mexida pelo corpo escolhido, no lugar do quadrado
+  usarDesenhoDaCriacao(entidade, ficha) {
+    const textura = `criado:${entidade.tipo}`
+    if (!this.textures.exists(textura)) return
+    entidade.desenhoEmCodigo?.destruir()
+    entidade.desenhoEmCodigo = new DesenhoDaCriacao(this, entidade, { textura, corpo: ficha.corpo, tamanho: ficha.tamanho })
+    entidade.visual.add(entidade.desenhoEmCodigo.grafico)
+    entidade.quadrado.setVisible(false)
+  }
+
+  // Os NPCs criados pela equipe (Parte 21): parados em volta do início do bioma, com o nome e a fala, que aparece quando
+  // o Líder chega perto. Não bloqueiam ninguém.
+  colocarNpcsCriados() {
+    this.npcsCriados = []
+    criacoesNoJogo.npcs.forEach((npc, i) => {
+      const textura = `criado:${npc.id}`
+      if (!this.textures.exists(textura) || !this.mapa.comCamera) return
+      const angulo = Math.PI * 0.75 + i * 0.6
+      const ponto = this.lugarLivre(34, { x: this.inicioDoGrupo.x + Math.cos(angulo) * 320, y: this.inicioDoGrupo.y + Math.sin(angulo) * 320 })
+      const imagem = this.add.image(ponto.x, ponto.y, textura).setOrigin(0.5, 0.85).setScale(arteDaFloresta.escalaDaArte).setDepth(ponto.y)
+      const texto = this.add
+        .text(ponto.x, ponto.y - 70, `${npc.nome}: ${npc.fala}`, { fontFamily: 'sans-serif', fontSize: '15px', color: '#ffffff', backgroundColor: '#1c2230', padding: { x: 8, y: 5 }, wordWrap: { width: 260 }, align: 'center' })
+        .setOrigin(0.5, 1)
+        .setDepth(camadas.textos - 4)
+        .setVisible(false)
+      this.npcsCriados.push({ npc, imagem, texto, x: ponto.x, y: ponto.y })
+    })
   }
 
   // A semente do sorteio de onde os mobs e os recursos nascem: nova a cada partida (RF31). Só no npm run dev, os
@@ -518,13 +556,14 @@ export default class CenaArena extends Phaser.Scene {
 
   // A matilha do Lobo Alfa (Parte 6a): lobos em volta dele, na mesma zona, todos no mesmo bando (acordam juntos)
   criarMatilha(alfa, sorteio) {
-    const { lobos, distancia } = alfa.config.matilha
+    const { lobos, distancia, tipo = 'lobo' } = alfa.config.matilha
     const bando = [alfa]
     for (const ponto of pontosEmVolta(alfa, lobos, distancia, sorteio)) {
       // na mesma zona e longe dos inícios (o grupo nunca nasce com mob perto)
       if (this.regiaoEm(ponto)?.id !== alfa.regiao) continue
       if (this.mapa.regioes.some((r) => Math.hypot(r.inicio.x - ponto.x, r.inicio.y - ponto.y) < mundo.nascimento.longeDosInicios)) continue
-      bando.push(this.criarMobDoMundo('lobo', alfa.regiao, ponto))
+      // (Parte 21: no bando de um mob criado, os outros são iguais a ele)
+      bando.push(this.criarMobDoMundo(tipo, alfa.regiao, ponto))
     }
     for (const membro of bando) membro.bando = bando
     return bando
@@ -667,6 +706,7 @@ export default class CenaArena extends Phaser.Scene {
     this.relogio += ms
     const agora = this.agora
     this.atualizarNoite(ms)
+    for (const n of this.npcsCriados ?? []) n.texto.setVisible(Math.hypot(this.lider.x - n.x, this.lider.y - n.y) < 240)
     const segundos = Math.min(delta, 50) / 1000
     const lider = this.lider
     this.corrigirSobreposicoes(agora)

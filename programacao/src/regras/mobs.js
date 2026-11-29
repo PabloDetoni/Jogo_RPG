@@ -47,8 +47,11 @@ export function espalharMobs(regioes, populacao, { proibidos = [], distanciaEntr
     const daRegiao = populacao[regiao.id] ?? {}
     for (const [tipo, quantidade] of Object.entries(daRegiao)) {
       // Parte 19: a região tem manchas espalhadas, cada uma com as espécies dela ("especies"; sem a lista, qualquer uma)
-      const daEspecie = (regiao.manchas ?? []).filter((mancha) => !mancha.especies || mancha.especies.includes(tipo))
-      const lugares = daEspecie.length ? daEspecie.map((mancha) => ({ ...caixaDoPoligono(mancha.poligono), poligono: mancha.poligono })) : [regiao]
+      // (uma espécie que nenhuma mancha lista, como um mob criado pela equipe na Parte 21: qualquer mancha da região)
+      const manchas = regiao.manchas ?? []
+      const daEspecie = manchas.filter((mancha) => !mancha.especies || mancha.especies.includes(tipo))
+      const escolhidas = daEspecie.length ? daEspecie : manchas
+      const lugares = escolhidas.length ? escolhidas.map((mancha) => ({ ...caixaDoPoligono(mancha.poligono), poligono: mancha.poligono })) : [regiao]
       for (let i = 0; i < quantidade; i++) {
         for (let tentativa = 0; tentativa < tentativas; tentativa++) {
           const lugar = lugares.length > 1 ? lugares[Math.floor(sorteio() * lugares.length)] : lugares[0]

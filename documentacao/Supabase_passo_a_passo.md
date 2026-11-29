@@ -136,6 +136,7 @@ Cada arquivo de `programacao/supabase/` roda **uma vez**, em ordem, do mesmo jei
 | `005_contas_de_teste_fora_do_ranking.sql` | As contas de teste (TesteA, TesteB e TesteC) saem do ranking público, sem apagar nada (cada uma ainda se vê quando está logada, para o roteiro das contas) | **rodado em 27/11/2026** (pelo Claude do chat; o ranking público mostra só as contas reais) |
 | `006_administracao.sql` | A Administração (Parte 15): dono e ADM com título, registro das ações, suspensão e banimento, balanceamento publicado, criações e o armazenamento de imagens e sons; a TesteA vira Pitufo (dono) | rodado em 28/11 (pelo Pablo) |
 | `007_biblioteca_da_administracao.sql` | A equipe lista e apaga os arquivos da biblioteca de imagens e sons (o 006 só deixava enviar) | **falta rodar** (o Claude do chat roda; Passo K) |
+| `008_mobs_e_npcs_criados.sql` | Os mobs e NPCs criados na Administração (com o corpo e o comportamento da lista pronta) entram sozinhos no jogo depois de aprovados | **falta rodar** (o Claude do chat roda; Passo L) |
 
 ### Passo G · Rodar o 002 (se o projeto for novo)
 
@@ -179,6 +180,12 @@ conferir as contas do Lucas e do Uener, ponha no `programacao/.env.local` (fora 
 1. SQL Editor → New query → cole `programacao/supabase/007_biblioteca_da_administracao.sql` inteiro → **Run**. Deve aparecer "Success".
 2. Conferir: `select policyname, cmd from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname like 'administracao%';` lista 4 políticas (envia, troca, apaga e lista).
 3. Depois, no `programacao/`: `npm run testar:administracao` (a parte "Imagens e sons" passa a listar e apagar).
+
+### Passo L · Rodar o 008 (mobs e NPCs criados entram no jogo) · falta (o Claude do chat roda)
+
+1. SQL Editor → New query → cole `programacao/supabase/008_mobs_e_npcs_criados.sql` inteiro → **Run**. Deve aparecer "Success".
+2. Conferir: `select public.criacoes_aprovadas();` devolve a lista (mesmo vazia: `[]`).
+3. Depois, um mob criado e aprovado na Administração (com o corpo e o comportamento) nasce na região escolhida na próxima partida.
 ### Passo I · Rodar o 005 (as contas de teste fora do ranking) · feito em 27/11
 
 1. SQL Editor → New query → cole `programacao/supabase/005_contas_de_teste_fora_do_ranking.sql` inteiro → **Run**. Deve aparecer "Success" (ou "3 rows affected": as três contas marcadas).
