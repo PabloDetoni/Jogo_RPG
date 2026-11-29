@@ -7,7 +7,7 @@ import { particulas } from '../efeitos.js'
 const config = combateDeTeste.habilidades.arqueiro
 
 // Tiro perfurante (Arqueiro): muito rápido, com bem mais dano que a flecha. Atravessa os inimigos (acerta cada um uma
-// vez) e cruza o mapa; só para numa pedra ou na borda. Também serve à Descarga elétrica e à Flecha certeira (esta,
+// vez) e vai até a borda da tela (ALCANCE_VISAO, Parte 29); só para antes numa pedra. Também serve à Descarga elétrica e à Flecha certeira (esta,
 // com perfura: false, para no primeiro inimigo), com os números e a cor delas.
 export default class TiroPerfurante extends Projetil {
   constructor(cena, dono, angulo, h = config) {

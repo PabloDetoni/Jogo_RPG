@@ -99,7 +99,7 @@ A taxa incide só sobre o **ouro ganho na partida** (RF48). Cada perdido paga pe
 
 | Bioma | Distância até a borda (provisório) |
 | --- | --- |
-| Floresta | 11.436 px (do ponto inicial até o canto andável mais longe do mapa) |
+| Floresta | 25.648 px (do ponto inicial até o canto andável mais longe do mapa) |
 | Deserto | fora do beta (1.000, sem mapa) |
 | Tundra | fora do beta (1.000, sem mapa) |
 | Vulcânico | fora do beta (1.000, sem mapa) |
@@ -219,7 +219,7 @@ Valores da arena de teste da etapa 5 (TASK-004 e TASK-042). Servem para sentir o
 | Mago | 80 | Bola mágica: explode em área | 40 | 1,5 s | cresce de 10 a 26; explosão de raio 90 |
 | Tanque | 180 | Escudo: bloqueia; o clique empurra | 9 | 0,6 s | escudo de 70 px; empurrão até 90; segura golpe de frente até 10 + 1,5 × Força de dano (Força 15: 32,5; 50: 85,0; 100: 160,0); acima, rompe e o Tanque leva o dano inteiro |
 | Sacerdote | 80 | Aura: cura quem está dentro | cura 5 por pulso | 3 s | raio 150; pulso a cada 0,5 s por 3 s |
-| Arqueiro | 60 | Arco que carrega: segura e solta (ver abaixo) | 30% a 100% de 62 + 1,2 × Força | 60% da carga cheia | 450 a 1.000 px/s, até 245 a 700 px |
+| Arqueiro | 60 | Arco que carrega: segura e solta (ver abaixo) | 30% a 100% de 62 + 1,2 × Força | 60% da carga cheia | 450 a 1.000 px/s, até 130 a 370 px |
 
 - Andar: **220 px/s**, igual na diagonal.
 - Esquiva (Espaço): avança **160 px** em 0,15 s, sem levar dano; recarga de **0,8 s**.
@@ -232,8 +232,8 @@ Valores da arena de teste da etapa 5 (TASK-004 e TASK-042). Servem para sentir o
 
 | Inimigo | Vida | Dano | Velocidade | Persegue a | Desiste a | Recarga | Detalhe |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Mob vermelho | 60 | 12 | 140 px/s | 350 px | 550 px | 1,2 s | aviso de 0,5 s, bote de 120 px |
-| Atirador | 40 | 8 | 110 px/s | 600 px | 800 px | 1,8 s | fica entre 300 e 450 px; tiro de 220 px/s |
+| Mob vermelho | 60 | 12 | 140 px/s | 300 px | 370 px | 1,2 s | aviso de 0,5 s, bote de 120 px |
+| Atirador | 40 | 8 | 110 px/s | 340 px | 370 px | 1,8 s | fica entre 200 e 300 px; tiro de 220 px/s |
 
 Boneco de treino: **300** de vida, recupera tudo depois de **3 s** sem apanhar.
 
@@ -258,10 +258,10 @@ Mana máxima = **20 + Inteligência × 5**. Ela volta sozinha: **0,5 + Sabedoria
 | Classe | Mana (nível 1) | Mana por segundo | Habilidade de teste (tecla 1) | Custo | Recarga | O que faz |
 | --- | --- | --- | --- | --- | --- | --- |
 | Guerreiro | 45 | 1,4 | Giro (provisória) | 20 | 5 s | 35 de dano em volta, raio 100 |
-| Mago | 110 | 2,3 | Meteoro (provisória) | 35 | 8 s | 50 de dano, raio 130, até 600 px; cai 0,7 s depois do aviso |
+| Mago | 110 | 2,3 | Meteoro (provisória) | 35 | 8 s | 50 de dano, raio 130, até 370 px; cai 0,7 s depois do aviso |
 | Tanque | 40 | 1,4 | Provocação (provisória) | 15 | 10 s | mobs a até 300 px vão nele por 4 s; leva 50% do dano |
 | Sacerdote | 80 | 3,2 | Ressurreição (da documentação) | 60 | 180 s | levanta os caídos a até 120 px com vida cheia, 2 s imune e +20% de dano por 8 s |
-| Arqueiro | 50 | 1,4 | Tiro perfurante (provisória) | 25 | 6 s | 60 de dano, 1.400 px/s, atravessa os inimigos e vai até 1.800 px (para em pedra) |
+| Arqueiro | 50 | 1,4 | Tiro perfurante (provisória) | 25 | 6 s | 60 de dano, 1.400 px/s, atravessa os inimigos e vai até 370 px (para em pedra) |
 
 As teclas 2 e 3 ficam vazias até as habilidades de verdade (TASK-010). Os números da Ressurreição também são provisórios.
 
@@ -269,7 +269,7 @@ As teclas 2 e 3 ficam vazias até as habilidades de verdade (TASK-010). Os núme
 
 - Lutam com inimigos a até **380 px** do Líder. Se o Líder passar de **420 px**, todos largam a luta e voltam até **160 px** dele.
 - Tanque: fica entre o mob e o grupo; mobs a até **260 px** dele vão nele. Guerreiro: o mob mais próximo.
-- Arqueiro: ataca de **220 a 320 px**. Mago: de **260 a 420 px**, mirando onde há mais mobs juntos.
+- Arqueiro: ataca de **220 a 320 px**. Mago: de **220 a 320 px**, mirando onde há mais mobs juntos.
 - Sacerdote (regra de 08/10): cura **sempre** que alguém do grupo, ele mesmo também, não está com a vida cheia, em combate ou fora dele. Primeiro levanta os caídos (o Líder primeiro), depois cura o mais ferido; diferença de até **5 pontos** de vida conta como empate, e aí vai o Líder. Na avançada, cada inimigo mirando num ferido conta como **10 pontos** a menos de vida, e o Sacerdote cura de trás do ferido, a **55%** do raio da aura.
 - Um nível não atrapalha o outro (08/10): a média desvia de quem está parado quando está a **45 px** dele; a avançada, a **140 px**, passando com **10 px** de folga. O Guerreiro avançado só fica ao lado do Tanque se o Tanque estiver a até **90 px** do lugar dele; senão, vai proteger o Líder.
 
@@ -285,7 +285,7 @@ A IA de cada aliado vem do nível do próprio personagem; o jogador não escolhe
 
 - Parados: cada aliado para em qualquer ponto entre **50 e 130 px** do Líder e só volta a andar quando o Líder passa de **180 px**. Na média e na avançada, para a até **40 px** da vaga do X.
 - Tremor: quem vai e volta sem sair do lugar em **0,6 s** fica quieto por **1,2 s**.
-- Básica: Arqueiro a **120–180 px** e Mago a **150–230 px** (mais perto da luta). O Tanque da média ainda erra como o da básica; o Sacerdote da média fica atrás em **50%** das decisões.
+- Básica: Arqueiro a **120–180 px** e Mago a **140–200 px** (mais perto da luta). O Tanque da média ainda erra como o da básica; o Sacerdote da média fica atrás em **50%** das decisões.
 - Avançada: formação de combate (Tanque a **60 px** do mob, Guerreiro ao lado, Arqueiro e Mago lado a lado a **120 px** um do outro, Sacerdote **70 px** atrás deles). Os aliados não esquivam: recuam andando do golpe avisado em **50%** das vezes.
 - Momento de foco (avançada): com o Líder abaixo de **30%** da vida ou alguém caído, por **8 s** o erro cai para **2%** e o recuo sobe para **90%**.
 
@@ -328,23 +328,24 @@ Chance = **5% + 0,5% por ponto de Agilidade**; o golpe crítico causa **1,5×** 
 
 - Mensagens curtas do HUD (crítico, nível, desmaio, perdido, retorno...): ficam **2,5 s**, no máximo **3** juntas.
 - Botão "+300 de ouro" (só no npm run dev): soma ao ouro ganho na partida, para chegar à Grande Vitória (pontuação base acima de 1.000) sem jogar horas.
-- Botão "Testar foco": IA avançada para todos, Líder com **25%** da vida por **20 s** e **3 mobs** a 300 px.
+- Botão "Testar foco": IA avançada para todos, Líder com **25%** da vida por **20 s** e **3 mobs** a 260 px.
 
 ## Mundo da Floresta (Fase 3, provisório)
 
-Layout em `src/dados/mundo/floresta.js` (PROVISÓRIO – substituir pelo do grupo, TASK-013): mapa de **10.400 × 8.000 px**, fixo (o mesmo toda partida), com o caminho em "S": três faixas (ida, volta, ida) ligadas por curvas, da zona segura (perto do Reino) ao domínio do chefe no fim. Cada região e cada zona neutra é um polígono de bordas onduladas; as zonas neutras ficam entre as regiões (as paradas da Caravana e os animais pacíficos). Fora delas é mata fechada (parede, pela grade do terreno de 80 px). Na velocidade de um personagem do começo (~190 px/s), atravessar leva cerca de 3 minutos. Medidas da tabela: a caixa em volta de cada polígono.
+Layout em `src/dados/mundo/floresta.js` (PROVISÓRIO – substituir pelo do grupo, TASK-013): mapa de **43.680 × 24.640 px**, fixo (o mesmo toda partida), com o caminho em "S": três faixas (ida, volta, ida) ligadas por curvas, da zona segura (perto do Reino) ao domínio do chefe no fim. Cada região e cada zona neutra é um polígono de bordas onduladas; as zonas neutras ficam entre as regiões (as paradas da Caravana e os animais pacíficos). Fora delas é mata fechada (parede, pela grade do terreno de 80 px). Na velocidade de um personagem do começo (~190 px/s), atravessar leva cerca de 3 minutos. Medidas da tabela: a caixa em volta de cada polígono.
 
 | Região | Tamanho (px) | Vida dos mobs | Dano | Cura do xamã | XP | Velocidade | XP da 1ª descoberta de cada área | Mobs por partida |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Zona segura | 1.303 × 1.954 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 0 | nenhum |
-| Fácil | 6.742 × 2.201 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | no máximo 165 px/s | 30 | 10 lobo, 3 loboAlfa, 5 aranha |
-| Média | 6.981 × 2.204 | ×2,2 | ×1,2 | ×2,2 | ×7,7 | no mínimo 205 px/s | 50 | 6 lobo, 8 aranha, 2 aranhaMae, 6 javali, Acampamento do Riacho (3 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama), Acampamento da Pedra (4 goblinLanceiro, 3 goblinArqueiro, 1 goblinXama) |
-| Difícil | 5.498 × 1.840 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 80 | 6 lobo, 8 aranha, 2 aranhaMae, 10 javali, 2 orc, Forte Goblin, em 3 partes que acordam uma de cada vez (Portão: 3 goblinLanceiro; Pátio: 2 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama; Torre: 1 orc; e 4 goblinArqueiro nas torres, 2 do Portão e 2 da Torre) |
-| Domínio do Boss | 2.058 × 1.815 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 120 | 3 lobo |
-| Clareira da Entrada | 958 × 2.062 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 2 cervo, 3 coelho |
-| Vau do Riacho | 1.893 × 3.917 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 3 coelho |
-| Campo dos Cervos | 2.046 × 3.697 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 2 coelho |
-| Pouso do Caçador | 961 × 1.740 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 2 cervo, 2 coelho |
+| Zona segura | 1.262 × 1.084 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 0 | nenhum |
+| Clareira da Entrada | 1.082 × 1.008 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 4 coelho |
+| Vau do Riacho | 998 × 926 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 4 coelho |
+| Campo dos Cervos | 1.120 × 1.005 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 3 coelho |
+| Pouso do Caçador | 1.169 × 984 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 3 coelho |
+| Fácil | 20.258 × 14.695 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | no máximo 165 px/s | 30 | 20 lobo, 5 loboAlfa, 10 aranha |
+| Média | 22.776 × 10.276 | ×2,2 | ×1,2 | ×2,2 | ×7,7 | no mínimo 205 px/s | 50 | 12 lobo, 16 aranha, 4 aranhaMae, 12 javali, Acampamento do Riacho (3 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama), Acampamento da Pedra (4 goblinLanceiro, 3 goblinArqueiro, 1 goblinXama) |
+| Difícil | 18.083 × 8.874 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 80 | 12 lobo, 16 aranha, 4 aranhaMae, 20 javali, 4 orc, Forte Goblin, em 3 partes que acordam uma de cada vez (Portão: 3 goblinLanceiro; Pátio: 2 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama; Torre: 1 orc; e 4 goblinArqueiro nas torres, 2 do Portão e 2 da Torre) |
+| Domínio do Boss | 2.438 × 2.522 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 120 | 4 lobo |
+| Campos da Floresta | 36.960 × 22.288 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 18 cervo, 22 coelho |
 
 ### Mobs (TASK-012, provisório)
 
@@ -352,15 +353,15 @@ A ficha de cada mob na Fácil, na Média e na Difícil (Parte 8: a vida e o ouro
 
 | Mob | Jeito | Vida (fácil / média / difícil) | Dano | XP | Velocidade (px/s) | Ouro (fácil / difícil) | Detecção | Território | Drop |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lobo | corpo a corpo | 185 / 407 / 1203 | 30 / 36 / 90 | 25 / 193 / 650 | 150 / 205 / 220 | 10 / 65 | 340 px | 650 px | peleDeLobo (60%) |
-| aranha | atira de longe | 130 / 286 / 845 | 18 / 22 / 54 | 22 / 169 / 572 | 105 / 205 / 220 | 12 / 78 | 560 px | 800 px | teiaDeAranha (70%) |
-| javali | corpo a corpo | 380 / 836 / 2470 | 40 / 48 / 120 | 35 / 270 / 910 | 125 / 205 / 220 | 18 / 117 | 300 px | 600 px | presaDeJavali (50%) |
-| loboAlfa | corpo a corpo | 440 / 968 / 2860 | 32 / 38 / 96 | 45 / 347 / 1170 | 150 / 205 / 220 | 25 / 163 | 360 px | 700 px | peleDeLobo (100%), pelagemDoAlfa (35%) |
-| goblinLanceiro | corpo a corpo | 280 / 616 / 1820 | 24 / 29 / 72 | 26 / 200 / 676 | 165 / 205 / 220 | 14 / 91 | 330 px | 900 px | orelhaDeGoblin (60%) |
-| goblinArqueiro | atira de longe | 200 / 440 / 1300 | 20 / 24 / 60 | 24 / 185 / 624 | 150 / 205 / 220 | 14 / 91 | 480 px | 900 px | orelhaDeGoblin (60%) |
-| goblinXama | atira de longe e cura 125 a cada 2.2 s | 240 / 528 / 1560 | 14 / 17 / 42 | 40 / 308 / 1040 | 140 / 205 / 220 | 22 / 143 | 480 px | 900 px | orelhaDeGoblin (100%), totemDoXama (30%) |
-| orc | corpo a corpo | 600 / 1320 / 3900 | 45 / 54 / 135 | 90 / 693 / 2340 | 150 / 205 / 220 | 50 / 325 | 340 px | 800 px | presaDeOrc (60%), orelhaDeGoblin (50%) |
-| aranhaMae | atira teia que prende por 1.3 s | 450 / 990 / 2925 | 26 / 31 / 78 | 60 / 462 / 1560 | 110 / 205 / 220 | 30 / 195 | 560 px | 800 px | teiaDeAranha (100%), sedaDaMae (35%) |
+| lobo | corpo a corpo | 185 / 407 / 1203 | 30 / 36 / 90 | 25 / 193 / 650 | 150 / 205 / 220 | 10 / 65 | 300 px | 650 px | peleDeLobo (60%) |
+| aranha | atira de longe | 130 / 286 / 845 | 18 / 22 / 54 | 22 / 169 / 572 | 105 / 205 / 220 | 12 / 78 | 340 px | 800 px | teiaDeAranha (70%) |
+| javali | corpo a corpo | 380 / 836 / 2470 | 40 / 48 / 120 | 35 / 270 / 910 | 125 / 205 / 220 | 18 / 117 | 280 px | 600 px | presaDeJavali (50%) |
+| loboAlfa | corpo a corpo | 440 / 968 / 2860 | 32 / 38 / 96 | 45 / 347 / 1170 | 150 / 205 / 220 | 25 / 163 | 320 px | 700 px | peleDeLobo (100%), pelagemDoAlfa (35%) |
+| goblinLanceiro | corpo a corpo | 280 / 616 / 1820 | 24 / 29 / 72 | 26 / 200 / 676 | 165 / 205 / 220 | 14 / 91 | 300 px | 900 px | orelhaDeGoblin (60%) |
+| goblinArqueiro | atira de longe | 200 / 440 / 1300 | 20 / 24 / 60 | 24 / 185 / 624 | 150 / 205 / 220 | 14 / 91 | 340 px | 900 px | orelhaDeGoblin (60%) |
+| goblinXama | atira de longe e cura 125 a cada 2.2 s | 240 / 528 / 1560 | 14 / 17 / 42 | 40 / 308 / 1040 | 140 / 205 / 220 | 22 / 143 | 340 px | 900 px | orelhaDeGoblin (100%), totemDoXama (30%) |
+| orc | corpo a corpo | 600 / 1320 / 3900 | 45 / 54 / 135 | 90 / 693 / 2340 | 150 / 205 / 220 | 50 / 325 | 300 px | 800 px | presaDeOrc (60%), orelhaDeGoblin (50%) |
+| aranhaMae | atira teia que prende por 1.3 s | 450 / 990 / 2925 | 26 / 31 / 78 | 60 / 462 / 1560 | 110 / 205 / 220 | 30 / 195 | 340 px | 800 px | teiaDeAranha (100%), sedaDaMae (35%) |
 | cervo | pacífico (nunca ataca, foge) | 45 / 99 / 293 | 1 / 1 / 1 | 1 / 8 / 26 | 175 / 175 / 175 | 1 / 7 | foge a 260 px | 900 px | chifreDeCervo (40%) |
 | coelho | pacífico (nunca ataca, foge) | 18 / 40 / 117 | 1 / 1 / 1 | 1 / 8 / 26 | 200 / 200 / 200 | 1 / 7 | foge a 220 px | 700 px | peDeCoelho (50%) |
 
@@ -369,7 +370,7 @@ A ficha de cada mob na Fácil, na Média e na Difícil (Parte 8: a vida e o ouro
 - **Ogro**: 14.000 de vida, 6000 XP, 3000 de ouro e **+600 na pontuação** (bônus de Boss, RF49). Território de 760 px no domínio dele.
 - Pancada (perto): área de 200 px em volta, aviso de 1 s, 90 de dano.
 - Investida (média distância): faixa de 440 × 90 px até o alvo, aviso de 1 s, 110 de dano.
-- Arremesso (até 700 px): a marca de 120 px onde o alvo está, aviso de 1 s, 70 de dano.
+- Arremesso (até 370 px): a marca de 120 px onde o alvo está, aviso de 1 s, 70 de dano.
 - Um ataque a cada 2 s no máximo. Drop: couroDoOgro sempre e **8%** de chance do equipamento especial (cintoDoOgro, RF39; no npm run dev dá para forçar 100%).
 
 ### O Guardião da Floresta (fora do beta desde a Parte 5; fica no código)
@@ -382,12 +383,12 @@ A ficha de cada mob na Fácil, na Média e na Difícil (Parte 8: a vida e o ouro
 
 ### A Caravana (RF56, Partes 7 e 11, provisório)
 
-- Preço de cada parada (Parte 11, decisão do Pablo de 26/11): perto do ouro de uma partida inteira típica na região perto dela. Partida típica (provisório): o grupo derruba **60%** dos mobs da região (os soltos, as matilhas, os acampamentos e o forte, pelo ouro das fichas de hoje) e, no domínio do chefe, o chefe inteiro. Arredondado de 5 em 5; o início é de graça; uma parada mais longe nunca custa menos que a de antes. Sai do ouro no fim da partida.
-- Início do bioma (a zona segura, perto do reino): **0 de ouro**.
-- Clareira da Entrada (perto da região fácil): **175 de ouro** (partida típica: 177 de ouro).
-- Vau do Riacho (perto da região média): **710 de ouro** (partida típica: 708 de ouro).
-- Campo dos Cervos (perto da região difícil): **2815 de ouro** (partida típica: 2.816 de ouro).
-- Pouso do Caçador (perto do domínio do chefe): **3115 de ouro** (partida típica: 3.117 de ouro).
+- Preço de cada parada (Parte 11, decisão do Pablo de 26/11): perto do ouro de uma partida inteira típica na região perto dela. Partida típica (provisório): o grupo derruba **40%** dos mobs da região (os soltos, as matilhas, os acampamentos e o forte, pelo ouro das fichas de hoje) e, no domínio do chefe, o chefe inteiro. Arredondado de 5 em 5; o início é de graça; uma parada mais longe nunca custa menos que a de antes. Sai do ouro no fim da partida.
+- Início do bioma (a zona segura ao pé das montanhas): **0 de ouro**.
+- Clareira da Entrada (perto das regiões fáceis): **220 de ouro** (partida típica: 218 de ouro).
+- Vau do Riacho (perto das regiões médias): **755 de ouro** (partida típica: 757 de ouro).
+- Campo dos Cervos (perto das regiões difíceis): **3165 de ouro** (partida típica: 3.167 de ouro).
+- Pouso do Caçador (perto do domínio do chefe): **3165 de ouro** (partida típica: 3.104 de ouro).
 
 ### Coleta, minimapa e outros
 

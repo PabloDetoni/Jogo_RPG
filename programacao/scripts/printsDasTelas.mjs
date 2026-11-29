@@ -74,7 +74,7 @@ const casosDeUso = {
   UC50: 'Entrar como dev',
   UC54: 'Publicar balanceamento',
   UC55: 'Criar conteúdo',
-  UC57: 'Jogar o duelo para 2 jogadores',
+  UC57: 'Jogar a justa para 2 jogadores',
 }
 
 const clicar = (texto, comeco = false, seletor = 'button') =>
@@ -310,21 +310,18 @@ try {
     await print(`minijogo-${id}-jogando`, { uc: 'UC43', rf: 'RF54', tela: `Minijogo ${lugar === 'Fazenda' ? 'da' : 'do'} ${lugar === 'Mina' ? 'Mina' : lugar}: jogando` })
     await irPara('mapa')
   }
-  // Parte 27: o duelo para 2 jogadores (o Jogador 1 carrega o poder, o Jogador 2 pula)
-  if (await aba.avaliar(`!!document.querySelector('[data-lugar="duelo"]')`)) {
-    await aba.avaliar(`(document.querySelector('[data-lugar="duelo"]').click(), true)`)
-    await pausa(1700)
-    const tecla = (code, tipo) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('${tipo}', { code: '${code}', bubbles: true })), true)`)
-    await tecla('KeyD', 'keydown')
-    await pausa(300)
-    await tecla('KeyD', 'keyup')
-    await tecla('KeyF', 'keydown')
-    await pausa(800)
-    await tecla('KeyF', 'keyup')
-    await tecla('ArrowUp', 'keydown')
-    await pausa(160)
-    await print('duelo', { uc: 'UC57', rf: 'RF76', tela: 'Duelo para 2 jogadores' })
-    await tecla('ArrowUp', 'keyup')
+  // Parte 31: a justa para 2 jogadores (as teclas antes de começar; depois, as notas caindo e os dois escolhendo)
+  if (await aba.avaliar(`!!document.querySelector('[data-lugar="justa"]')`)) {
+    await aba.avaliar(`(document.querySelector('[data-lugar="justa"]').click(), true)`)
+    await pausa(700)
+    await print('justa_teclas', { uc: 'UC57', rf: 'RF76', tela: 'Justa para 2 jogadores: as teclas antes de começar' })
+    const tecla = (code) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', bubbles: true })), true)`)
+    await tecla('Enter')
+    await tecla('KeyE')
+    await tecla('Numpad2')
+    await pausa(4600)
+    await tecla('KeyA')
+    await print('justa', { uc: 'UC57', rf: 'RF76', tela: 'Justa para 2 jogadores' })
     await irPara('mapa')
   }
 

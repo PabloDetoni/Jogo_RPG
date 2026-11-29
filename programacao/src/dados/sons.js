@@ -68,6 +68,10 @@ export const efeitos = {
   // minijogos
   colher: { arquivo: 'colher', receita: [{ onda: 'ruido', hz: [3000, 5200], ms: 120, volume: 0.14 }, { onda: 'sine', hz: [700, 1050], ms: 90, atraso: 60, volume: 0.15 }] },
   picareta: { arquivo: 'picareta', receita: [nota(1400, 70, 0, 0.1), { onda: 'ruido', hz: [2600, 1800], ms: 100, volume: 0.24 }, { onda: 'triangle', hz: [300, 200], ms: 80, volume: 0.1 }] },
+  // a justa (Parte 31): o bipe de cada acerto, o tum do choque e o crec da defesa quebrando
+  notaDaJusta: { arquivo: 'nota-da-justa', receita: [nota(1046, 60, 0, 0.07, 'square')] },
+  choqueDaJusta: { arquivo: 'choque-da-justa', receita: [{ onda: 'square', hz: [140, 50], ms: 240, volume: 0.16 }, { onda: 'ruido', hz: [900, 200], ms: 220, volume: 0.3, filtro: 'lowpass' }] },
+  defesaQuebrada: { arquivo: 'defesa-quebrada', receita: [{ onda: 'ruido', hz: [4200, 1200], ms: 180, atraso: 60, volume: 0.28 }, { onda: 'sawtooth', hz: [600, 180], ms: 140, atraso: 60, volume: 0.06 }] },
   fisgar: { arquivo: 'fisgar', receita: [{ onda: 'ruido', hz: [2600, 500], ms: 320, volume: 0.24, filtro: 'lowpass' }, { onda: 'sine', hz: [500, 1250], ms: 130, atraso: 40, volume: 0.1 }] },
 }
 

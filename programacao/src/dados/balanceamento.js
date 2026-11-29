@@ -4,6 +4,14 @@
 //   npm test              → os testes de limite avisam se algum valor ficou absurdo
 // Os atributos iniciais de cada classe ficam em dados/classes.js.
 
+// Parte 29 (29/11, pedido do Pablo): A TELA É O LIMITE DO JOGO. A largura do mundo que aparece na tela é fixa (px do
+// mundo; a 740 os personagens ficam 10% menores que com o zoom 2,4 da Parte 24); o zoom da câmera sai dela
+// (regras/visao.js: 1600 ÷ 740 ≈ 2,16). Tela de outro formato não muda a largura: ninguém ganha alcance com tela maior.
+// ALCANCE_VISAO é metade dessa largura, medido a partir de quem ataca (um círculo): o máximo de TODO ataque à
+// distância (flecha, magia, poder, tiro de mob) e de toda visão e perseguição dos mobs. Tudo lê daqui.
+export const visao = { larguraDoMundo: 740 }
+export const ALCANCE_VISAO = visao.larguraDoMundo / 2
+
 // Distância do ponto inicial até a borda de cada bioma (a unidade do mapa se define na etapa 6)
 export const distanciaAteABorda = { floresta: 1000, deserto: 1000, tundra: 1000, vulcanico: 1000 }
 
@@ -116,10 +124,9 @@ export const mundo = {
   // px (com a chance), longe das regiões, dos rios, das pontes e dos inícios; os Campos viram clareiras e caminhos
   matasEspalhadas: { espacamento: 1150, chance: 0.6, raio: [230, 430], longeDasManchas: 320, longeDosRios: 330, longeDasPontes: 650, longeDosInicios: 700 },
   // Câmera: segue o Líder com esta suavidade (1 = colada, perto de 0 = bem atrasada)
-  // Parte 24: o zoom da câmera na Floresta (o jogo inteiro mais perto: personagens, mobs, árvores, tudo junto). Com a
-  // escala única da arte (1,25), 2,4 deixa cada pixel do desenho com 3 px da tela, sem pixel torto. Os textos do mundo
-  // (números de dano, falas) ficam do tamanho de antes na tela (escalaDoTexto)
-  camera: { suavidade: 0.12, zoom: 2.4 },
+  // O zoom na Floresta sai da largura do mundo visível (visao, no alto do arquivo; Parte 24: 2,4; Parte 29: ≈ 2,16, tudo
+  // 10% menor na tela). Os textos do mundo (números de dano, falas) ficam do mesmo tamanho na tela (escalaDoTexto)
+  camera: { suavidade: 0.12 },
   // Longe do Líder (e fora da tela), os mobs dormem: não pensam nem andam (60 FPS, TEST-005)
   raioAtivo: 1500,
   // Parte 26: a trava de segurança do desempenho (nada pode travar o jogo, nem com todos os mobs juntos num lugar): só
@@ -141,8 +148,8 @@ export const mundo = {
       tamanho: 34,
       velocidade: 150,
       dano: 30,
-      raioDeDeteccao: 340,
-      raioDeDesistencia: 520,
+      raioDeDeteccao: 300,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 650,
       alcanceDoBote: 90,
       msDeAviso: 500,
@@ -163,16 +170,16 @@ export const mundo = {
       vida: 130,
       tamanho: 30,
       velocidade: 105,
-      raioDeDeteccao: 560,
-      raioDeDesistencia: 760,
+      raioDeDeteccao: 340,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 800,
-      distanciaMinima: 280,
-      distanciaMaxima: 430,
+      distanciaMinima: 200,
+      distanciaMaxima: 300,
       msEntreTiros: 1900,
       msDeAviso: 320,
       velocidadeDoTiro: 230,
       raioDoTiro: 7,
-      alcanceDoTiro: 650,
+      alcanceDoTiro: ALCANCE_VISAO,
       dano: 18,
       empurrao: 160,
       raioDoPasseio: 100,
@@ -189,8 +196,8 @@ export const mundo = {
       tamanho: 42,
       velocidade: 125,
       dano: 40,
-      raioDeDeteccao: 300,
-      raioDeDesistencia: 480,
+      raioDeDeteccao: 280,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 600,
       alcanceDoBote: 100,
       msDeAviso: 650,
@@ -213,8 +220,8 @@ export const mundo = {
       tamanho: 44,
       velocidade: 150,
       dano: 32,
-      raioDeDeteccao: 360,
-      raioDeDesistencia: 560,
+      raioDeDeteccao: 320,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 700,
       alcanceDoBote: 100,
       msDeAviso: 550,
@@ -242,8 +249,8 @@ export const mundo = {
       tamanho: 32,
       velocidade: 165,
       dano: 24,
-      raioDeDeteccao: 330,
-      raioDeDesistencia: 520,
+      raioDeDeteccao: 300,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 900,
       alcanceDoBote: 115,
       msDeAviso: 480,
@@ -263,16 +270,16 @@ export const mundo = {
       vida: 200,
       tamanho: 30,
       velocidade: 150,
-      raioDeDeteccao: 480,
-      raioDeDesistencia: 680,
+      raioDeDeteccao: 340,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 900,
-      distanciaMinima: 230,
-      distanciaMaxima: 400,
+      distanciaMinima: 180,
+      distanciaMaxima: 300,
       msEntreTiros: 1700,
       msDeAviso: 360,
       velocidadeDoTiro: 330,
       raioDoTiro: 5,
-      alcanceDoTiro: 620,
+      alcanceDoTiro: ALCANCE_VISAO,
       dano: 20,
       empurrao: 140,
       raioDoPasseio: 70,
@@ -288,16 +295,16 @@ export const mundo = {
       vida: 240,
       tamanho: 32,
       velocidade: 140,
-      raioDeDeteccao: 480,
-      raioDeDesistencia: 680,
+      raioDeDeteccao: 340,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 900,
-      distanciaMinima: 280,
-      distanciaMaxima: 440,
+      distanciaMinima: 200,
+      distanciaMaxima: 310,
       msEntreTiros: 2400,
       msDeAviso: 400,
       velocidadeDoTiro: 260,
       raioDoTiro: 7,
-      alcanceDoTiro: 560,
+      alcanceDoTiro: ALCANCE_VISAO,
       dano: 14,
       empurrao: 120,
       raioDoPasseio: 50,
@@ -319,8 +326,8 @@ export const mundo = {
       tamanho: 50,
       velocidade: 150,
       dano: 45,
-      raioDeDeteccao: 340,
-      raioDeDesistencia: 560,
+      raioDeDeteccao: 300,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 800,
       alcanceDoBote: 115,
       msDeAviso: 720,
@@ -343,16 +350,16 @@ export const mundo = {
       vida: 450,
       tamanho: 44,
       velocidade: 110,
-      raioDeDeteccao: 560,
-      raioDeDesistencia: 760,
+      raioDeDeteccao: 340,
+      raioDeDesistencia: ALCANCE_VISAO,
       raioDoTerritorio: 800,
-      distanciaMinima: 300,
-      distanciaMaxima: 460,
+      distanciaMinima: 210,
+      distanciaMaxima: 310,
       msEntreTiros: 2600,
       msDeAviso: 450,
       velocidadeDoTiro: 250,
       raioDoTiro: 11,
-      alcanceDoTiro: 640,
+      alcanceDoTiro: ALCANCE_VISAO,
       dano: 26,
       empurrao: 120,
       raioDoPasseio: 90,
@@ -409,16 +416,16 @@ export const mundo = {
     xp: 400,
     ouro: 250,
     bonus: 500,
-    raioDeDeteccao: 620,
-    raioDeDesistencia: 900,
+    raioDeDeteccao: 340,
+    raioDeDesistencia: ALCANCE_VISAO,
     raioDoTerritorio: 720,
     raioDoPasseio: 60,
     msEntreAtaques: 1500,
     pisao: { alcance: 230, raio: 190, msDeAviso: 900, dano: 26, empurrao: 520 },
     // A investida é o golpe mais forte da Floresta (ajustes na partida, 14/10: era 22, menos que a mordida de um lobo no
     // domínio do Boss): rompe o escudo de um Tanque com a Força do começo (limite 32,5) e é segurada a partir da Força 20
-    investida: { alcance: 520, comprimento: 440, largura: 80, msDeAviso: 800, msDaInvestida: 380, dano: 40, empurrao: 480 },
-    espinhos: { quantos: 5, abertura: 0.7, msDeAviso: 600, velocidadeDoTiro: 300, raioDoTiro: 9, alcanceDoTiro: 760, dano: 12, empurrao: 200 },
+    investida: { alcance: ALCANCE_VISAO, comprimento: 440, largura: 80, msDeAviso: 800, msDaInvestida: 380, dano: 40, empurrao: 480 },
+    espinhos: { quantos: 5, abertura: 0.7, msDeAviso: 600, velocidadeDoTiro: 300, raioDoTiro: 9, alcanceDoTiro: ALCANCE_VISAO, dano: 12, empurrao: 200 },
     drops: [{ item: 'cascaAntiga', chance: 1, quantidade: [1, 2] }],
     especial: { item: 'coroaDeRaizes', chance: 0.08 },
   },
@@ -436,14 +443,14 @@ export const mundo = {
     xp: 6000,
     ouro: 3000,
     bonus: 600,
-    raioDeDeteccao: 620,
-    raioDeDesistencia: 900,
+    raioDeDeteccao: 340,
+    raioDeDesistencia: ALCANCE_VISAO,
     raioDoTerritorio: 760,
     raioDoPasseio: 60,
     msEntreAtaques: 1500,
     pisao: { alcance: 230, raio: 200, msDeAviso: 900, dano: 90, empurrao: 540 },
-    investida: { alcance: 520, comprimento: 440, largura: 90, msDeAviso: 800, msDaInvestida: 380, dano: 110, empurrao: 500 },
-    arremesso: { alcance: 700, raio: 120, msDeAviso: 1000, dano: 70, empurrao: 260 },
+    investida: { alcance: ALCANCE_VISAO, comprimento: 440, largura: 90, msDeAviso: 800, msDaInvestida: 380, dano: 110, empurrao: 500 },
+    arremesso: { alcance: ALCANCE_VISAO, raio: 120, msDeAviso: 1000, dano: 70, empurrao: 260 },
     drops: [{ item: 'couroDoOgro', chance: 1, quantidade: [1, 2] }],
     especial: { item: 'cintoDoOgro', chance: 0.08 },
   },
@@ -469,9 +476,10 @@ export const mundo = {
   caravana: { fracaoDosMobs: 0.4, arredondar: 5 }, // Parte 19: o leque tem 1,5 vez os mobs de antes (0,6 → 0,4 mantém o preço)
   // Bando (Parte 6a): quem começa a perseguir chama os do mesmo bando a até este raio (a matilha do Alfa; na 6b, o
   // acampamento goblin acorda junto)
-  // raioProvocado: atacado (ou chamado pelo bando), o mob só desiste do alvo além deste raio (um tiro de longe tem
-  // resposta e o bando chamado não desiste no caminho)
-  bando: { raioDoAlerta: 500, raioProvocado: 1100 },
+  // raioProvocado: atacado (ou chamado pelo bando), o mob só desiste do alvo além deste raio, e só por msProvocado (o
+  // bando chamado não desiste no caminho). Parte 29: a borda da tela mais o raio do alerta (antes 1100); ninguém ATACA
+  // de fora da tela (o bote e o tiro continuam até o ALCANCE_VISAO)
+  bando: { raioDoAlerta: 500, raioProvocado: ALCANCE_VISAO + 500 },
   // Animais pacíficos (Parte 6a): o raio de fuga × raioFugindo enquanto foge (não fica parando e voltando na borda) e ×
   // raioAtacado por msFugindoAtacado depois de apanhar; passado o susto, fica parado um pouco antes de voltar a passear
   // Acampamento goblin (Parte 6b): o tamanho dos troncos da paliçada, a largura de cada entrada, onde os goblins nascem
@@ -479,7 +487,7 @@ export const mundo = {
   // tamanho da fogueira e o espaço sem árvores nem outros mobs em volta (longeDosOutros)
   // Forte goblin (Parte 6c): a espessura dos muros, a largura dos portões, o tamanho de cada pedaço de muro (o desenho
   // aparece por pedaços do mapa), o recuo das torres a partir dos cantos, o tamanho da torre e o alcance a mais dos
-  // arqueiros nela (lá de cima eles veem e atiram mais longe; ficam parados)
+  // arqueiros nela (lá de cima eles veem e atiram mais longe; ficam parados; Parte 29: nunca além do ALCANCE_VISAO)
   // folgaDaLeva (Parte 11): quanto cada parte do forte enxerga e persegue para fora da faixa dela; longeDosMuros: onde
   // os goblins de cada parte nascem (longe dos muros e da fogueira)
   // Floresta em leque (Parte 19): a ponte sobre o rio (comprida de margem a margem; larga para o grupo passar) e a pedra
@@ -523,7 +531,7 @@ export const combateDeTeste = {
   // Botões de teste (5c). "+ouro" soma ao ouro ganho na partida (para chegar à Grande Vitória sem jogar horas).
   // Teste do foco: o Líder fica com esta fração da vida (abaixo do limite do foco) por msPreso, com mobs perto.
   // superVelocidade (RF61, Parte 1 de 11/2026, só no npm run dev): o botão da barra de teste passa por estes multiplicadores
-  testes: { ouroDoBotao: 300, foco: { vidaDoLider: 0.25, msPreso: 20000, mobs: 3, distancia: 300 }, superVelocidade: { multiplicadores: [1, 3, 6] } },
+  testes: { ouroDoBotao: 300, foco: { vidaDoLider: 0.25, msPreso: 20000, mobs: 3, distancia: 260 }, superVelocidade: { multiplicadores: [1, 3, 6] } },
   // Líder e aliados. Imunidade: tempo sem levar dano depois de apanhar (RF36)
   personagem: { tamanho: 40, velocidade: 220, msDeImunidade: 500, msDeEmpurrao: 150 },
   // Esquiva (Espaço): avanço curto, sem gastar mana e sem levar dano durante o avanço
@@ -545,10 +553,10 @@ export const combateDeTeste = {
     raioDeVolta: 160,
     raioDeCombate: 380,
     distanciaDoArqueiro: { minima: 220, maxima: 320 },
-    distanciaDoMago: { minima: 260, maxima: 420 },
+    distanciaDoMago: { minima: 220, maxima: 320 },
     // IA básica: Arqueiro e Mago ficam mais perto da luta ("todo mundo vai para o meio")
     distanciaCurtaDoArqueiro: { minima: 120, maxima: 180 },
-    distanciaCurtaDoMago: { minima: 150, maxima: 230 },
+    distanciaCurtaDoMago: { minima: 140, maxima: 200 },
     raioDeAtracaoDoTanque: 260,
     // Sacerdote (regra do Pablo de 08/10): cura sempre que alguém não está com a vida cheia, o mais ferido primeiro.
     // empate: diferença de vida (em fração) que conta como empate (aí vai o Líder). urgenciaPorAtacante: na avançada,
@@ -593,10 +601,10 @@ export const combateDeTeste = {
   habilidades: {
     // Giro: golpe em volta de si
     guerreiro: { custoDeMana: 20, recargaMs: 5000, dano: 35, raio: 100, empurrao: 320 },
-    // Tiro perfurante: atravessa os inimigos e cruza o mapa (para em pedra e na borda)
-    arqueiro: { custoDeMana: 25, recargaMs: 6000, dano: 60, velocidade: 1400, raio: 8, alcance: 1800, empurrao: 220 },
+    // Tiro perfurante: atravessa os inimigos até a borda da tela (ALCANCE_VISAO; para em pedra)
+    arqueiro: { custoDeMana: 25, recargaMs: 6000, dano: 60, velocidade: 1400, raio: 8, alcance: ALCANCE_VISAO, empurrao: 220 },
     // Meteoro: cai onde o mouse aponta (até o alcance) depois do aviso no chão
-    mago: { custoDeMana: 35, recargaMs: 8000, dano: 50, raio: 130, alcance: 600, msDeQueda: 700, empurrao: 400 },
+    mago: { custoDeMana: 35, recargaMs: 8000, dano: 50, raio: 130, alcance: ALCANCE_VISAO, msDeQueda: 700, empurrao: 400 },
     // Provocação: os mobs no raio vão no Tanque, que leva (1 - reducaoDeDano) do dano enquanto dura
     tanque: { custoDeMana: 15, recargaMs: 10000, raio: 300, msDeDuracao: 4000, reducaoDeDano: 0.5 },
     // Ressurreição (Conceito §7): levanta os caídos no raio com vida cheia, imunidade e fortalecimento
@@ -626,7 +634,7 @@ export const combateDeTeste = {
     danoBase: 62,
     danoPorForca: 1.2,
     fracaoMinimaDoDano: 0.3,
-    alcanceMaximo: 700,
+    alcanceMaximo: ALCANCE_VISAO,
     fracaoMinimaDoAlcance: 0.35,
     velocidadeMinima: 450,
     velocidadeMaxima: 1000,
@@ -683,11 +691,11 @@ export const combateDeTeste = {
     guerreiro: { dano: 21, alcance: 70, aberturaGraus: 120, recargaMs: 400, empurrao: 260 },
     // Arqueiro (ajustes de 14/10): o dano, a velocidade e a recarga da flecha vêm do arco que carrega (arco, abaixo);
     // daqui ficam o tamanho da flecha, o empurrão e o alcance que a IA usa para se posicionar (o máximo do arco)
-    arqueiro: { dano: 18, velocidade: 900, alcance: 700, raio: 5, recargaMs: 350, empurrao: 140 },
+    arqueiro: { dano: 18, velocidade: 900, alcance: ALCANCE_VISAO, raio: 5, recargaMs: 350, empurrao: 140 },
     mago: {
       dano: 40,
       velocidade: 350,
-      alcance: 500,
+      alcance: ALCANCE_VISAO,
       raioInicial: 10,
       raioFinal: 26,
       raioDaExplosao: 90,
@@ -726,8 +734,8 @@ export const combateDeTeste = {
     tamanho: 36,
     velocidade: 140,
     dano: 12,
-    raioDeDeteccao: 350,
-    raioDeDesistencia: 550,
+    raioDeDeteccao: 300,
+    raioDeDesistencia: ALCANCE_VISAO,
     alcanceDoBote: 90,
     msDeAviso: 500,
     msDeBote: 200,
@@ -743,15 +751,15 @@ export const combateDeTeste = {
     vida: 40,
     tamanho: 34,
     velocidade: 110,
-    raioDeDeteccao: 600,
-    raioDeDesistencia: 800,
-    distanciaMinima: 300,
-    distanciaMaxima: 450,
+    raioDeDeteccao: 340,
+    raioDeDesistencia: ALCANCE_VISAO,
+    distanciaMinima: 200,
+    distanciaMaxima: 300,
     msEntreTiros: 1800,
     msDeAviso: 300,
     velocidadeDoTiro: 220,
     raioDoTiro: 7,
-    alcanceDoTiro: 700,
+    alcanceDoTiro: ALCANCE_VISAO,
     dano: 8,
     empurrao: 180,
     raioDoPasseio: 100,

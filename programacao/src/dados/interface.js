@@ -3,6 +3,8 @@
 // Até a pixel art chegar, tudo é forma simples (quadrado, círculo, símbolo ou letra). Com a imagem da lista em
 // src/assets/arte/ (nomes abaixo, também em dados/arte.js), ela aparece no lugar, sem mexer em código.
 
+import { ALCANCE_VISAO } from './balanceamento.js'
+
 // Ações: cor (borda e símbolo dos botões) e símbolo (aparece num quadradinho da cor, antes do verbo)
 // Tela de carregamento da partida (ajustes de 14/10): depois de msLimite sem o mapa pronto, avisa e oferece "Tentar de
 // novo"; quando fica pronta, some num fade de msDoSumico
@@ -78,7 +80,8 @@ export const controlesDeToque = {
   // arrastar a partir do botão de ataque ou de uma habilidade mira; abaixo disso, é um toque (mira automática)
   arrasteMinimo: 18,
   // mira automática: o inimigo mais perto até esta distância (o alcance de cada ataque, com uma folga para os de perto)
-  alcanceDaMira: { guerreiro: 170, tanque: 170, mago: 520, arqueiro: 700, sacerdote: 240 },
+  // (Parte 29: o Mago e o Arqueiro até a borda da tela, ALCANCE_VISAO)
+  alcanceDaMira: { guerreiro: 170, tanque: 170, mago: ALCANCE_VISAO, arqueiro: ALCANCE_VISAO, sacerdote: 240 },
   // o Meteoro e as outras habilidades com lugar: sem alvo, caem a esta distância à frente
   distanciaSemAlvo: 220,
   // as 3 habilidades em arco em volta do botão de ataque e a esquiva (ângulos em graus: 0 = direita, 90 = para cima)

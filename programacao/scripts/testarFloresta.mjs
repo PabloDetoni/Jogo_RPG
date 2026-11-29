@@ -396,6 +396,8 @@ try {
   await colocarLider(faixa.x + 50, faixa.y)
   await pausa(500)
   conferir('longe deles, ninguém da matilha persegue', !(await cena(`c.inimigos.some((i) => i.__matilha && i.perseguindo)`)))
+  // (Parte 29: ninguém acerta de fora da tela; o Líder chega até a borda da tela do Alfa antes de atacar)
+  await colocarLider(faixa.x + 800 - 340, faixa.y)
   await cena(`(c.inimigos.find((i) => i.tipo === 'loboAlfa' && i.__matilha).aoApanhar(c.agora), true)`)
   await pausa(300)
   const acordaram = await cena(`c.inimigos.filter((i) => i.__matilha).map((i) => i.perseguindo)`)
@@ -449,8 +451,9 @@ try {
   await pausa(2500)
   const acampamentoDormindo = await cena(`({ acordados: c.inimigos.filter((i) => i.__goblin && i.perseguindo).length, apanhou: c.inimigos.filter((i) => i.__goblin && i.vida < 1e6).length })`)
   conferir('passando do lado de fora, o acampamento continua dormindo e os aliados não atacam', acampamentoDormindo.acordados === 0 && acampamentoDormindo.apanhou === 0, acampamentoDormindo)
-  // Entrando pela entrada leste: o acampamento acorda junto
-  await colocarLider(acamp.x + acamp.raio + 70, acamp.y)
+  // Entrando pela entrada leste: o acampamento acorda junto (Parte 29: os goblins só enxergam até a borda da tela; o
+  // Líder passa da entrada para dentro, com a fogueira na tela)
+  await colocarLider(acamp.x + Math.min(acamp.raio - 40, 300), acamp.y)
   await pausa(1200)
   const acordou = await cena(`c.inimigos.filter((i) => i.__goblin).map((i) => i.perseguindo)`)
   conferir('chegando na entrada, o acampamento acorda junto (todos perseguem)', acordou.length >= 5 && acordou.every(Boolean), acordou)
@@ -543,7 +546,7 @@ try {
     return { msPreso: m.config.teia.msPreso }
   })()`)
   await cena(`(c.inimigos.filter((i) => !i.__mae && Math.hypot(i.x - ${faixa.x + 700}, i.y - ${faixa.y}) < 1500).forEach((i) => c.matarInimigo(i)), true)`)
-  await colocarLider(faixa.x + 350, faixa.y)
+  await colocarLider(faixa.x + 450, faixa.y)
   await aba.esperar(`${CENA}.lider.presoAte > ${CENA}.agora`, 'a teia prender', 12000).catch(() => {})
   await pausa(250) // o tiro também empurra: espera o empurrão acabar antes de medir
   const presoAntes = await cena(`({ preso: c.lider.presoAte > c.agora, x: c.lider.x, teia: (c.teias ?? []).length })`)

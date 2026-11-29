@@ -12,7 +12,7 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 - [ ] Salão da Glória: o pódio e as Conquistas.
 - [ ] A Floresta: o começo ao pé das montanhas, o mapa (Tab) em papel com o formato do mapa do mundo, o mar e as montanhas.
 - [ ] A Caravana: o cocheiro, o mapa das paradas (as não descobertas com cadeado) e a viagem da carroça.
-- [ ] O duelo (as espadas no Planalto): dois jogadores no mesmo teclado (A D W S F e as setas e L) e no celular (um joystick de cada lado).
+- [ ] A justa (o estandarte no Planalto): dois jogadores no mesmo teclado (W A S D, E e R; as setas, o Ctrl e o Shift da direita) e no celular (as duas metades, dois dedos juntos).
 - [ ] No celular (deitado): o joystick, o ataque e a mochila com o dedo.
 - [ ] Com uma conta: entrar, jogar uma partida e ver o ranking.
 - [ ] Com a conta da equipe: "Entrar como dev" → a Administração abre (depois dos SQL 006, 007 e 008).
@@ -42,5 +42,5 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 ## Para depois da entrega (anotado, não feito)
 
 - O Reino refeito a partir da imagem antiga do Pablo.
-- A aposta de um item entre os dois jogadores do duelo.
+- A aposta de um item entre os dois jogadores da justa.
 - Os outros biomas (Deserto, Tundra e Vulcânico), o multiplayer e as habilidades que faltam nas árvores.

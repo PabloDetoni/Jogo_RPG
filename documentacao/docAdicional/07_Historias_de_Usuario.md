@@ -514,15 +514,17 @@ Critérios de aceite:
 - Parte 21: o mob e o NPC escolhem o corpo (humanoide, quadrúpede ou amorfo, com a animação de cada um) e o comportamento da lista pronta; aprovado, o mob nasce na região escolhida com os números e o desenho, e o NPC fica perto da entrada e fala quando o grupo chega perto, sem programar.
 - Requisitos atendidos: RF67.
 
-### HU55 · Duelar com um amigo no mesmo aparelho (UC57) — feito (11/2026, Parte 27)
+### HU55 · Jogar uma justa com um amigo no mesmo aparelho (UC57) — feito (11/2026, Parte 27; justa na Parte 31)
 
-Como jogador, quero chamar um amigo para um duelo rápido no mesmo computador ou celular, para jogarmos juntos sem precisar de outra conta.
+Como jogador, quero chamar um amigo para uma justa rápida no mesmo computador ou celular, para jogarmos juntos sem precisar de outra conta.
 
 Critérios de aceite:
-- O duelo abre pelas espadas cruzadas do Planalto, no Mapa, sem gastar rodada do dia.
-- Jogador 1: A e D andam, W pula, S agacha, F solta o poder; Jogador 2: as setas e L; dois toques para um lado dão o dash; segurar para trás defende; segurar o poder carrega o poder forte, que quebra a defesa; poder contra poder se anulam.
-- Cada um tem a sua vida; quem zera perde a rodada; quem ganha 2 rodadas vence; no fim, "Jogar de novo" e "Voltar ao Mapa".
-- No celular deitado, cada jogador usa o joystick e o botão de poder do seu lado.
+- A justa abre pelo estandarte do Planalto, no Mapa ("Justa — 2 jogadores"), sem gastar rodada do dia; as teclas dos dois aparecem antes de começar.
+- A cada rodada as notas caem no ritmo nas 4 pistas de cada um (Jogador 1: W A S D; Jogador 2: as setas); cada acerto na linha soma força, o perfeito soma mais; errar só quebra a sequência; a cada rodada as notas caem mais rápido.
+- Atacar ou defender (E e R; o Ctrl e o Shift da direita ou o 1 e o 2 do teclado numérico) quantas vezes quiser: vale a última, escondida até o choque; sem escolher, defende.
+- No choque, os cavaleiros correm, se chocam e voltam: ataque contra ataque, cada um leva a força do outro; defesa contra defesa, nada; ataque contra defesa, a força maior quebra a defesa.
+- Quem zera a vida do outro vence (os dois juntos, empate); no fim, "Jogar de novo" e "Voltar".
+- No celular deitado, a tela em duas metades, cada uma com as 4 pistas e os botões Atacar e Defender, com dois dedos ao mesmo tempo.
 - Não dá XP nem ouro e não entra no ranking; o tema claro é dia e o escuro é noite.
 - Requisitos atendidos: RF76.
 
@@ -530,6 +532,7 @@ Critérios de aceite:
 
 Decisões tomadas durante a programação (outubro de 2026). Os critérios acima já estão com o texto novo:
 
+- **Partes 29 a 31 (29/11, tarde):** a HU55 virou a justa (o duelo ficou guardado sem botão); a HU31 passa pela tela como limite (o alcance e a visão dos monstros até a borda) e pelas armas espelhadas.
 - **Partes 23 a 27 (29/11):** a HU55 é nova (o duelo para 2 jogadores, o multiplayer local); a HU27 passa pela Caravana com o cocheiro (só leva aonde o grupo já esteve, com o mapa das paradas e a viagem da carroça); a HU31 passa pela Floresta recortada do mapa do mundo (o começo ao pé das montanhas e o mar no fim), com o jogo 2,4 vezes mais perto e as armas novas.
 - **Partes 18 a 21 (28/11):** a HU54 ganhou o corpo e o comportamento (o mob e o NPC criados entram sozinhos); a HU14 ganhou o dia e a noite pelo tema; a HU27 e a HU31 passam pela Floresta em leque (mundo aberto, rios com pontes, penhascos); a HU31 mostra os heróis do Pablo e os mobs em pixel art.
 - **HU48 a HU54 (Parte 15, 28/11):** a Área do Desenvolvedor virou a Administração (feita), com os papéis de dono e ADM; HU48 e HU49 mudaram de texto; HU50 a HU54 são novas.

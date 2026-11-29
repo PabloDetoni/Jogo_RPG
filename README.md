@@ -11,8 +11,8 @@
 | ![A Tela inicial em pixel art: os 5 heróis em volta da fogueira, o Reino ao longe e o céu estrelado](documentacao/prototipos/escuro/UC10_tela_inicial.png) | ![A partida: o grupo de 5 heróis em pixel art lutando com a matilha do Lobo Alfa na Floresta](documentacao/prototipos/UC32_partida_com_mobs.png) |
 | **O Reino** | **O mapa grande da Floresta (Tab)** |
 | ![O Reino com a Guilda, o Mercado, a Forja, a Mochila, as Árvores e o botão Jogar](documentacao/prototipos/UC26_reino.png) | ![O mapa grande em papel: o formato da Floresta, as montanhas, o mar e o que o grupo já descobriu](documentacao/prototipos/UC31_mapa_grande.png) |
-| **A Caravana com o cocheiro** | **O duelo para 2 jogadores** |
-| ![A Caravana: o cocheiro Seu Tobias e o mapa das paradas, com cadeado nas que o grupo ainda não conhece](documentacao/prototipos/UC44_caravana.png) | ![O duelo 8-bit no Planalto: os dois lutadores, o poder e o placar](documentacao/prototipos/UC57_duelo.png) |
+| **A Caravana com o cocheiro** | **A justa para 2 jogadores** |
+| ![A Caravana: o cocheiro Seu Tobias e o mapa das paradas, com cadeado nas que o grupo ainda não conhece](documentacao/prototipos/UC44_caravana.png) | ![A justa 8-bit no Planalto: os dois cavaleiros em cima e as pistas do ritmo de cada jogador embaixo](documentacao/prototipos/UC57_justa.png) |
 
 ## Como jogar
 
@@ -34,7 +34,7 @@
 
 O som liga e desliga no botão **Som** do HUD e nas Configurações; o tema claro é o dia e o escuro, a noite. No celular, o joystick aparece onde o polegar encosta e o ataque mira sozinho no inimigo mais perto.
 
-**O duelo para 2 jogadores** (as espadas cruzadas no Planalto, no Mapa): o Jogador 1 usa **A** e **D** (andar), **W** (pular), **S** (agachar) e **F** (poder); o Jogador 2, as **setas** e **L**. Dois toques para um lado dão o dash, segurar para trás defende e segurar o poder carrega um golpe que quebra a defesa. No celular, cada um usa o joystick e o botão de poder do seu lado.
+**A justa para 2 jogadores** (o estandarte no Planalto, no Mapa): dois cavaleiros, um em cada ponta da arena. A cada rodada as notas caem no ritmo e cada acerto na linha soma força. O Jogador 1 usa as pistas **W A S D**, **E** para atacar e **R** para defender; o Jogador 2, as **setas**, o **Ctrl direito** para atacar e o **Shift direito** para defender (ou o **1** e o **2** do teclado numérico). Vale a última escolha, que fica escondida até o choque: ataque contra ataque, os dois levam a força do outro; defesa contra defesa, nada; ataque contra defesa, o ataque mais forte quebra a defesa. No celular, a tela se divide em duas metades, cada uma com as 4 pistas e os botões Atacar e Defender.
 
 A Tela inicial tem o *Como jogar* completo, e toda tela tem um **?** que explica o que fazer nela.
 

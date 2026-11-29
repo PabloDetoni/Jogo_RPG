@@ -1,5 +1,5 @@
 import { coresDaArena } from '../../dados/arenaDeTeste.js'
-import { iconeDoItem, tamanhoDoItemNoChao } from '../../dados/arte.js'
+import { iconeDoItem, itemNoChao, tamanhoDoItemNoChao } from '../../dados/arte.js'
 import { estaPiscando, expirou, fracaoRestante, itemNatural, tiposDeItemNoChao } from '../../regras/itensNoChao.js'
 import { imagemDaArte } from '../arte.js'
 import { camadas, particulas } from '../efeitos.js'
@@ -10,7 +10,7 @@ import { camadas, particulas } from '../efeitos.js'
 // - dropado (drop de mob e o que o jogador descartou): some 30 s depois de cair. Em volta, um anel mostra o tempo que
 //   falta (cheio quando cai, vazio quando vai sumir), e ele pisca nos últimos 5 s.
 // Com a arte, é o ícone do item (item-<id>, dados/arte.js); sem ela, um losango na cor do item. Os dois sobem e descem.
-const raioDoAnel = 15
+const { raioDoAnel, espessuraDoAnel, lado, contorno, brilho, sombra } = itemNoChao
 
 export default class ItemNoChao {
   // estado: o que a regra devolve (itemNatural, itemDropado ou itemDescartado)
@@ -24,14 +24,14 @@ export default class ItemNoChao {
     this.caiuEm = estado.caiuEm
     this.expiraEm = estado.expiraEm // null = natural, fica até alguém pegar
     this.jaColetado = estado.jaColetado // foi pego e descartado: pegar de novo não conta outra vez
-    this.sombra = cena.add.ellipse(x, y + 12, 22, 8, 0x000000, 0.25).setDepth(camadas.sombras)
+    this.sombra = cena.add.ellipse(x, y + sombra.abaixo, sombra.largura, sombra.altura, 0x000000, 0.25).setDepth(camadas.sombras)
     const icone = imagemDaArte(cena, iconeDoItem(item.id))
     if (icone) {
       this.desenho = cena.add.image(x, y, icone.textura).setScale(tamanhoDoItemNoChao / Math.max(icone.largura, icone.altura)).setDepth(y)
       this.brilho = null
     } else {
-      this.desenho = cena.add.rectangle(x, y, 16, 16, item.cor).setStrokeStyle(2, coresDaArena.contorno).setAngle(45).setDepth(y)
-      this.brilho = cena.add.rectangle(x - 2, y - 2, 5, 5, 0xffffff, 0.7).setAngle(45).setDepth(y + 1)
+      this.desenho = cena.add.rectangle(x, y, lado, lado, item.cor).setStrokeStyle(contorno, coresDaArena.contorno).setAngle(45).setDepth(y)
+      this.brilho = cena.add.rectangle(x - 1, y - 1, brilho, brilho, 0xffffff, 0.7).setAngle(45).setDepth(y + 1)
     }
     // O anel do tempo, só no dropado (no chão, em volta da sombra)
     this.anel = this.tipo === tiposDeItemNoChao.dropado ? cena.add.graphics().setDepth(camadas.sombras + 1) : null
@@ -45,23 +45,23 @@ export default class ItemNoChao {
   // Sobe e desce; o dropado desenha o anel e pisca nos últimos segundos. Devolve false quando o tempo acabou.
   atualizar(agora) {
     if (expirou(this, agora)) return false
-    const flutuar = Math.sin(agora / 300 + this.fase) * 3
+    const flutuar = Math.sin(agora / 300 + this.fase) * itemNoChao.flutuar
     const piscando = estaPiscando(this, agora)
     this.desenho.setPosition(this.x, this.y + flutuar).setAlpha(piscando ? 0.25 : 1)
-    this.brilho?.setPosition(this.x - 2, this.y - 2 + flutuar).setAlpha(piscando ? 0.2 : 0.7)
+    this.brilho?.setPosition(this.x - 1, this.y - 1 + flutuar).setAlpha(piscando ? 0.2 : 0.7)
     if (this.anel) this.desenharAnel(fracaoRestante(this, agora), piscando)
     return true
   }
 
   desenharAnel(fracao, piscando) {
     const { anel, x } = this
-    const y = this.y + 6
+    const y = this.y + 3
     anel.clear()
-    anel.lineStyle(3, 0x000000, 0.35).strokeCircle(x, y, raioDoAnel)
+    anel.lineStyle(espessuraDoAnel, 0x000000, 0.35).strokeCircle(x, y, raioDoAnel)
     if (fracao <= 0) return
     const cor = fracao < 0.2 ? 0xff6b6b : 0xffd43b
     const inicio = -Math.PI / 2
-    anel.lineStyle(3, cor, piscando ? 0.45 : 0.95)
+    anel.lineStyle(espessuraDoAnel, cor, piscando ? 0.45 : 0.95)
     anel.beginPath()
     anel.arc(x, y, raioDoAnel, inicio, inicio + Math.PI * 2 * fracao, false)
     anel.strokePath()

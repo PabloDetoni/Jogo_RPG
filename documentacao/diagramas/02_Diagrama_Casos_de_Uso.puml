@@ -85,7 +85,7 @@ rectangle "Sistema: [Nome do Jogo]" {
 
   package "Planalto" {
     usecase "UC43\nJogar minijogo do Planalto\n(Fazenda, Mina, Lago)" as UC43
-    usecase "UC57\nJogar o duelo\npara 2 jogadores\n(multiplayer local)" as UC57
+    usecase "UC57\nJogar a justa\npara 2 jogadores\n(multiplayer local)" as UC57
   }
 
   package "Administração (só a equipe)" {

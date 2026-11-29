@@ -1,6 +1,6 @@
 import { coresDaArena } from '../../dados/arenaDeTeste.js'
 import { combateDeTeste } from '../../dados/balanceamento.js'
-import { msDoAtaqueNaTela } from '../../dados/arte.js'
+import { miraDoLider, msDoAtaqueNaTela } from '../../dados/arte.js'
 import { corDaClasse } from '../../dados/classes.js'
 import { habilidadesNasTeclas } from '../../regras/habilidadesDaArvore.js'
 import { camadas, escalaDoTexto } from '../efeitos.js'
@@ -9,7 +9,7 @@ import DesenhoDoHeroi from '../desenhoDoHeroi.js'
 import Entidade, { BarraDeVida } from './Entidade.js'
 
 const { tamanho } = combateDeTeste.personagem
-const distanciaDaMira = tamanho * 0.95
+const distanciaDaMira = tamanho * miraDoLider.distancia
 const fonte = 'system-ui, "Segoe UI", sans-serif'
 
 // Contorno colorido em volta de quem está sob um efeito (o primeiro da lista ganha)
@@ -50,7 +50,9 @@ export default class Personagem extends Entidade {
     this.visual.add(this.contornoDoLider)
     this.anelDoLider = cena.add.ellipse(0, tamanho * 0.45, tamanho * 1.15, tamanho * 0.45).setStrokeStyle(3, 0xffffff, 0.95).setVisible(false)
     this.visual.addAt(this.anelDoLider, 0)
-    this.mira = cena.add.triangle(0, 0, 0, -8, 16, 0, 0, 8, 0xffffff).setStrokeStyle(2, coresDaArena.contorno)
+    // Parte 29: a mira fina e discreta, colada no Líder (antes 16 × 16 com contorno de 2)
+    const { comprimento, meiaAltura, contorno } = miraDoLider
+    this.mira = cena.add.triangle(0, 0, 0, -meiaAltura, comprimento, 0, 0, meiaAltura, 0xffffff).setStrokeStyle(contorno, coresDaArena.contorno)
     this.barra = new BarraDeVida(cena, tamanho + 8)
     this.barraDeMana = new BarraDeVida(cena, tamanho + 8, 0x5ab4ff, 2)
     this.anelDaAjuda = cena.add.graphics().setDepth(camadas.textos - 3)

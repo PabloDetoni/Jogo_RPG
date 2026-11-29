@@ -6,6 +6,10 @@ import { movimentoDoHeroi } from '../dados/herois.js'
 // Parte 24: o escudo do Tanque e o arco do Arqueiro giram EM VOLTA do corpo, seguindo a mira ("orbita": o deslocamento é
 // a partir do meio do corpo, sem espelhar); a espada do Guerreiro DESCE no golpe; tudo em passos "travadinhos" (a mira
 // em 16 direções, o golpe em 4 quadros), como nos jogos 8-bit.
+// Parte 30 (29/11, pedido do Pablo): olhando para a esquerda, a arma é o ESPELHO da pose da direita (nunca gira 180°
+// nem fica de ponta-cabeça): a pose da esquerda é a da direita com a mira espelhada, e depois tudo espelhado (dx e a
+// rotação trocam de sinal; "espelho: -1" diz para desenhar a arma espelhada em volta da mão). O escudo fica sempre em
+// pé (inclina no máximo inclinacaoDoEscudo acompanhando a órbita) e o arco sempre na frente do corpo.
 
 const SUBIR = -1
 
@@ -29,7 +33,25 @@ export function quadroDoGolpe(fracao, quadros = movimentoDoHeroi.quadrosDoGolpe)
 // fase: radianos que andam com o tempo (a cena soma); andando: anda agora; golpe: { fracao, angulo } ou null;
 // jeito: o da arma (dados/herois.js); mira: o ângulo da mira; lado: 'direita' | 'esquerda'; empurrao: px da arte que o
 // escudo avança (o empurrão do Tanque)
-export function poseDoHeroi({ fase = 0, andando = false, golpe = null, jeito = 'balanco', mira = 0, lado = 'direita', empurrao = 0 }) {
+// O ângulo visto no espelho (da esquerda para a direita e vice-versa)
+export const anguloNoEspelho = (angulo) => Math.PI - angulo
+
+export function poseDoHeroi(dados) {
+  if (dados.lado !== 'esquerda') return poseDaDireita(dados)
+  const { mira = 0, golpe = null } = dados
+  const pose = poseDaDireita({ ...dados, mira: anguloNoEspelho(mira), golpe: golpe && { ...golpe, angulo: anguloNoEspelho(golpe.angulo ?? mira) } })
+  // o espelho: tudo o que vai para o lado troca de sinal (o "+ 0" tira o -0)
+  pose.arma.dx = -pose.arma.dx + 0
+  pose.arma.rotacao = -pose.arma.rotacao + 0
+  pose.arma.espelho = -1
+  if (pose.maoNaArma) pose.maoNaArma.dx = -pose.maoNaArma.dx + 0
+  return pose
+}
+
+// O ângulo entre -π e π
+const entrePi = (a) => Math.atan2(Math.sin(a), Math.cos(a))
+
+function poseDaDireita({ fase = 0, andando = false, golpe = null, jeito = 'balanco', mira = 0, empurrao = 0 }) {
   const m = movimentoDoHeroi
   const pose = {
     corpo: 0,
@@ -37,7 +59,7 @@ export function poseDoHeroi({ fase = 0, andando = false, golpe = null, jeito = '
     maoDireita: 0,
     peEsquerdo: 0,
     peDireito: 0,
-    arma: { dx: 0, dy: 0, rotacao: lado === 'esquerda' ? -m.inclinacaoParada : m.inclinacaoParada, orbita: false, atras: false, naFrenteDaMao: false },
+    arma: { dx: 0, dy: 0, rotacao: m.inclinacaoParada, orbita: false, atras: false, naFrenteDaMao: false, espelho: 1 },
     maoNaArma: null, // { dx, dy } a partir do meio do corpo: a mão que segura a arma que gira em volta (escudo e arco)
   }
   if (andando) {
@@ -60,7 +82,7 @@ export function poseDoHeroi({ fase = 0, andando = false, golpe = null, jeito = '
   const angulo = golpe?.angulo ?? mira
   if (jeito === 'escudo' || jeito === 'mira') {
     // Parte 24: gira em volta do corpo, seguindo a mira, em 16 direções. O escudo fica na frente da mão (a mão um pouco
-    // atrás dele) e pode ir por cima da cabeça; o arco, mirando para cima, passa para trás do corpo (não cobre a cabeça)
+    // atrás dele) e pode ir por cima da cabeça. Parte 30: o arco fica sempre na frente do corpo (pode cobrir o rosto)
     const a = anguloEmPassos(mira)
     const orbita = jeito === 'escudo' ? m.orbitaDoEscudo : m.orbitaDoArco
     const raioX = orbita.raioX + (jeito === 'escudo' ? empurrao : 0)
@@ -68,11 +90,13 @@ export function poseDoHeroi({ fase = 0, andando = false, golpe = null, jeito = '
     pose.arma.orbita = true
     pose.arma.dx = Math.round(Math.cos(a) * raioX)
     pose.arma.dy = Math.round(Math.sin(a) * raioY) + pose.corpo
-    // o escudo fica de lado para a mira (como um parêntese em volta do corpo); o arco aponta para ela (o desenho abre
-    // para baixo e para a direita: 45°)
-    pose.arma.rotacao = jeito === 'escudo' ? a : a - Math.PI / 4
+    // Parte 30: o escudo fica SEMPRE em pé (a parte larga em cima, a ponta para baixo, como o desenho) e só inclina um
+    // pouco acompanhando a órbita: de 0 na frente (mira para o lado) até inclinacaoDoEscudo em cima e embaixo. O arco
+    // aponta para a mira (o desenho abre para baixo e para a direita: 45°)
+    const deLado = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, entrePi(a)))
+    pose.arma.rotacao = jeito === 'escudo' ? (deLado / (Math.PI / 2)) * m.inclinacaoDoEscudo : a - Math.PI / 4
     pose.arma.naFrenteDaMao = jeito === 'escudo'
-    pose.arma.atras = jeito === 'mira' && Math.sin(a) < -0.35
+    pose.arma.atras = false
     const recuo = orbita.maoAtras
     pose.maoNaArma = { dx: Math.round(Math.cos(a) * (raioX - recuo)), dy: Math.round(Math.sin(a) * (raioY - recuo)) + pose.corpo }
   } else if (golpe && avanco > 0) {

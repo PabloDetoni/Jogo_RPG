@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser'
 import { coresDaArena, faixaDeBaixo, faixas, tamanhoDaArena } from '../../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../../dados/arte.js'
-import { combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
+import { ALCANCE_VISAO, combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
 import { nomeDaClasse } from '../../dados/classes.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
@@ -46,6 +46,7 @@ import { avancarComEventos, avisoDaMissao } from '../../regras/missoes.js'
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { capacidadeDaMochila, descartarDaMochilaDaPartida, guardarNaMochila, itensLevados, pesoTotal } from '../../regras/mochila.js'
 import { espalharMobs, fichaDoMob, pontosEmVolta } from '../../regras/mobs.js'
+import { fichaNaVisao, zoomDaVisao } from '../../regras/visao.js'
 import { levaEm, lugaresNaLeva, lugaresNoAcampamento, raioExterno } from '../../regras/acampamento.js'
 import { areaEm, codificarNevoa, criarNevoa, criarSorteio, decodificarNevoa, inicioDoPontoDePartida, regiaoEm, revelarEmVolta } from '../../regras/mundo.js'
 import { idsDosNiveisDaIA, nivelDaIA, nivelParaTestar } from '../../regras/nivelDaIA.js'
@@ -348,8 +349,9 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBounds(0, 0, this.mapa.tamanho.largura, this.mapa.tamanho.altura)
     // (no leque, Parte 19: o mar em volta; no mapa antigo, a mata)
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
-    // Parte 24: a câmera mais perto (o jogo inteiro 2,4 vezes maior), com os pixels inteiros
-    camera.setZoom(mundo.camera.zoom ?? 1)
+    // Parte 24: a câmera mais perto, com os pixels inteiros; Parte 29: o zoom mostra sempre a mesma largura do mundo
+    // (regras/visao.js), que é também o limite de todo alcance
+    camera.setZoom(zoomDaVisao())
     camera.setRoundPixels(true)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
@@ -521,7 +523,7 @@ export default class CenaArena extends Phaser.Scene {
           arqueiro.podeSerEmpurrado = false // fixo: não anda nem é empurrado
           arqueiro.colocarEm(torre.x, torre.y)
           const vezes = mundo.forte.alcanceNaTorre
-          arqueiro.config = { ...arqueiro.config, raioDeDeteccao: arqueiro.config.raioDeDeteccao * vezes, raioDeDesistencia: arqueiro.config.raioDeDesistencia * vezes, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 }
+          arqueiro.config = fichaNaVisao({ ...arqueiro.config, raioDeDeteccao: arqueiro.config.raioDeDeteccao * vezes, raioDeDesistencia: arqueiro.config.raioDeDesistencia * vezes, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 })
           bando.push(arqueiro)
         }
       }
@@ -551,7 +553,7 @@ export default class CenaArena extends Phaser.Scene {
         arqueiro.podeSerEmpurrado = false // fixo: não anda nem é empurrado
         arqueiro.colocarEm(torre.x, torre.y)
         const vezes = mundo.forte.alcanceNaTorre
-        arqueiro.config = { ...arqueiro.config, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 }
+        arqueiro.config = fichaNaVisao({ ...arqueiro.config, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 })
         morador(arqueiro, levaEm(forte, torre) ?? forte.levas[0])
       }
     }
@@ -2280,9 +2282,10 @@ export default class CenaArena extends Phaser.Scene {
   // Aparece no ponto de surgimento mais longe do Líder
   criarInimigoLonge(tipo) {
     const distancia = (ponto) => Math.hypot(ponto.x - this.lider.x, ponto.y - this.lider.y)
-    // Na Floresta, num ponto a ~600 px do Líder, na direção da mira (fica na tela)
+    // Na Floresta, perto da borda da tela, na direção da mira (Parte 29: dentro do ALCANCE_VISAO, aparece na tela)
+    const longe = ALCANCE_VISAO * 0.9
     const pontos = this.mapa.pontosDeSurgimento ?? [
-      { x: this.lider.x + Math.cos(this.anguloDaMira) * 600, y: this.lider.y + Math.sin(this.anguloDaMira) * 600 },
+      { x: this.lider.x + Math.cos(this.anguloDaMira) * longe, y: this.lider.y + Math.sin(this.anguloDaMira) * longe },
     ]
     const ponto = pontos.reduce((maisLonge, outro) => (distancia(outro) > distancia(maisLonge) ? outro : maisLonge))
     const inimigo = this.criarInimigo(tipo, ponto)

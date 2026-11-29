@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { anguloEmPassos, avancoDoGolpe, poseDoHeroi, quadroDoGolpe } from './heroi.js'
+import { movimentoDoHeroi } from '../dados/herois.js'
+import { anguloEmPassos, anguloNoEspelho, avancoDoGolpe, poseDoHeroi, quadroDoGolpe } from './heroi.js'
 
 describe('heróis do Pablo: a pose em código (Parte 18)', () => {
   it('parado, os pés ficam no chão; o corpo só sobe 1 px de vez em quando', () => {
@@ -77,20 +78,19 @@ describe('as armas da Parte 24 (escala e armas)', () => {
     const emCima = poseDoHeroi({ jeito: 'escudo', mira: -Math.PI / 2 })
     expect(emCima.arma.dy).toBeLessThan(0)
     expect(emCima.arma.atras).toBe(false)
-    // de lado para a mira, como um parêntese em volta do corpo
-    expect(poseDoHeroi({ jeito: 'escudo', mira: Math.PI / 2 }).arma.rotacao).toBeCloseTo(Math.PI / 2)
+    // Parte 30: sempre em pé (só inclina um pouco), nunca de lado nem de ponta-cabeça
+    expect(poseDoHeroi({ jeito: 'escudo', mira: Math.PI / 2 }).arma.rotacao).toBeCloseTo(movimentoDoHeroi.inclinacaoDoEscudo)
     // no empurrão, ele vai mais para a frente
     expect(poseDoHeroi({ jeito: 'escudo', mira: 0, empurrao: 4 }).arma.dx).toBeGreaterThan(direita.arma.dx)
   })
 
-  it('o arco gira 360° em volta do corpo apontando para a mira; mirando para cima, passa para trás do corpo', () => {
+  it('o arco gira 360° em volta do corpo apontando para a mira, sempre na frente do corpo (Parte 30)', () => {
     for (const mira of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
       const pose = poseDoHeroi({ jeito: 'mira', mira })
       expect(pose.arma.rotacao).toBeCloseTo(mira - Math.PI / 4)
       expect(Math.sign(Math.round(pose.arma.dx))).toBe(Math.sign(Math.round(Math.cos(mira) * 10)))
+      expect(pose.arma.atras).toBe(false)
     }
-    expect(poseDoHeroi({ jeito: 'mira', mira: -Math.PI / 2 }).arma.atras).toBe(true)
-    expect(poseDoHeroi({ jeito: 'mira', mira: Math.PI / 2 }).arma.atras).toBe(false)
   })
 
   it('a espada do Guerreiro desce no golpe (de cima para baixo), para os dois lados', () => {
@@ -104,5 +104,75 @@ describe('as armas da Parte 24 (escala e armas)', () => {
     }
     // no meio do golpe, ela vai para a frente (parece que foi ela que acertou)
     expect(poseDoHeroi({ golpe: { fracao: 0.5, angulo: 0 }, jeito: 'balanco' }).arma.dx).toBeGreaterThan(0)
+  })
+})
+
+describe('Parte 30: as armas espelham em vez de virar de ponta-cabeça', () => {
+  // A direção para onde aponta o alto do desenho da arma, com o espelho (escala -1 em x) e a rotação
+  const pontaDaArma = (arma) => {
+    const r = arma.rotacao
+    // o alto do desenho (0, -1), espelhado (x × espelho) e girado
+    const x = 0 * arma.espelho
+    const y = -1
+    return { x: x * Math.cos(r) - y * Math.sin(r), y: x * Math.sin(r) + y * Math.cos(r) }
+  }
+  const casos = [
+    { jeito: 'balanco' },
+    { jeito: 'estocada' },
+    { jeito: 'balanco', golpe: { fracao: 0.5, angulo: 0.4 } },
+    { jeito: 'estocada', golpe: { fracao: 0.3, angulo: -0.6 } },
+    { jeito: 'escudo', mira: 0.4 },
+    { jeito: 'escudo', mira: -Math.PI / 2 },
+    { jeito: 'mira', mira: -1.2 },
+    { jeito: 'mira', mira: 0.5 },
+  ]
+
+  it('olhando para a esquerda, a pose da arma é o espelho exato da direita (dx e rotação trocam de sinal)', () => {
+    for (const caso of casos) {
+      const direita = poseDoHeroi({ ...caso, lado: 'direita' })
+      const espelhado = { ...caso, mira: anguloNoEspelho(caso.mira ?? 0), golpe: caso.golpe && { ...caso.golpe, angulo: anguloNoEspelho(caso.golpe.angulo) } }
+      const esquerda = poseDoHeroi({ ...espelhado, lado: 'esquerda' })
+      expect(esquerda.arma.espelho).toBe(-1)
+      expect(direita.arma.espelho).toBe(1)
+      expect(esquerda.arma.dx).toBe(-direita.arma.dx + 0)
+      expect(esquerda.arma.dy).toBe(direita.arma.dy)
+      expect(esquerda.arma.rotacao).toBeCloseTo(-direita.arma.rotacao)
+      if (direita.maoNaArma) expect(esquerda.maoNaArma.dx).toBe(-direita.maoNaArma.dx + 0)
+    }
+  })
+
+  it('parada, a espada e o cajado apontam para o lado em que o herói olha, nunca de ponta-cabeça', () => {
+    for (const jeito of ['balanco', 'estocada']) {
+      const direita = pontaDaArma(poseDoHeroi({ jeito, lado: 'direita' }).arma)
+      const esquerda = pontaDaArma(poseDoHeroi({ jeito, lado: 'esquerda' }).arma)
+      expect(direita.x).toBeGreaterThan(0)
+      expect(esquerda.x).toBeLessThan(0)
+      expect(direita.y).toBeLessThan(0) // a ponta para cima
+      expect(esquerda.y).toBeLessThan(0)
+    }
+  })
+
+  it('o escudo fica sempre em pé nas 16 direções, dos dois lados (inclina no máximo 20°)', () => {
+    for (let i = 0; i < 16; i++) {
+      const mira = (i / 16) * Math.PI * 2 - Math.PI
+      const lado = Math.cos(mira) < 0 ? 'esquerda' : 'direita'
+      const { arma } = poseDoHeroi({ jeito: 'escudo', mira, lado })
+      expect(Math.abs(arma.rotacao)).toBeLessThanOrEqual(movimentoDoHeroi.inclinacaoDoEscudo + 1e-9)
+      expect(pontaDaArma(arma).y).toBeLessThan(-0.9) // a parte larga sempre em cima
+      expect(arma.espelho).toBe(lado === 'esquerda' ? -1 : 1)
+      // continua em volta do corpo, do lado da mira
+      if (Math.abs(Math.cos(mira)) > 0.3) expect(Math.sign(arma.dx)).toBe(Math.sign(Math.cos(mira)))
+    }
+  })
+
+  it('o arco aponta para a mira dos dois lados (o espelho do desenho)', () => {
+    for (const mira of [Math.PI, (3 * Math.PI) / 4, -(3 * Math.PI) / 4]) {
+      const { arma } = poseDoHeroi({ jeito: 'mira', mira, lado: 'esquerda' })
+      // o desenho do arco aponta para baixo e para a direita (45°); espelhado, para baixo e para a esquerda (135°)
+      const r = arma.rotacao
+      const apontaPara = Math.atan2(Math.sin(r + (3 * Math.PI) / 4), Math.cos(r + (3 * Math.PI) / 4))
+      expect(Math.cos(apontaPara - mira)).toBeCloseTo(1)
+      expect(arma.atras).toBe(false)
+    }
   })
 })

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createServer } from 'vite'
 import { areaJogavel, inicio as INICIO, pedras } from '../src/dados/arenaDeTeste.js'
-import { combateDeTeste } from '../src/dados/balanceamento.js'
+import { ALCANCE_VISAO, combateDeTeste } from '../src/dados/balanceamento.js'
 import { aplicarTaxa, taxaNaDistancia } from '../src/regras/taxa.js'
 import { xpTotalAteONivel } from '../src/regras/xp.js'
 
@@ -625,13 +625,13 @@ try {
   await atacarEm(420, 290)
   const rapida = await ultimaFlecha()
   await pausa(900)
-  conferir('Arco: o clique rápido solta uma flecha curta (uns 35% do alcance), que não chega ao boneco a 360 px', rapida && rapida.alcance >= 245 && rapida.alcance <= 315 && (await vidaDoBoneco()) === 300, { rapida, boneco: await vidaDoBoneco() })
+  conferir('Arco: o clique rápido solta uma flecha curta (uns 35% do alcance), que não chega ao boneco a 360 px', rapida && rapida.alcance >= ALCANCE_VISAO * 0.3 && rapida.alcance <= ALCANCE_VISAO * 0.4 && (await vidaDoBoneco()) === 300, { rapida, boneco: await vidaDoBoneco() })
   await atirarCarregado(420, 290, 1600)
   const cheia = await ultimaFlecha()
   await pausa(40)
   await print('04-arqueiro-flecha')
   await pausa(600)
-  conferir('Arco: carregada cheia, a flecha vai até o alcance máximo, mais rápida, e acerta o boneco', cheia && cheia.alcance === 700 && cheia.velocidade > rapida.velocidade && (await vidaDoBoneco()) < 300, { cheia, boneco: await vidaDoBoneco() })
+  conferir('Arco: carregada cheia, a flecha vai até o alcance máximo (a borda da tela, Parte 29), mais rápida, e acerta o boneco', cheia && cheia.alcance === Math.round(ALCANCE_VISAO) && cheia.velocidade > rapida.velocidade && (await vidaDoBoneco()) < 300, { cheia, boneco: await vidaDoBoneco() })
   conferir('Arco: a carga mínima dá uns 30% do dano da cheia', rapida && cheia && rapida.dano / cheia.dano >= 0.25 && rapida.dano / cheia.dano <= 0.35, { rapida: rapida?.dano, cheia: cheia?.dano })
   // Puxando, o HUD mostra a carga e o Arqueiro anda mais devagar
   await colocarLider(300, 430)
@@ -697,7 +697,8 @@ try {
   await cena(`(c.lider.vida = c.lider.vidaMaxima, true)`)
   await clicar('Criar atirador')
   const atirador = `c.inimigos.find(i => i.constructor.name === 'Atirador')`
-  const lugarDoAtirador = { x: 1300, y: 500 }
+  // (Parte 29: dentro do ALCANCE_VISAO do Líder, senão o atirador nem atira)
+  const lugarDoAtirador = { x: 1220, y: 480 }
   const lugar = { x: 920, y: 420 }
   await cena(`(${atirador}.colocarEm(${lugarDoAtirador.x}, ${lugarDoAtirador.y}), true)`)
   await colocarLider(lugar.x, lugar.y)
@@ -767,7 +768,8 @@ try {
   await clicar('Arqueiro')
   await clicar('Recarregar habilidades')
   await colocarLider(300, 450)
-  for (const x of [600, 800, 1000]) {
+  // (Parte 29: os 3 dentro do alcance do Tiro perfurante, a borda da tela)
+  for (const x of [450, 550, 640]) {
     await clicar('Criar mob vermelho')
     await cena(`(c.inimigos.at(-1).colocarEm(${x}, 450), true)`)
   }
