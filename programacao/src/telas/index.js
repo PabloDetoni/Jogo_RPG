@@ -12,6 +12,7 @@ import TelaInicial from './acesso/TelaInicial.jsx'
 import CutsceneDerrota from './partida/CutsceneDerrota.jsx'
 import Mapa from './partida/Mapa.jsx'
 import Minijogo from './partida/Minijogo.jsx'
+import Duelo from './partida/Duelo.jsx'
 import Partida from './partida/Partida.jsx'
 import PontoPartida from './partida/PontoPartida.jsx'
 import Preparacao from './partida/Preparacao.jsx'
@@ -50,6 +51,7 @@ export const componentesDasTelas = {
   fazenda: Minijogo,
   mina: Minijogo,
   lago: Minijogo,
+  duelo: Duelo,
   pontoPartida: PontoPartida,
   preparacao: Preparacao,
   partida: Partida,

@@ -27,6 +27,33 @@ export function caixaDoPoligono(pontos) {
 // Os três bloqueiam; o desenho de cada um é outro (jogo/mapas.js).
 export const AGUA = 254
 export const MAR = 255
+// Parte 23: a cadeia de montanhas (a parede de cima e da direita da Floresta, fora do contorno): bloqueia, desenhada com
+// os picos (jogo/mapas.js). As zonas vão de 1 a 252.
+export const MONTANHA = 253
+
+// A distância do ponto até o segmento a–b
+function distanciaAoSegmento([ax, ay], [bx, by], { x, y }) {
+  const dx = bx - ax
+  const dy = by - ay
+  const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy)
+}
+
+// Fora do contorno, o ponto é montanha ou mar? (Parte 23) É montanha se a aresta do contorno mais perto dele é uma das
+// arestas da cadeia (do vértice "de" ao "ate") e ele está a menos de "faixa" px dela.
+export function tipoForaDaBorda(borda, montanhas, ponto) {
+  if (!montanhas) return MAR
+  let menor = Infinity
+  let indice = -1
+  for (let i = 0; i < borda.length; i++) {
+    const d = distanciaAoSegmento(borda[i], borda[(i + 1) % borda.length], ponto)
+    if (d < menor) {
+      menor = d
+      indice = i
+    }
+  }
+  return indice >= montanhas.de && indice < montanhas.ate && menor <= montanhas.faixa ? MONTANHA : MAR
+}
 
 // Uma mancha irregular, como um ovo frito (Parte 19): o contorno de uma elipse com o raio ondulado por três ondas
 // sorteadas pela semente (a mesma semente, a mesma mancha). Devolve os pontos [[x, y], ...].
@@ -109,11 +136,14 @@ export function pontoNoRio(rio, t) {
 
 // As pontes de um rio: um retângulo atravessado no rio em cada fração de "pontes". Rio que desce (mais em pé) → ponte
 // deitada (atravessa de lado); rio deitado → ponte em pé. medidas: { comprido, largo } em px.
-export function pontesDoRio(rio, { comprido, largo }) {
+export function pontesDoRio(rio, { comprido, largo, folgaDasPontas = 0 }) {
   return (rio.pontes ?? []).map((t) => {
     const { x, y, dx, dy } = pontoNoRio(rio, t)
     const deitada = Math.abs(dy) >= Math.abs(dx)
-    return { x: Math.round(x), y: Math.round(y), largura: deitada ? comprido : largo, altura: deitada ? largo : comprido, deitada }
+    // Parte 23: num rio torto, atravessar de lado (ou de cima para baixo) é mais longo que a largura dele: a ponte cresce
+    const travessia = rio.largura ? Math.ceil(rio.largura / Math.max(Math.abs(dx), Math.abs(dy), 0.01)) + folgaDasPontas : 0
+    const tamanho = Math.max(comprido, travessia)
+    return { x: Math.round(x), y: Math.round(y), largura: deitada ? tamanho : largo, altura: deitada ? largo : tamanho, deitada }
   })
 }
 
@@ -122,7 +152,7 @@ const dentroDoRetangulo = (r, { x, y }) => Math.abs(x - r.x) <= r.largura / 2 &&
 // A grade do terreno: tipos[l * colunas + c] = 0 (mata), o índice da zona + 1, AGUA (rio) ou MAR (fora do leque).
 // extras (Parte 19): { borda: o contorno do leque, matas: polígonos de mata fechada, rios: [{ pontos, largura }],
 // pontes: retângulos onde o rio é atravessável }
-export function criarTerreno(zonas, { largura, altura }, celula, { borda = null, matas = [], rios = [], pontes = [] } = {}) {
+export function criarTerreno(zonas, { largura, altura }, celula, { borda = null, montanhas = null, ilhas = [], matas = [], rios = [], pontes = [] } = {}) {
   const colunas = Math.ceil(largura / celula)
   const linhas = Math.ceil(altura / celula)
   const tipos = new Uint8Array(colunas * linhas)
@@ -130,7 +160,11 @@ export function criarTerreno(zonas, { largura, altura }, celula, { borda = null,
     for (let c = 0; c < colunas; c++) {
       const ponto = { x: (c + 0.5) * celula, y: (l + 0.5) * celula }
       let tipo
-      if (borda && !pontoNoPoligono(borda, ponto)) tipo = MAR
+      if (borda && !pontoNoPoligono(borda, ponto)) {
+        tipo = tipoForaDaBorda(borda, montanhas, ponto)
+        // as ilhotas no mar (Parte 23): mata fechada cercada de mar
+        if (tipo === MAR && ilhas.some((ilha) => pontoNoPoligono(ilha.poligono, ponto))) tipo = 0
+      }
       else {
         tipo = zonaQueContem(zonas, ponto) + 1
         if (matas.some((pontos) => pontoNoPoligono(pontos, ponto))) tipo = 0
@@ -150,8 +184,8 @@ export function tipoNoTerreno(terreno, { x, y }) {
   return terreno.tipos[l * terreno.colunas + c]
 }
 
-// O tipo bloqueia? (mata, rio e mar)
-export const bloqueia = (tipo) => tipo === 0 || tipo >= AGUA
+// O tipo bloqueia? (mata, montanha, rio e mar)
+export const bloqueia = (tipo) => tipo === 0 || tipo >= MONTANHA
 
 // A casa do ponto é andável? (fora do mapa, não)
 export function andavelNoTerreno(terreno, { x, y }) {
@@ -179,6 +213,7 @@ export function paredesDoTerreno(terreno) {
     ...retangulosDoTipo(terreno, 0).map((r) => ({ ...r, tipo: 'mata' })),
     ...retangulosDoTipo(terreno, AGUA).map((r) => ({ ...r, tipo: 'agua' })),
     ...retangulosDoTipo(terreno, MAR).map((r) => ({ ...r, tipo: 'mar' })),
+    ...retangulosDoTipo(terreno, MONTANHA).map((r) => ({ ...r, tipo: 'montanha' })),
   ]
 }
 

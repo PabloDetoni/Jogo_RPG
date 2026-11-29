@@ -30,8 +30,10 @@ describe('NPCs do Reino (RF57, Parte 9)', () => {
     for (const um of Object.values(npcs)) {
       expect(um.apresentacao.length).toBeGreaterThan(0)
       expect(um.falas.length).toBeGreaterThan(1)
-      expect(um.menu.length).toBeGreaterThan(0)
+      // (o cocheiro da Caravana, Parte 25, não tem menu: as paradas ficam sempre ao lado dele)
+      if (um.lugar !== 'caravana') expect(um.menu.length).toBeGreaterThan(0)
     }
+    expect(npcDoLugar('caravana')).toBe('cocheiro')
     expect(npcs.comerciante.menu.map((m) => m.rotulo)).toEqual(['Comprar', 'Vender', 'Trocar'])
     expect(npcs.ferreiro.menu.map((m) => m.rotulo)).toEqual(['Equipar', 'Comprar', 'Vender', 'Fabricar'])
     expect(npcs.mestre.menu.map((m) => m.rotulo)).toEqual(['Missões', 'Contratos'])

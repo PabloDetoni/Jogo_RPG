@@ -18,15 +18,23 @@ export const pecasDoHeroi = {
   peDireito: { x: 17, y: 28, largura: 6, altura: 4 },
 }
 
+// Parte 24: para trocar o desenho de uma classe (o Pablo vai virar o Arqueiro e o Sacerdote um pouco para a direita), basta
+// pôr o arquivo novo; se as partes mudarem de lugar no desenho, os recortes dessa classe entram aqui (o mesmo formato de
+// pecasDoHeroi, só as partes que mudam; "maoDaArma" também). A animação não muda.
+export const ajustesDaClasse = {
+  // exemplo: arqueiro: { maoDireita: { x: 22, y: 22, largura: 5, altura: 4 }, maoDaArma: { x: 24.5, y: 24 } },
+}
+
 // A arma de cada classe (as do Pablo): o arquivo, o ponto onde a mão segura (pixels da arte de 32 × 32) e o jeito de
-// atacar: "balanco" (a espada varre em volta da mira), "estocada" (o cajado e o cetro vão para a frente), "empurrao" (o
-// escudo vai para a frente) e "mira" (o arco aponta sempre para a mira). "costas": o que vai nas costas (a aljava).
+// atacar: "balanco" (a espada desce no golpe, passando pela mira), "estocada" (o cajado e o cetro vão para a frente),
+// "escudo" (Parte 24: gira em volta do corpo seguindo a mira, na frente da mão) e "mira" (o arco gira em volta do corpo e
+// aponta sempre para a mira). "costas": o que vai nas costas (a aljava).
 export const armasDosHerois = {
   guerreiro: { arma: 'heroi-arma-espada', pega: { x: 16, y: 24 }, jeito: 'balanco' },
   mago: { arma: 'heroi-arma-cajado', pega: { x: 16, y: 21 }, jeito: 'estocada' },
-  tanque: { arma: 'heroi-arma-escudo', pega: { x: 15, y: 18 }, jeito: 'empurrao' },
+  tanque: { arma: 'heroi-arma-escudo', pega: { x: 15.5, y: 18 }, jeito: 'escudo' },
   sacerdote: { arma: 'heroi-arma-cetro', pega: { x: 15, y: 23 }, jeito: 'estocada' },
-  arqueiro: { arma: 'heroi-arma-arco', pega: { x: 15, y: 16 }, jeito: 'mira', costas: 'heroi-arma-flechas' },
+  arqueiro: { arma: 'heroi-arma-arco', pega: { x: 15.5, y: 16.5 }, jeito: 'mira', costas: 'heroi-arma-flechas' },
 }
 
 // O balanço em código (pixels da arte; o jogo arredonda para o pixel inteiro, como um desenho quadro a quadro)
@@ -35,7 +43,17 @@ export const movimentoDoHeroi = {
   respiracaoPorSegundo: 0.45, // parado: o corpo sobe 1 px de vez em quando
   flutuarDasMaos: 1, // as mãozinhas sobem e descem 1 px (andando, uma de cada vez)
   msDoGolpe: 260, // quanto dura o golpe da arma
-  varredura: 1.25, // radianos para cada lado da mira, na espada
+  varredura: 1.25, // radianos para cada lado da mira, na espada (ela desce de um lado ao outro)
+  // Parte 24: "travadinho" como nos jogos 8-bit (o Pablo gostou da troca de quadros): a mira da arma em 16 direções e o
+  // golpe em 4 quadros
+  direcoesDaMira: 16,
+  quadrosDoGolpe: 4,
+  avancoDaEspada: 4, // px da arte que a espada vai para a frente no meio do golpe
+  // O escudo e o arco giram em volta do meio do corpo (pixels da arte), um pouco à frente dele; a mão que segura fica
+  // "maoAtras" px mais perto do corpo (atrás do escudo)
+  meioDoCorpo: { x: 16, y: 21 },
+  orbitaDoEscudo: { raioX: 11, raioY: 9, maoAtras: 4 },
+  orbitaDoArco: { raioX: 10, raioY: 7, maoAtras: 3 },
   avancoDaEstocada: 4, // px da arte para a frente no cajado, no cetro e no escudo
   inclinacaoParada: 0.3, // radianos: a arma parada, um pouco inclinada para fora
   maoDaArma: { x: 23.5, y: 24 }, // o meio da mão direita (pixels da arte)

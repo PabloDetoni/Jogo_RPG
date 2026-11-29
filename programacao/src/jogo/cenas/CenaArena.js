@@ -60,7 +60,7 @@ import { golpeDeEspada } from '../ataques/espada.js'
 import Flecha from '../ataques/flecha.js'
 import { colisaoVolta, liderAtravessa, naFrenteDoLider, saidaDoAliado, velocidadeParaAbrir } from '../../regras/passagemDoLider.js'
 import { DesenhoDoArco, cargaAtual, comecarAPuxar, flechaAgora, horaDeSoltar, msDeRecargaDoAtaque, multiplicadorDaVelocidade, podePuxar, puxarParaADistancia, usaArco } from '../arco.js'
-import { camadas, criarTexturas, numeroFlutuante, particulas, rastro, tremerTela } from '../efeitos.js'
+import { camadas, criarTexturas, escalaDoTexto, numeroFlutuante, particulas, rastro, tremerTela } from '../efeitos.js'
 import AnimalPacifico from '../entidades/AnimalPacifico.js'
 import Atirador from '../entidades/Atirador.js'
 import BonecoDeTreino from '../entidades/BonecoDeTreino.js'
@@ -348,6 +348,9 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBounds(0, 0, this.mapa.tamanho.largura, this.mapa.tamanho.altura)
     // (no leque, Parte 19: o mar em volta; no mapa antigo, a mata)
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
+    // Parte 24: a câmera mais perto (o jogo inteiro 2,4 vezes maior), com os pixels inteiros
+    camera.setZoom(mundo.camera.zoom ?? 1)
+    camera.setRoundPixels(true)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
   }
@@ -459,9 +462,10 @@ export default class CenaArena extends Phaser.Scene {
       const ponto = this.lugarLivre(34, { x: this.inicioDoGrupo.x + Math.cos(angulo) * 320, y: this.inicioDoGrupo.y + Math.sin(angulo) * 320 })
       const imagem = this.add.image(ponto.x, ponto.y, textura).setOrigin(0.5, 0.85).setScale(arteDaFloresta.escalaDaArte).setDepth(ponto.y)
       const texto = this.add
-        .text(ponto.x, ponto.y - 70, `${npc.nome}: ${npc.fala}`, { fontFamily: 'sans-serif', fontSize: '15px', color: '#ffffff', backgroundColor: '#1c2230', padding: { x: 8, y: 5 }, wordWrap: { width: 260 }, align: 'center' })
+        .text(ponto.x, ponto.y - 46, `${npc.nome}: ${npc.fala}`, { fontFamily: 'sans-serif', fontSize: '15px', color: '#ffffff', backgroundColor: '#1c2230', padding: { x: 8, y: 5 }, wordWrap: { width: 260 }, align: 'center' })
         .setOrigin(0.5, 1)
         .setDepth(camadas.textos - 4)
+        .setScale(escalaDoTexto(this))
         .setVisible(false)
       this.npcsCriados.push({ npc, imagem, texto, x: ponto.x, y: ponto.y })
     })
@@ -706,6 +710,13 @@ export default class CenaArena extends Phaser.Scene {
     this.relogio += ms
     const agora = this.agora
     this.atualizarNoite(ms)
+    // Parte 26: o modo leve tira os enfeites do chão e as sombras (troca na hora, sem recarregar)
+    const leve = Boolean(this.ponte?.modoLeve)
+    if (leve !== this.leveAplicado) {
+      this.leveAplicado = leve
+      for (const enfeite of this.enfeitesDoChao ?? []) enfeite.setAlpha(leve ? 0 : 1)
+      for (const entidade of [...this.grupo, ...this.inimigos]) entidade.sombra?.setVisible(!leve && !entidade.boneco && entidade.visual.visible)
+    }
     for (const n of this.npcsCriados ?? []) n.texto.setVisible(Math.hypot(this.lider.x - n.x, this.lider.y - n.y) < 240)
     const segundos = Math.min(delta, 50) / 1000
     const lider = this.lider
@@ -728,7 +739,7 @@ export default class CenaArena extends Phaser.Scene {
     pensarAliados(this, agora)
     this.trazerAliadosDeVolta(agora, ms)
     this.acordarOuDormir()
-    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo) inimigo.atualizar(agora)
+    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo && !inimigo.emEspera) inimigo.atualizar(agora)
     this.boneco?.atualizar(agora)
     this.atualizarArcos(agora)
     this.moverTodos(agora, segundos)
@@ -905,6 +916,28 @@ export default class CenaArena extends Phaser.Scene {
       }
       inimigo.dormindo = dormir
     }
+    // Parte 26: o teto de mobs ativos. Dos acordados, só os mais perto do grupo pensam e andam; os outros esperam parados
+    // (o corpo sai da física: nenhuma conta de colisão com eles) e entram quando os da frente caem. O chefe nunca espera.
+    const acordados = this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo)
+    const teto = mundo.desempenho.mobsAtivos
+    if (acordados.length > teto) {
+      const distancia = (inimigo) => (inimigo.x - lider.x) ** 2 + (inimigo.y - lider.y) ** 2
+      acordados.sort((a, b) => (a === this.boss ? -1 : b === this.boss ? 1 : distancia(a) - distancia(b)))
+    }
+    acordados.forEach((inimigo, n) => {
+      const esperar = n >= teto
+      if (esperar && !inimigo.emEspera) {
+        inimigo.parar()
+        inimigo.corpo.body?.setVelocity(0, 0)
+      }
+      inimigo.emEspera = esperar
+    })
+    for (const inimigo of this.inimigos) {
+      if (inimigo.dormindo || inimigo.morto) inimigo.emEspera = false
+      const ligado = !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera
+      if (inimigo.corpo.body && inimigo.corpo.body.enable !== ligado) inimigo.corpo.body.enable = ligado
+    }
+    this.mobsEmEspera = acordados.length > teto ? acordados.length - teto : 0
   }
 
   // O Guardião da Floresta (fora do beta desde a Parte 5): o roteiro de testes ainda confere os ataques avisados dele
@@ -1209,9 +1242,14 @@ export default class CenaArena extends Phaser.Scene {
     })
   }
 
+  // Parte 26: os mobs que pensam neste quadro (vivos, acordados e fora da espera)
+  inimigosAtivos() {
+    return this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)
+  }
+
   // Quem anda neste quadro: o grupo e os mobs acordados
   andantes() {
-    return [...this.grupo, ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo)]
+    return [...this.grupo, ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)]
   }
 
   // Os obstáculos na caixa que envolve todos os corpos dados (com folga)
@@ -1507,6 +1545,8 @@ export default class CenaArena extends Phaser.Scene {
 
   adicionarProjetil(projetil) {
     this.projeteis.push(projetil)
+    // Parte 26: o teto de tiros e poderes ao mesmo tempo (o mais velho some)
+    while (this.projeteis.length > mundo.desempenho.maximoDeProjeteis) this.projeteis.shift().destruir()
   }
 
   // Quem os ataques do grupo acertam: os inimigos vivos e o boneco

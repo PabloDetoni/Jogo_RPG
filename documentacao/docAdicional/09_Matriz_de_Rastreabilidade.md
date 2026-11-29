@@ -85,6 +85,10 @@ Como ler as colunas:
 | RF70 | Floresta em leque (mundo aberto) | UC27, UC31, UC44 | HU27, HU31 | Partida (04), Caravana (06) | prototipos/ | mapaDaPartida, terreno, mobs · `testar:floresta`, `testar:paredes` | Feito |
 | RF71 | Tela inicial com a fogueira; dia e noite pelo tema | UC14, UC31 | HU14 | Acesso (03) | prototipos/ e prototipos/escuro/ | cenaDaFogueira · `testar:botoes`, `testar:camadas` | Feito |
 | RF72 | Mob e NPC criados entram sozinhos no jogo | UC55, UC56 | HU54 | Casos de uso (02) | — | criacoes · `testar:criacoes` | Feito |
+| RF73 | A Floresta recortada do mapa do mundo | UC27, UC31, UC44 | HU27, HU31 | Partida (04), Caravana (06) | prototipos/ | mapaDaPartida, recorteDoBioma, terreno · `testar:floresta`, `testar:paredes` | Feito |
+| RF74 | Escala e armas | UC31, UC32 | HU31 | Partida (04) | prototipos/ | heroi · `testar:floresta`, `testar:celular` | Feito |
+| RF75 | A Caravana com o cocheiro | UC27, UC44 | HU27 | Caravana (06) | prototipos/ | caravana, npcs · `testar:floresta`, `testar:celular` | Feito |
+| RF76 | Duelo para 2 jogadores (multiplayer local) | UC57 | HU55 | Casos de uso (02) | prototipos/ | duelo · `testar:reino`, `testar:celular` | Feito |
 
 ## Requisitos não funcionais
 
@@ -106,6 +110,7 @@ Como ler as colunas:
 | RNF14 | Limitação conhecida | — (limitação conhecida) | Limitação conhecida (validar o progresso no servidor: trabalho futuro) |
 | RNF15 | Bonecos desenhados em código | bonecos · `testar:arte` | Feito |
 | RNF16 | Segurança da Administração (Parte 15) | `supabase/006_administracao.sql` (papel conferido em cada função, registro só de acréscimo); `conferir:equipe` | Feito (o SQL 006 é rodado pelo Claude do chat) |
+| RNF17 | Trava de segurança do desempenho | `testar:desempenho` | Feito |
 
 ## Casos de uso
 

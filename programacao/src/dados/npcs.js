@@ -75,6 +75,27 @@ export const npcs = {
     ],
     aparencia: { cor: 0x3f5aa8, chapeu: 'chapeuComPena', detalhe: null },
   },
+  // Parte 25: o cocheiro da Caravana (na tela da Caravana, antes de cada partida). O menu fica vazio: as paradas estão
+  // sempre ao lado, no mapa e na lista
+  cocheiro: {
+    nome: 'Seu Tobias',
+    oficio: 'cocheiro da Caravana',
+    lugar: 'caravana',
+    apresentacao: [
+      'Ôa, ôa! Tobias, cocheiro da Caravana. Eu levo o seu grupo a vários lugares da Floresta, mas só passo pelas zonas seguras: no meio dos bichos, a carroça não entra.',
+      'Quanto mais longe, mais caro, e fica bem caro lá pro fundo. O ouro só sai no fim da partida; se der errado no caminho, não cobro nada.',
+      'E só levo aonde você já esteve: o que ainda não conhece fica trancado no mapa, com cadeado. Escolha a parada e suba!',
+    ],
+    falas: [
+      'Para onde vamos hoje? O cavalo já comeu.',
+      'Zona segura é zona segura. O resto é com você.',
+      'Lá pro fundo é caro porque o cavalo também tem medo do Ogro.',
+      'Segura firme na curva do rio!',
+      'Paga no fim, que eu confio. Quase sempre.',
+    ],
+    menu: [],
+    aparencia: { cor: 0x426e42, chapeu: 'chapeuDeAba', detalhe: 'bigode' },
+  },
 }
 
 // O NPC de cada lugar

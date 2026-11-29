@@ -103,7 +103,7 @@ export const mundo = {
   obstaculos: {
     espacamento: 300,
     desvio: 55,
-    densidade: { zonaSegura: 0.25, facil: 0.45, media: 0.55, dificil: 0.62, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15, campos: 0.3 },
+    densidade: { zonaSegura: 0.25, facil: 0.5, media: 0.6, dificil: 0.66, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15, campos: 0.45 },
     arvore: { min: 56, max: 96 },
     pedra: { largura: [70, 120], altura: [50, 90] },
     chanceDePedra: 0.3,
@@ -112,10 +112,20 @@ export const mundo = {
     raioLivreDoInicio: 260, // nada em volta do início de cada região
     raioLivreDoBoss: 420, // nem no meio do domínio do Boss
   },
+  // Parte 23: matas fechadas espalhadas nos Campos (a Floresta do mapa é densa): uma mancha sorteada a cada "espacamento"
+  // px (com a chance), longe das regiões, dos rios, das pontes e dos inícios; os Campos viram clareiras e caminhos
+  matasEspalhadas: { espacamento: 1150, chance: 0.6, raio: [230, 430], longeDasManchas: 320, longeDosRios: 330, longeDasPontes: 650, longeDosInicios: 700 },
   // Câmera: segue o Líder com esta suavidade (1 = colada, perto de 0 = bem atrasada)
-  camera: { suavidade: 0.12 },
+  // Parte 24: o zoom da câmera na Floresta (o jogo inteiro mais perto: personagens, mobs, árvores, tudo junto). Com a
+  // escala única da arte (1,25), 2,4 deixa cada pixel do desenho com 3 px da tela, sem pixel torto. Os textos do mundo
+  // (números de dano, falas) ficam do tamanho de antes na tela (escalaDoTexto)
+  camera: { suavidade: 0.12, zoom: 2.4 },
   // Longe do Líder (e fora da tela), os mobs dormem: não pensam nem andam (60 FPS, TEST-005)
   raioAtivo: 1500,
+  // Parte 26: a trava de segurança do desempenho (nada pode travar o jogo, nem com todos os mobs juntos num lugar): só
+  // os "mobsAtivos" mais perto do grupo pensam, andam e batem; os outros esperam a vez parados, fora da física. E um teto
+  // do que existe ao mesmo tempo: tiros e poderes, explosões de partículas e números de dano
+  desempenho: { mobsAtivos: 25, maximoDeProjeteis: 90, maximoDeExplosoes: 24, maximoDeNumeros: 30 },
   // Mobs da Floresta (TASK-062). PROVISÓRIO – substituir pelo do grupo (TASK-012). Os campos são os do mob vermelho e
   // do atirador da arena; "comportamento" diz qual dos dois ele é, "hostil: false" = só reage se for atacado, e
   // "raioDoTerritorio" é até onde ele persegue, contando da casa dele (onde nasceu). Os drops vêm com a coleta (3f).
@@ -474,7 +484,8 @@ export const mundo = {
   // os goblins de cada parte nascem (longe dos muros e da fogueira)
   // Floresta em leque (Parte 19): a ponte sobre o rio (comprida de margem a margem; larga para o grupo passar) e a pedra
   // gigante que separa as regiões (px). PROVISÓRIO.
-  rio: { ponte: { comprido: 320, largo: 160 } },
+  // a ponte (Parte 23): o comprimento cresce com o ângulo do rio (rio torto, travessia mais longa) e a folga das pontas
+  rio: { ponte: { comprido: 320, largo: 160, folgaDasPontas: 130 } },
   pedraGigante: { largura: 150, altura: 110 },
   forte: { espessura: 40, larguraDoPortao: 170, pedaco: 180, recuoDaTorre: 75, torre: 84, alcanceNaTorre: 1.3, folgaDaLeva: 150, longeDosMuros: 110 },
   acampamento: { tronco: 34, larguraDaEntrada: 140, longeDaFogueira: 95, longeDaPalicada: 85, folgaDoTerritorio: 220, fogueira: 44, longeDosOutros: 200 },
@@ -662,7 +673,9 @@ export const combateDeTeste = {
   },
   // Caminho em volta das pedras: a arena vira uma grade de quadradinhos deste tamanho (px)
   // Mapa maior que areaMaximaDaGradeUnica (px²): grade local em cada busca, com folgaDaGradeLocal px em volta (Parte 5)
-  caminho: { celula: 20, msEntreRecalculos: 500, areaMaximaDaGradeUnica: 40000000, folgaDaGradeLocal: 700 },
+  // Parte 26: no máximo "recalculosPorQuadro" buscas de caminho por quadro, somando todos (quem fica sem a vez usa o
+  // caminho que já tinha ou vai reto; a colisão segura); e o alvo precisa andar "alvoMudou" px para refazer o caminho
+  caminho: { celula: 20, msEntreRecalculos: 500, areaMaximaDaGradeUnica: 40000000, folgaDaGradeLocal: 700, recalculosPorQuadro: 3, alvoMudou: 90, alcanceDaBusca: 1600 },
   // Ataque de teste de cada classe (clique esquerdo). "empurrao" = velocidade do empurrão no alvo
   ataques: {
     // Parte 11 (decisão do Pablo de 26/11, pelo Conceito): no nível 1, o Guerreiro e o Arqueiro dão perto de 55 de dano
@@ -691,6 +704,7 @@ export const combateDeTeste = {
       espessuraDoEscudo: 16,
       distanciaDoEscudo: 40,
       aberturaDoBloqueioGraus: 100,
+      raioDoArcoDefendido: 70, // Parte 24: o arco transparente na frente do Tanque (só desenho)
       dano: 9,
       alcanceDoEmpurrao: 90,
       recargaMs: 600,

@@ -228,6 +228,8 @@ export const posicoes = {
       fazenda: { x: 707.2, y: 437.4, largura: 200.7, altura: 124.3, peca: 'mapa-fazenda', placa: { x: 805.5, y: 589.4 } },
       lago: { x: 835.6, y: 319.6, largura: 245.3, altura: 170, peca: 'mapa-lago', placa: { x: 962.6, y: 309.1 } },
     },
+    // Parte 27: o duelo (espadas cruzadas em pixels; não há peça do Pablo para ele), em px da imagem do mapa
+    duelo: { x: 914, y: 612 },
     // O anel de montanhas e o chão do Planalto (sem clique: tapam o que está atrás)
     enfeites: {
       montanhas: { x: 623.4, y: 267.2, largura: 692, altura: 533.9, peca: 'mapa-montanhas' },
@@ -260,7 +262,9 @@ export const posicoes = {
   },
   pontoPartida: {
     bioma: { x: 50, y: 21 },
-    paradas: { x: 50, y: 55, toque: { y: 54, altura: 60 } }, // a Caravana (Parte 7): a lista das paradas
+    // a Caravana (Parte 7): o mapa e a lista das paradas; Parte 25: o cocheiro à esquerda
+    paradas: { x: 65, y: 56, toque: { x: 67, y: 56, altura: 70 } },
+    cocheiro: { x: 17, y: 49, toque: { x: 17, y: 53, altura: 62 } },
     inicio: { x: 50, y: 32 },
     facil: { x: 50, y: 43 },
     media: { x: 50, y: 53 },

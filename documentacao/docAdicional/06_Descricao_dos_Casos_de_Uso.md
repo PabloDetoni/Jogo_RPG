@@ -54,7 +54,7 @@ Regras de leitura do diagrama: no «include», o caso base **sempre** executa o 
 | Código | Caso de uso | Tipo | Relacionamentos | Condição | Descrição |
 |---|---|---|---|---|---|
 | UC26 | Iniciar partida | Associação | «include» UC27, UC29 e UC09; estendido por UC28 e UC30 | — | Abre o mapa, passa pela preparação e começa a partida. Da preparação dá para voltar ao Mapa ou ao Reino. |
-| UC27 | Selecionar bioma | Incluído por UC26 | — | — | Escolhe Floresta, Deserto, Tundra ou Vulcânico no mapa em ovo, clicando no desenho do bioma (o contorno dourado acende em volta dele e mostra o nome; os de fora do beta mostram o cadeado e "Em breve" ao passar o mouse e não abrem); o castelo do Planalto volta ao Reino. Parte 19: a Floresta é um leque em mundo aberto (rios com pontes, regiões em manchas, penhascos sobre o mar). |
+| UC27 | Selecionar bioma | Incluído por UC26 | — | — | Escolhe Floresta, Deserto, Tundra ou Vulcânico no mapa em ovo, clicando no desenho do bioma (o contorno dourado acende em volta dele e mostra o nome; os de fora do beta mostram o cadeado e "Em breve" ao passar o mouse e não abrem); o castelo do Planalto volta ao Reino. Parte 19: a Floresta é um leque em mundo aberto (rios com pontes, regiões em manchas, penhascos sobre o mar). Parte 25: a Caravana tem o cocheiro, o mapa das paradas (só os lugares já descobertos) e a cena da viagem; Parte 23: a Floresta é o recorte do mapa do mundo. |
 | UC28 | Escolher ponto de partida (dificuldade) — **substituído pelo UC44 (Caravana, Parte 7)** | «extend» de UC26 | — | Condição: já ter descoberto outras regiões do bioma | Escolhe nascer na região Fácil, Média, Difícil ou Muito difícil, entre as já descobertas; sem outra descoberta, a tela não aparece. **Substituído pelo UC44 (Viajar de Caravana).** |
 | UC29 | Selecionar Líder | Incluído por UC26 | — | — | Escolhe o personagem controlado entre os permanentes. |
 | UC30 | Preparar mochila da partida | «extend» de UC26 | — | Condição: o jogador quer levar itens | Leva itens da Mochila do Reino respeitando o limite de peso. |
@@ -91,12 +91,14 @@ Os casos de uso do planejamento de 11/2026. O UC44 a UC47 foram feitos (Partes 1
 | UC54 | Publicar balanceamento | «extend» de UC48 | Inclui UC47 | — | Edita os números (mobs, chefe, classes, regiões, preços) com o nome de cada um, vê as metas do simulador e publica; o jogo de todo mundo usa os números publicados por cima dos do código. Dá para voltar a uma versão anterior. **Feito em 11/2026 (Parte 15).** |
 | UC55 | Criar conteúdo | «extend» de UC48 | — | — | Cria item, equipamento, mob, personagem/NPC ou som, com o desenho do Ateliê (embutido) ou uma imagem, a descrição, os campos de jogo e o efeito de uma lista pronta (ou "precisa de programação"); vai para Pendências. **Feito em 11/2026 (Parte 15).** Parte 21: o mob e o NPC escolhem o corpo (humanoide, quadrúpede ou amorfo) e o comportamento da lista pronta; aprovados, entram no jogo sozinhos. |
 | UC56 | Revisar pendências | «extend» de UC48 | — | — | Aprova e publica (itens e equipamentos com efeitos da lista entram no catálogo e no Mercado), pede mudança, recusa ou manda para o Claude (`npm run pendencias` gera os arquivos). **Feito em 11/2026 (Parte 15).** |
+| UC57 | Jogar o duelo para 2 jogadores | Associação (Jogador e Segundo jogador) | — | — | No Planalto (as espadas cruzadas do Mapa), dois jogadores no mesmo aparelho lutam de lado, em 8-bit: andar, pular, agachar, dash com dois toques, defesa segurando para trás e o poder (carregado, quebra a defesa); melhor de 3. Teclado (A D W S F e as setas e L) ou, no celular, um joystick e um botão de poder de cada lado. Não dá XP nem ouro, não entra no ranking e não gasta rodada do dia. **Feito em 11/2026 (Parte 27; o extra "Multiplayer local").** |
 
 ## Alterações do projeto
 
 Decisões tomadas durante a programação (outubro de 2026). As descrições acima já estão com o texto novo; até o planejamento de 11/2026 nenhum caso de uso foi criado ou removido (os UC44 a UC49 são planejados; o UC28 será substituído pelo UC44).
 
 | Caso de uso | O que mudou |
+| UC27, UC31, UC57 | Partes 23 a 27 (29/11): a Floresta recortada do mapa do mundo, o jogo mais perto com as armas novas, a Caravana com o cocheiro e o duelo para 2 jogadores (UC57, novo, com o ator Segundo jogador). |
 | UC14, UC27, UC31, UC55 | Partes 18 a 21 (28/11): a pixel art, a Floresta em leque, o dia e a noite pelo tema e as criações (mob e NPC) que entram sozinhas no jogo. |
 | UC46 a UC56 | Parte 15 (28/11): a Área do Desenvolvedor virou a Administração, feita: os atores passam a ser Administrador (ADM) e Dono (o Dono herda do Administrador); UC48 e UC49 mudam de nome e ficam feitos; UC50 a UC56 são novos. |
 |---|---|

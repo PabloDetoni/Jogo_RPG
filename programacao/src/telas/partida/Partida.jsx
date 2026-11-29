@@ -69,8 +69,8 @@ export default function Partida() {
   const noite = estado.preferencias.tema === 'escuro'
   useEffect(() => ponte.definirNoite(noite), [ponte, noite])
   const amostrasDoFps = useRef([])
-  // (no computador o automático nunca liga: lá o jogo fica igual ao de sempre)
-  const medindo = toque && opcaoDoModoLeve === 'automatico' && !leveSozinho && Boolean(situacao)
+  // (Parte 26: o automático vale no computador também: o FPS baixo por alguns segundos liga o modo leve)
+  const medindo = opcaoDoModoLeve === 'automatico' && !leveSozinho && Boolean(situacao)
 
   // Tela de carregamento (ajustes de 14/10): o motor (o Phaser), a arte, os sons e o mapa, com o progresso de verdade.
   // O mapa fica pronto quando chega a primeira situação. Demorou demais ou falhou: "Tentar de novo" monta o jogo outra vez.

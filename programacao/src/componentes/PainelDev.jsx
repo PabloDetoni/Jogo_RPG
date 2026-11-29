@@ -170,7 +170,7 @@ function Personagens() {
         type="button"
         onClick={acoes.devItensDeTeste}
         disabled={naPartida}
-        title="1 de cada equipamento, 3 de cada consumível, o pergaminho, 10 de cada material, +1000 de ouro e pontos livres para cada permanente"
+        title="1 de cada equipamento, 3 de cada consumível, o pergaminho, 10 de cada material, +1000 de ouro, pontos livres para cada permanente e o mapa da Floresta descoberto (as paradas da Caravana)"
       >
         Itens de teste, +1000 de ouro e pontos livres
       </button>

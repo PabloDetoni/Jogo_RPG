@@ -68,6 +68,10 @@ export const ladoDoIconeNoSlot = { grande: 64, medio: 32, pequeno: 32 }
 
 // Controles de toque da partida (Parte 14; telas/partida/ControlesDeToque.jsx e regras/toque.js). Tamanhos em px da tela
 // do aparelho: nenhum botão menor que o mínimo de toque (44 px).
+// Parte 25: a cena da viagem da Caravana (a carroça até a parada; um clique pula): ms da viagem até o início (curta) e
+// até uma parada paga (longa); o grupo desce em mais 1/4 desse tempo
+export const viagemDaCaravana = { msCurta: 3000, msLonga: 4000 }
+
 export const controlesDeToque = {
   minimoDeToque: 44,
   joystick: { raio: 54, zonaMorta: 0.22 },

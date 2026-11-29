@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser'
 import { arteDaFloresta } from '../dados/arte.js'
 import { poseDosBonecos } from '../dados/bonecos.js'
-import { armasDosHerois, movimentoDoHeroi, pecasDoHeroi } from '../dados/herois.js'
+import { ajustesDaClasse, armasDosHerois, movimentoDoHeroi, pecasDoHeroi } from '../dados/herois.js'
 import { chaveDaArte } from '../regras/arte.js'
 import { poseDoHeroi } from '../regras/heroi.js'
 import { texturaDaArte } from './arte.js'
@@ -12,7 +12,12 @@ import { texturaDaArte } from './arte.js'
 // Ordem de desenho: a aljava e os pés, o corpo, a arma e as mãos por cima da arma (a mão segura o cabo).
 
 const partes = ['peEsquerdo', 'peDireito', 'corpo0', 'corpo1', 'corpo2', 'maoEsquerda', 'maoDireita']
-const recorte = (parte) => (parte.startsWith('corpo') ? pecasDoHeroi.corpo[Number(parte.slice(5))] : pecasDoHeroi[parte])
+// O recorte de cada parte (Parte 24: com o ajuste da classe, se o desenho dela mudar)
+const recorte = (parte, classe) => {
+  const ajuste = ajustesDaClasse[classe] ?? {}
+  if (parte.startsWith('corpo')) return (ajuste.corpo ?? pecasDoHeroi.corpo)[Number(parte.slice(5))]
+  return ajuste[parte] ?? pecasDoHeroi[parte]
+}
 
 export default class DesenhoDoHeroi {
   // Só quando o desenho de todas as classes está na pasta da arte (senão, ficam os bonecos em blocos)
@@ -36,6 +41,7 @@ export default class DesenhoDoHeroi {
     this.deTras = cena.add.container(0, 0, [this.costas, this.pecas.peEsquerdo, this.pecas.peDireito, this.pecas.corpo0, this.pecas.corpo1, this.pecas.corpo2])
     this.daFrente = cena.add.container(0, 0, [this.pecas.maoEsquerda, this.pecas.maoDireita])
     this.grafico = cena.add.container(0, 0, [this.deTras, this.arma, this.daFrente])
+    this.ehHeroi = true
     this.classe = null
     this.trocarClasse(dono.classe)
   }
@@ -46,9 +52,10 @@ export default class DesenhoDoHeroi {
     const chave = texturaDaArte(chaveDaArte(`heroi-${classe}`))
     const textura = this.cena.textures.get(chave)
     for (const parte of partes) {
-      const { x, y, largura, altura } = recorte(parte)
-      if (!textura.has(parte)) textura.add(parte, 0, x, y, largura, altura)
-      this.pecas[parte].setTexture(chave, parte)
+      const { x, y, largura, altura } = recorte(parte, classe)
+      const quadro = `${classe}:${parte}`
+      if (!textura.has(quadro)) textura.add(quadro, 0, x, y, largura, altura)
+      this.pecas[parte].setTexture(chave, quadro)
     }
     const arma = armasDosHerois[classe]
     this.ficha = arma
@@ -74,27 +81,47 @@ export default class DesenhoDoHeroi {
     // Para que lado olha: para a mira no golpe (e puxando o arco); andando, para onde anda
     if (golpeAtivo || dono.puxando) this.lado = Math.cos(mira) < 0 ? 'esquerda' : 'direita'
     else if (andando && Math.abs(velocidade.x) > 15) this.lado = velocidade.x < 0 ? 'esquerda' : 'direita'
+    const jeito = this.ficha?.jeito
+    // Parte 24: o escudo e o arco giram em volta do corpo seguindo a mira; o herói olha para o lado da mira
+    if (jeito === 'escudo' || jeito === 'mira') this.lado = Math.cos(mira) < -0.05 ? 'esquerda' : Math.cos(mira) > 0.05 ? 'direita' : this.lado
+    const empurrao = dono.escudo ? Math.round(dono.escudo.avanco.distancia / this.escala) : 0
     const pose = poseDoHeroi({
       fase: this.fase,
       andando: andando && !dono.caido,
       golpe: golpeAtivo ? { fracao, angulo: mira } : null,
-      jeito: this.ficha?.jeito,
+      jeito,
       mira,
       lado: this.lado,
+      empurrao,
     })
     const s = this.escala
     const espelho = this.lado === 'esquerda' ? -1 : 1
     this.deTras.setScale(espelho, 1)
     this.daFrente.setScale(espelho, 1)
     for (const parte of partes) {
-      const { x, y } = recorte(parte)
+      const { x, y } = recorte(parte, this.classe)
       const sobe = parte.startsWith('corpo') ? pose.corpo : pose[parte]
       this.pecas[parte].setPosition((x - 16) * s, (y + sobe - 16) * s)
     }
-    const { ondeVaiAAljava, maoDaArma } = m
+    const { ondeVaiAAljava, meioDoCorpo } = m
+    const maoDaArma = ajustesDaClasse[this.classe]?.maoDaArma ?? m.maoDaArma
     this.costas.setPosition((ondeVaiAAljava.x - 16) * s, (ondeVaiAAljava.y + pose.corpo - 16) * s)
-    this.arma.setPosition(((maoDaArma.x - 16) * espelho + pose.arma.dx) * s, (maoDaArma.y - 16 + pose.arma.dy) * s)
-    this.arma.setRotation(pose.arma.rotacao)
+    if (pose.arma.orbita) {
+      // Parte 24: em volta do meio do corpo (sem espelhar); a mão que segura vai junto, um pouco atrás da arma
+      this.arma.setPosition((meioDoCorpo.x - 16 + pose.arma.dx) * s, (meioDoCorpo.y - 16 + pose.arma.dy) * s)
+      const { largura, altura } = recorte('maoDireita', this.classe)
+      const xDaMao = (meioDoCorpo.x - 16 + pose.maoNaArma.dx) * s - (largura * s) / 2
+      this.pecas.maoDireita.setPosition(espelho === 1 ? xDaMao : -xDaMao - largura * s, (meioDoCorpo.y - 16 + pose.maoNaArma.dy) * s - (altura * s) / 2)
+      // a ordem: o escudo na frente da mão; o arco, mirando para cima, atrás do corpo
+      const ordem = pose.arma.atras ? 0 : pose.arma.naFrenteDaMao ? 2 : 1
+      if (this.grafico.getIndex(this.arma) !== ordem) this.grafico.moveTo(this.arma, ordem)
+    } else {
+      this.arma.setPosition(((maoDaArma.x - 16) * espelho + pose.arma.dx) * s, (maoDaArma.y - 16 + pose.arma.dy) * s)
+      if (this.grafico.getIndex(this.arma) !== 1) this.grafico.moveTo(this.arma, 1)
+    }
+    // o escudo rompido treme (o mesmo tremor do bloqueio, jogo/ataques/escudo.js)
+    const tremor = dono.escudo?.tremor?.forca ?? 0
+    this.arma.setRotation(pose.arma.rotacao + (tremor > 0 ? Math.sin(this.cena.agora / 16) * tremor * 0.3 : 0))
     this.pintar()
   }
 

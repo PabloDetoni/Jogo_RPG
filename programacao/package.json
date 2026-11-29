@@ -29,6 +29,8 @@
     "conferir:equipe": "node scripts/conferirEquipe.mjs",
     "testar:administracao": "node scripts/testarAdministracao.mjs --tela",
     "testar:criacoes": "node scripts/testarCriacoes.mjs",
+    "testar:criacoes:banco": "node scripts/testarCriacaoDoBanco.mjs",
+    "testar:desempenho": "node scripts/testarDesempenho.mjs",
     "pendencias": "node scripts/pendencias.mjs",
     "balanceamento": "node scripts/gerarBalanceamento.js",
     "simular": "node scripts/simular.js"

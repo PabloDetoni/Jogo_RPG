@@ -91,6 +91,9 @@ export const efeitosDosMinijogos = { fazenda: 'colher', mina: 'picareta', lago: 
 // Volumes (0 a 1; baixos de propósito), o tempo mínimo entre dois iguais (um golpe em área acerta vários de uma vez:
 // toca uma vez só), a troca de música (a do combate entra e sai devagar) e quanto o agendador olha à frente
 export const audio = {
+  // Parte 26: o teto de efeitos começando juntos (numa janela de ms)
+  efeitosJuntos: 6,
+  janelaDosEfeitos: 120,
   volumeDaMusica: 0.22,
   volumeDosEfeitos: 0.8,
   msEntreIguais: 60,

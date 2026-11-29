@@ -29,7 +29,11 @@ async function naTela(x, y) {
     const r = document.querySelector('.arena canvas').getBoundingClientRect()
     const cam = c.cameras.main
     const escala = r.width / 1600
-    return { x: r.left + (cam.x + ${x} - cam.scrollX) * escala, y: r.top + (cam.y + ${y} - cam.scrollY) * escala }
+    // (Parte 24: com o zoom da câmera, a distância na tela é a do mundo vezes o zoom)
+    // (a vista pela rolagem, que muda na hora; o worldView só se atualiza no quadro seguinte)
+    const vx = cam.scrollX + cam.width * cam.originX * (1 - 1 / cam.zoom)
+    const vy = cam.scrollY + cam.height * cam.originY * (1 - 1 / cam.zoom)
+    return { x: r.left + (cam.x + (${x} - vx) * cam.zoom) * escala, y: r.top + (cam.y + (${y} - vy) * cam.zoom) * escala }
   })()`)
 }
 
@@ -94,12 +98,12 @@ try {
   const noCaminho = await cena(`c.inimigos.filter((i) => i.x > ${faixa.x} - 150 && i.x < ${faixa.x} + 1250 && Math.abs(i.y - ${faixa.y}) < 300).map((i) => (c.matarInimigo(i), i.tipo))`)
   await colocarLider(faixa.x, faixa.y)
   await pausa(300)
-  const antes = await cena(`({ scrollX: c.cameras.main.scrollX, x: c.lider.x })`)
+  const antes = await cena(`({ scrollX: c.cameras.main.worldView.x, x: c.lider.x })`)
   // Segura D até o Líder andar uns 200 px (um aliado no caminho ou um quadro lento do navegador escondido não derrubam a
   // conferência, que é sobre a câmera ir junto, não sobre a velocidade)
   for (let vez = 0; vez < 8 && (await cena(`c.lider.x`)) - antes.x < 200; vez++) await aba.segurar(['d'], 400)
   await pausa(600)
-  const depois = await cena(`({ scrollX: c.cameras.main.scrollX, x: c.lider.x, meio: c.cameras.main.worldView.centerX })`)
+  const depois = await cena(`({ scrollX: c.cameras.main.worldView.x, x: c.lider.x, meio: c.cameras.main.worldView.centerX })`)
   const andou = { lider: depois.x - antes.x, camera: depois.scrollX - antes.scrollX }
   conferir('andando para a direita, a câmera vai junto', andou.lider > 150 && Math.abs(andou.camera - andou.lider) < 40, { antes, depois, tiradosDoCaminho: noCaminho })
   conferir('o Líder fica perto do meio da tela', Math.abs(depois.meio - depois.x) < 60, depois)
@@ -142,12 +146,14 @@ try {
   const tiro = await cena(`(() => { const f = c.projeteis.find((p) => p.dono === c.lider && !p.__antes); return f ? { angulo: Math.round(Math.atan2(f.y - c.lider.y, f.x - c.lider.x) * 100) / 100, mira: Math.round(c.anguloDaMira * 100) / 100 } : null })()`)
   conferir('o clique ataca na direção da mira', Boolean(tiro), tiro)
 
-  console.log('4. O mar e os rios: ninguém atravessa (só pelas pontes)')
-  // Floresta em leque (Parte 19): fora do leque é mar; a entrada é a ponta do leste
-  await colocarLider(Z.zonaSegura.x + 600, Z.zonaSegura.y)
-  await aba.segurar(['d'], 2500)
-  const naPonta = await cena(`({ x: Math.round(c.lider.x), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
-  conferir('na ponta do leque, o mar é parede: o Líder não entra nele', naPonta.regiao !== null, naPonta)
+  console.log('4. As montanhas, o mar e os rios: ninguém atravessa (só pelas pontes)')
+  // Parte 23 (a Floresta recortada do mapa): o começo fica colado à cadeia de montanhas, em cima à direita; empurrando
+  // para lá, a montanha é parede
+  await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y)
+  await aba.segurar(['d', 'w'], 3500)
+  const naPonta = await cena(`({ x: Math.round(c.lider.x), y: Math.round(c.lider.y), regiao: c.regiaoEm(c.lider)?.id ?? null, tipo: c.mapa.terreno.tipos[Math.floor(c.lider.y / c.mapa.terreno.celula) * c.mapa.terreno.colunas + Math.floor(c.lider.x / c.mapa.terreno.celula)] })`)
+  conferir('a cadeia de montanhas é parede: o Líder não entra nela', naPonta.regiao !== null && naPonta.tipo < 253, naPonta)
+  await aba.print('02b-montanhas')
   // O rio: um ponto do Rio do Planalto longe das pontes; o Líder empurra o rio e não passa; pela ponte, passa
   const rio = await cena(`(() => {
     const r = c.mapa.rios[0]
@@ -162,7 +168,7 @@ try {
   await aba.segurar(['d'], 1800)
   const noRio = await cena(`({ x: Math.round(c.lider.x) })`)
   conferir('o rio é parede: empurrando, o Líder fica na margem', noRio.x < rio.x - rio.largura / 2 + 30, { rio, lider: noRio })
-  const ponte = await cena(`(() => { const p = c.mapa.pontes[0]; return { x: p.x, y: p.y, deitada: p.deitada } })()`)
+  const ponte = await cena(`(() => { const p = c.mapa.pontes.find((uma) => uma.deitada); return { x: p.x, y: p.y, deitada: p.deitada } })()`)
   await colocarLider(ponte.x - 280, ponte.y)
   await aba.segurar(['d'], 2400)
   const pelaPonte = await cena(`({ x: Math.round(c.lider.x) })`)
@@ -172,7 +178,7 @@ try {
   await cena(`(c.invencivel = true, true)`)
   const chefe = await cena(`({ x: Math.round(c.mapa.lugarDoChefe.x), y: Math.round(c.mapa.lugarDoChefe.y) })`)
   await cena(`(() => { const p = c.lugarLivre(c.lider.tamanho, { x: ${chefe.x} + 300, y: ${chefe.y} }, c.lider, 4); c.lider.colocarEm(p.x, p.y); c.cameras.main.centerOn(p.x, p.y); return true })()`)
-  // (Parte 19: o chefe fica no oeste do leque, perto dos penhascos; empurrando para o oeste, o mar é parede)
+  // (Parte 23: o chefe fica embaixo à esquerda, perto dos penhascos; empurrando para o oeste, o mar é parede)
   await aba.segurar(['a'], 4000)
   await pausa(600)
   const fundo = await cena(`({ x: Math.round(c.lider.x), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
@@ -283,8 +289,9 @@ try {
   const taxaPerto = await taxa(Z.zonaSegura.x, Z.zonaSegura.y)
   const taxaMedia = await taxa(Z.facil.x, Z.facil.y)
   const taxaDificil = await taxa(Z.media.x, Z.media.y)
-  // (Parte 19: o domínio fica no oeste; o ponto de fora dele é o do lado da entrada, a leste)
-  const antesDoDominio = await cena(`(() => { const p = c.lugarLivre(c.lider.tamanho, { x: ${Z.dominioDoBoss.x} + 700, y: ${Z.dominioDoBoss.y} }, c.lider, 4); return { x: Math.round(p.x), y: Math.round(p.y) } })()`)
+  // (Parte 23: o domínio fica embaixo à esquerda; o ponto de fora dele é o do lado do começo, em cima à direita, fora da
+  // mancha e na mesma distância do começo, mais ou menos)
+  const antesDoDominio = await cena(`(() => { for (let k = 1200; k < 3200; k += 100) { const q = { x: ${Z.dominioDoBoss.x} + k * 0.6, y: ${Z.dominioDoBoss.y} - k * 0.8 }; if (c.regiaoEm(q) && c.regiaoEm(q).id !== 'dominioDoBoss') { const p = c.lugarLivre(c.lider.tamanho, q, c.lider, 4); if (c.regiaoEm(p)?.id !== 'dominioDoBoss') return { x: Math.round(p.x), y: Math.round(p.y) } } } return null })()`)
   const taxaAntes = await taxa(antesDoDominio.x, antesDoDominio.y)
   const taxaBoss = await taxa(Z.dominioDoBoss.x, Z.dominioDoBoss.y)
   conferir('o custo da fuga sobe com a distância (em linha reta) do ponto inicial', taxaPerto < taxaMedia && taxaMedia < taxaDificil, { taxaPerto, taxaMedia, taxaDificil })
@@ -492,6 +499,9 @@ try {
     cena(`(() => { const r = {}; for (const i of c.inimigos.filter((g) => g.__forte && !g.morto)) { const id = i.leva?.id ?? 'sem'; r[id] = r[id] ?? { todos: 0, perseguindo: 0 }; r[id].todos++; if (i.perseguindo) r[id].perseguindo++ } return r })()`)
   const parteAcordou = (parte) => parte && parte.todos > 0 && parte.perseguindo === parte.todos
   const parteDormindo = (parte) => parte && parte.perseguindo === 0
+  // (Parte 24: os aliados ficam longe nesta conferência: a Provocação do Tanque e a magia em área do Mago puxavam a Torre
+  // junto, e o que se confere aqui é a regra das partes, não a briga do grupo)
+  await cena(`(c.aliados.forEach((a, i) => a.colocarEm(${forte.x} - 2600, ${forte.y} - 400 + i * 60)), true)`)
   await colocarLider(forte.x - forte.largura / 2 - 80, forte.y)
   await pausa(1500)
   let partes = await partesAcordadas()
@@ -571,11 +581,16 @@ try {
     const t = document.querySelector('.minimapa')
     if (!t) return null
     const d = t.getContext('2d').getImageData(0, 0, t.width, t.height).data
+    // (Parte 23: o mapa é um papel; o que não foi descoberto fica na cor do papel, #e9dcb4)
     let acesos = 0
-    for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 120) acesos++
-    return { acesos, total: t.width * t.height }
+    let papel = 0
+    for (let i = 0; i < d.length; i += 4) {
+      if (Math.abs(d[i] - 233) + Math.abs(d[i + 1] - 220) + Math.abs(d[i + 2] - 180) < 12) papel++
+      else if (d[i] + d[i + 1] + d[i + 2] > 120) acesos++
+    }
+    return { acesos, papel, total: t.width * t.height }
   })()`)
-  conferir('o minimapa aparece no quadro do HUD, com o que já foi revelado aceso', minimapa && minimapa.acesos > 50 && minimapa.acesos < minimapa.total * 0.8, minimapa)
+  conferir('o minimapa aparece no quadro do HUD, com o que já foi revelado aceso e o resto em papel', minimapa && minimapa.acesos > 50 && minimapa.papel > 50, minimapa)
   const exploracao = await cena(`({ novas: [...c.exploracao.novas], xp: c.exploracao.xp, reveladas: c.exploracao.nevoa.bits.reduce((a, b) => a + b, 0), total: c.exploracao.nevoa.bits.length })`)
   conferir('as áreas visitadas foram descobertas e deram XP (RF40)', exploracao.novas.includes('clareiraDasFlores') && exploracao.xp > 0, exploracao)
   conferir('o minimapa revelou só por onde o grupo passou', exploracao.reveladas > 20 && exploracao.reveladas < exploracao.total * 0.6, { reveladas: exploracao.reveladas, total: exploracao.total })
@@ -661,7 +676,8 @@ try {
   const precos = paradas.map((p) => p.preco)
   // Parte 11: o preço é o ouro de uma partida típica da região perto (a do chefe pode ficar no preço da de antes)
   conferir('a Caravana tem o início de graça e 4 zonas neutras, nenhuma mais barata que a de antes', paradas.length === 5 && precos[0] === 0 && precos.slice(1).every((p, i) => p >= precos[i] && p > 0) && precos[1] < precos[2] && precos[2] < precos[3] && paradas[0].ativo, paradas)
-  conferir('só o preço barra: quem custa mais que o ouro fica apagado, com "Falta N de ouro"', paradas.every((p) => p.ativo === (p.preco <= ouroAntes) && (p.ativo || p.motivo?.startsWith('Falta'))), { ouroAntes, paradas })
+  // Parte 25: o cocheiro só leva aonde o grupo já esteve; a parada trancada diz por quê
+  conferir('o preço e o lugar barram: a parada cara diz "Falta N de ouro" e a que o grupo não conhece diz que ainda não esteve lá', paradas.every((p) => p.ativo || p.motivo?.startsWith('Falta') || p.motivo?.startsWith('Você ainda não esteve lá')) && paradas.filter((p) => p.ativo).every((p) => p.preco <= ouroAntes), { ouroAntes, paradas })
   await aba.print('08-caravana')
   // Ouro de teste (painel </> DEV, só no npm run dev)
   if (await aba.temBotao('</> DEV')) await aba.clicar('</> DEV', false)
@@ -799,7 +815,7 @@ try {
   // Tanque (ajustes de 14/10): o escudo segura golpes e tiros de frente, mas o pisão é em área e atinge mesmo de frente
   await aba.clicar('Tanque')
   await pausa(300)
-  await cena(`(() => { c.lider.vida = c.lider.vidaMaxima; c.lider.fimDaImunidade = 0, c.lider.imunidades = null; c.boss.ultimoAtaque = null; c.lider.colocarEm(c.boss.x - 140, c.boss.y); return true })()`)
+  await cena(`(() => { c.lider.vida = c.lider.vidaMaxima; c.lider.fimDaImunidade = 0, c.lider.imunidades = null; c.boss.ultimoAtaque = null; c.lider.colocarEm(c.boss.x - 140, c.boss.y); c.cameras.main.centerOn(c.boss.x - 70, c.boss.y); return true })()`)
   // Mira no Boss: o escudo fica virado para ele
   const mira = await naTela(await cena(`c.boss.x`), await cena(`c.boss.y`))
   await aba.moverMouse(mira.x, mira.y)

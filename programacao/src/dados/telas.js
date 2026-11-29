@@ -34,6 +34,8 @@ export const telas = {
   fazenda: { nome: 'Minijogo da Fazenda', grupo: 'Mapa e partida', pai: 'mapa' },
   mina: { nome: 'Minijogo da Mina', grupo: 'Mapa e partida', pai: 'mapa' },
   lago: { nome: 'Minijogo do Lago', grupo: 'Mapa e partida', pai: 'mapa' },
+  // Parte 27: o duelo para 2 jogadores no mesmo aparelho (o extra "Multiplayer local"; não gasta rodada do dia)
+  duelo: { nome: 'Duelo', grupo: 'Mapa e partida', pai: 'mapa' },
   // A Caravana (RF56, Parte 7) ocupa a tela do antigo Ponto de partida (RF32)
   pontoPartida: { nome: 'Caravana', grupo: 'Mapa e partida', pai: 'mapa' },
   preparacao: { nome: 'Preparação', grupo: 'Mapa e partida', pai: 'mapa' },

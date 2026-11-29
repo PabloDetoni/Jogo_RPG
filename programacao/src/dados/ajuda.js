@@ -21,10 +21,11 @@ export const dicasDasTelas = {
   // é o NPC (dados/npcs.js, a apresentação); o "?" abre o "Como funciona"
   arvores: 'Distribua os pontos de atributo e aprenda habilidades de cada personagem.',
   salaoGloria: 'O ranking dos jogadores com conta, o seu histórico de partidas e as conquistas.',
-  mapa: 'Clique na Floresta para jogar. No Planalto, o castelo volta ao Reino e a fazenda, a mina e o lago abrem os minijogos.',
+  mapa: 'Clique na Floresta para jogar. No Planalto: o castelo volta ao Reino; fazenda, mina e lago são minijogos; as espadas abrem o duelo a dois.',
   fazenda: 'Minijogo: clique nas plantas maduras antes que murchem.',
   mina: 'Minijogo: clique 3 vezes em cada pedra para quebrar.',
   lago: 'Minijogo: quando a boia afundar, clique rápido.',
+  duelo: 'Duelo para 2 jogadores no mesmo teclado: Jogador 1 com A, D, W, S e F; Jogador 2 com as setas e L. Melhor de 3.',
   pontoPartida: 'A Caravana: comece no início de graça ou pague para começar mais à frente. Mais longe é mais caro, mais difícil e a fuga custa mais.',
   preparacao: 'Escolha o Líder e o que levar na mochila. Depois, Começar partida.',
   partida: 'WASD ou as setas andam, o mouse mira e o clique ataca. Tab abre o mapa; a tecla das aspas ou I, a mochila. Q volta ao Reino; F foge.',
@@ -36,6 +37,7 @@ export const dicasDasTelas = {
 export const dicasNoToque = {
   mochila: 'Tudo o que você tem no Reino. Toque num item para pegar (segurar pega a metade) e toque noutro lugar ou na lixeira.',
   mapa: 'Toque na Floresta para jogar. No Planalto, o castelo volta ao Reino e a fazenda, a mina e o lago abrem os minijogos.',
+  duelo: 'Duelo para 2 jogadores no mesmo aparelho: cada um usa o joystick e o botão de poder do seu lado. Melhor de 3.',
   partida: 'O polegar esquerdo anda (o joystick aparece onde encostar); o botão grande ataca o inimigo mais perto (arraste para mirar; o Arqueiro segura e solta). Em cima: mochila, mapa, pausa e "Mais" (voltar, fugir, mudo).',
 }
 
@@ -96,4 +98,10 @@ export const ajudaDasTelas = {
   fazenda: ['Clique nas plantas maduras (douradas) antes que murchem. Cada uma dá trigo e XP; às vezes vem algo raro.'],
   mina: ['Clique 3 vezes em cada pedra para quebrar. Cada pedra dá minério de ferro e XP; às vezes vem um cristal.'],
   lago: ['Quando a boia afundar, clique rápido. Antes da hora, o peixe foge. Cada peixe dá XP; às vezes vem uma pérola.'],
+  duelo: [
+    'O duelo para 2 jogadores no mesmo aparelho (o multiplayer local): quem zerar a vida do outro ganha a rodada; quem ganhar 2 rodadas vence.',
+    'Jogador 1: A e D andam, W pula, S agacha e F solta o poder. Jogador 2: as setas andam, pulam e agacham e L solta o poder. No celular, cada um usa o joystick e o botão de poder do seu lado.',
+    'Dois toques rápidos para um lado: dash (para a frente, ele empurra e machuca). Segurar para trás: defende. Segurar o poder carrega um poder forte, que quebra a defesa. Poder contra poder: os dois somem.',
+    'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',
+  ],
 }

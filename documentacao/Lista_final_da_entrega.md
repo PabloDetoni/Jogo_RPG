@@ -10,6 +10,9 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 - [ ] Na partida: andar (W A S D ou setas), atacar (clique), Tab (mapa grande), aspas ou I (mochila), Q (voltar ao Reino).
 - [ ] Voltar ao Reino e ver o Resumo com o ouro, o XP e os itens.
 - [ ] Salão da Glória: o pódio e as Conquistas.
+- [ ] A Floresta: o começo ao pé das montanhas, o mapa (Tab) em papel com o formato do mapa do mundo, o mar e as montanhas.
+- [ ] A Caravana: o cocheiro, o mapa das paradas (as não descobertas com cadeado) e a viagem da carroça.
+- [ ] O duelo (as espadas no Planalto): dois jogadores no mesmo teclado (A D W S F e as setas e L) e no celular (um joystick de cada lado).
 - [ ] No celular (deitado): o joystick, o ataque e a mochila com o dedo.
 - [ ] Com uma conta: entrar, jogar uma partida e ver o ranking.
 - [ ] Com a conta da equipe: "Entrar como dev" → a Administração abre (depois dos SQL 006, 007 e 008).
@@ -28,16 +31,16 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 - [ ] Os protótipos (claro, escuro e celular) em [prototipos/](prototipos/README.md).
 - [ ] Requisitos, casos de uso, histórias e a matriz em [docAdicional/](docAdicional/).
 - [ ] O README da raiz com o link do jogo e o papel de cada um.
+- [ ] A especificação do professor, item por item: [Especificacao_do_professor.md](Especificacao_do_professor.md).
 
 ## No código (programacao/)
 
 - [ ] `npm test`, `npm run lint` e `npm run build` sem erro.
-- [ ] Os roteiros do navegador (com o notebook na tomada): `testar:floresta`, `testar:reino`, `testar:celular`, `testar:botoes`, `testar:camadas`, `testar:som`, `testar:arte`, `testar:paredes`, `testar:criacoes` e `testar:contas`.
+- [ ] Os roteiros do navegador (com o notebook na tomada): `testar:floresta`, `testar:reino`, `testar:celular`, `testar:botoes`, `testar:camadas`, `testar:som`, `testar:arte`, `testar:paredes`, `testar:criacoes`, `testar:desempenho` e `testar:contas`.
 - [ ] Nenhuma senha ou chave secreta no GitHub (só o `.env.example`, com os nomes).
 
 ## Para depois da entrega (anotado, não feito)
 
 - O Reino refeito a partir da imagem antiga do Pablo.
-- O duelo 8-bit para 2 jogadores.
-- A Caravana com o cocheiro.
+- A aposta de um item entre os dois jogadores do duelo.
 - Os outros biomas (Deserto, Tundra e Vulcânico), o multiplayer e as habilidades que faltam nas árvores.

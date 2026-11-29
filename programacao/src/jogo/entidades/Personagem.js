@@ -3,7 +3,7 @@ import { combateDeTeste } from '../../dados/balanceamento.js'
 import { msDoAtaqueNaTela } from '../../dados/arte.js'
 import { corDaClasse } from '../../dados/classes.js'
 import { habilidadesNasTeclas } from '../../regras/habilidadesDaArvore.js'
-import { camadas } from '../efeitos.js'
+import { camadas, escalaDoTexto } from '../efeitos.js'
 import { chapeuDaClasse, pecasDoBoneco } from '../../regras/bonecos.js'
 import DesenhoDoHeroi from '../desenhoDoHeroi.js'
 import Entidade, { BarraDeVida } from './Entidade.js'
@@ -58,6 +58,7 @@ export default class Personagem extends Entidade {
       .text(x, y, '', { fontFamily: fonte, fontSize: '22px', fontStyle: 'bold', color: '#ffffff', stroke: '#1c2230', strokeThickness: 5, align: 'center' })
       .setOrigin(0.5, 1)
       .setDepth(camadas.textos - 1)
+      .setScale(escalaDoTexto(cena))
       .setVisible(false)
 
     this.caido = false

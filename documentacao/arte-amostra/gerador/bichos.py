@@ -337,6 +337,11 @@ def humanoide(S, p, pose):
         elipse(im, mao_x + (2 if golpe == 2 else 0) * k, mao_y - 10 * k, 2 * k, 2 * k, [(90, 190, 100), (155, 227, 122), (220, 255, 200)])
     elif arma == 'saco':
         elipse(im, mao_x + 1 * k, mao_y + 2 * k, 3 * k, 3.4 * k, [(150, 110, 60), (196, 150, 90), (226, 188, 128)])
+    elif arma == 'chicote':
+        # Parte 25: o chicote do cocheiro (o cabo e a corda caindo em curva)
+        linha(im, mao_x, mao_y, mao_x + 3 * k, mao_y - 7 * k, (110, 70, 38), max(1, int(k)))
+        for t in range(9):
+            px(im, mao_x + 3 * k + t * 0.8 * k, mao_y - 7 * k + (t * t) * 0.12 * k, (70, 44, 26))
     elif arma == 'livro':
         ret(im, mao_x - 1 * k, mao_y - 2 * k, 5 * k, 6 * k, (120, 40, 60))
         ret(im, mao_x, mao_y - 1.5 * k, 3.5 * k, 5 * k, (236, 226, 200))
@@ -357,6 +362,8 @@ HUMANOS = {
 NPCS = {
     'comerciante': dict(S=32, pele=[(196, 136, 96), (226, 170, 128), (246, 204, 166)], roupa=[(130, 40, 46), (170, 62, 64), (210, 96, 90)], pes=[(70, 44, 30), (100, 66, 44), (126, 88, 60)], chapeu='aba', chapeu_cor=[(80, 46, 26), (107, 63, 34), (140, 90, 52)], bigode=(59, 38, 24), arma='saco'),
     'ferreiro': dict(S=32, pele=[(176, 112, 76), (210, 146, 104), (236, 180, 140)], roupa=[(70, 76, 92), (100, 108, 126), (136, 146, 166)], avental=(90, 58, 36), pes=[(54, 40, 30), (78, 58, 42), (100, 78, 58)], barba=[(150, 70, 30), (190, 100, 46), (220, 140, 70)], arma='martelo', largo=1.15),
+    # Parte 25: o cocheiro da Caravana (chapéu de aba, casaco verde, lenço vermelho e o chicote)
+    'cocheiro': dict(S=32, pele=[(186, 128, 88), (222, 166, 122), (244, 202, 162)], roupa=[(46, 92, 52), (66, 124, 66), (98, 160, 88)], pes=[(60, 40, 28), (88, 60, 40), (116, 84, 58)], chapeu='aba', chapeu_cor=[(96, 66, 36), (128, 92, 52), (164, 124, 74)], bigode=(90, 60, 36), arma='chicote'),
     'mestre': dict(S=32, pele=[(206, 150, 110), (234, 184, 144), (250, 214, 182)], roupa=[(34, 46, 100), (43, 58, 107), (74, 92, 150)], pes=[(40, 36, 60), (60, 54, 86), (84, 78, 116)], chapeu='pena', chapeu_cor=[(30, 40, 84), (43, 58, 107), (70, 88, 146)], arma='livro'),
 }
 

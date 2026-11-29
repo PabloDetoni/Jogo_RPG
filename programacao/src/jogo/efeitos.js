@@ -1,3 +1,4 @@
+import { mundo } from '../dados/balanceamento.js'
 import { coresDaArena } from '../dados/arenaDeTeste.js'
 import { controlesDeToque } from '../dados/interface.js'
 
@@ -18,8 +19,17 @@ export function criarTexturas(cena) {
   desenho.destroy()
 }
 
+// Parte 24: com o zoom da câmera, os textos do mundo ficam do tamanho de antes na tela (a escala desfaz o zoom)
+// (o zoom vem do mapa: a Floresta tem câmera com zoom; a arena de teste, não. Vale antes de a câmera ser preparada)
+export const zoomDaCena = (cena) => (cena.mapa?.comCamera ? (mundo.camera.zoom ?? 1) : 1)
+export const escalaDoTexto = (cena) => 1 / zoomDaCena(cena)
+
 // Número (ou palavra) que pula e sobe sumindo
 export function numeroFlutuante(cena, x, y, texto, cor = coresDaArena.numeroDeDano, tamanho = 26) {
+  const k = escalaDoTexto(cena)
+  // Parte 26: o teto de números na tela ao mesmo tempo
+  if ((cena.numerosVivos ?? 0) >= mundo.desempenho.maximoDeNumeros) return
+  cena.numerosVivos = (cena.numerosVivos ?? 0) + 1
   const rotulo = cena.add
     .text(x, y, texto, {
       fontFamily: fonte,
@@ -31,16 +41,19 @@ export function numeroFlutuante(cena, x, y, texto, cor = coresDaArena.numeroDeDa
     })
     .setOrigin(0.5)
     .setDepth(camadas.textos)
-    .setScale(0.5)
-  cena.tweens.add({ targets: rotulo, scale: 1, duration: 110, ease: 'Back.Out' })
+    .setScale(0.5 * k)
+  cena.tweens.add({ targets: rotulo, scale: k, duration: 110, ease: 'Back.Out' })
   cena.tweens.add({
     targets: rotulo,
-    y: y - 48,
+    y: y - 48 * k,
     alpha: 0,
     delay: 220,
     duration: 650,
     ease: 'Cubic.Out',
-    onComplete: () => rotulo.destroy(),
+    onComplete: () => {
+      rotulo.destroy()
+      cena.numerosVivos = Math.max(0, (cena.numerosVivos ?? 1) - 1)
+    },
   })
 }
 
@@ -54,6 +67,9 @@ function quantasParticulas(cena, quantidade) {
 
 export function particulas(cena, x, y, cor, quantidade = 10, velocidade = 220) {
   quantidade = quantasParticulas(cena, quantidade)
+  // Parte 26: o teto de explosões ao mesmo tempo (passou, esta não aparece)
+  if ((cena.explosoesVivas ?? 0) >= mundo.desempenho.maximoDeExplosoes || quantidade <= 0) return
+  cena.explosoesVivas = (cena.explosoesVivas ?? 0) + 1
   const emissor = cena.add.particles(x, y, 'particula', {
     speed: { min: velocidade * 0.35, max: velocidade },
     angle: { min: 0, max: 360 },
@@ -65,7 +81,10 @@ export function particulas(cena, x, y, cor, quantidade = 10, velocidade = 220) {
   })
   emissor.setDepth(camadas.textos - 1)
   emissor.explode(quantidade)
-  cena.time.delayedCall(700, () => emissor.destroy())
+  cena.time.delayedCall(700, () => {
+    emissor.destroy()
+    cena.explosoesVivas = Math.max(0, (cena.explosoesVivas ?? 1) - 1)
+  })
 }
 
 export function tremerTela(cena, ms = 140, intensidade = 0.006) {

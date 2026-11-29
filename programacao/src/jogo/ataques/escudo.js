@@ -27,7 +27,11 @@ export default class Escudo {
   atualizar() {
     const angulo = this.dono.anguloDaMira
     this.angulo = angulo
-    this.forma.setVisible(this.ativo)
+    // Parte 24: com o desenho do Pablo, o escudo dele gira em volta do Tanque (jogo/desenhoDoHeroi.js) e o retângulo
+    // fica invisível (continua sendo o bloqueio); na frente, o arco transparente mostra o que está sendo defendido
+    const comDesenho = Boolean(this.dono.desenhoEmCodigo?.ehHeroi)
+    this.forma.setVisible(this.ativo && !comDesenho)
+    this.desenharArco(comDesenho && this.ativo, angulo)
     const distancia = config.distanciaDoEscudo + this.avanco.distancia
     // Tremor (escudo rompido): balança de lado e gira um pouco, só no desenho (o bloqueio usa o ângulo da mira)
     const balanco = this.tremor.forca > 0 ? Math.sin(this.cena.agora / 16) * this.tremor.forca : 0
@@ -37,6 +41,27 @@ export default class Escudo {
       .setRotation(angulo + balanco * 0.3)
       .setFillStyle(this.tremor.forca > 0.05 ? coresDaArena.escudoRompidoNoEscudo : coresDaArena.escudo)
       .setDepth(this.dono.y + 3)
+  }
+
+  // O arco defendido (Parte 24): uma fatia transparente na frente do Tanque, da abertura do bloqueio
+  desenharArco(visivel, angulo) {
+    if (!this.arco) this.arco = this.cena.add.graphics()
+    this.arco.setVisible(visivel)
+    if (!visivel) return
+    const meia = ((config.aberturaDoBloqueioGraus / 2) * Math.PI) / 180
+    const { x, y } = this.dono
+    const raio = config.raioDoArcoDefendido
+    const rompido = this.tremor.forca > 0.05
+    const cor = rompido ? coresDaArena.escudoRompidoNoEscudo : 0xffffff
+    this.arco.clear()
+    this.arco.fillStyle(cor, rompido ? 0.18 : 0.1)
+    this.arco.slice(x, y, raio, angulo - meia, angulo + meia, false)
+    this.arco.fillPath()
+    this.arco.lineStyle(2, cor, 0.35)
+    this.arco.beginPath()
+    this.arco.arc(x, y, raio, angulo - meia, angulo + meia, false)
+    this.arco.strokePath()
+    this.arco.setDepth(y - 2)
   }
 
   // Golpe forte demais para a Força do dono: o escudo treme por um instante
@@ -75,5 +100,6 @@ export default class Escudo {
     this.cena.tweens.killTweensOf(this.avanco)
     this.cena.tweens.killTweensOf(this.tremor)
     this.forma.destroy()
+    this.arco?.destroy()
   }
 }

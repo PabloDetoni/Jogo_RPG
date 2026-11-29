@@ -3,12 +3,13 @@ import { combateDeTeste, mundo } from '../dados/balanceamento.js'
 import { mapaDoBioma } from './mapaDaPartida.js'
 import { caminhoNaGrade, criarGrade, pontoLivreMaisProximo } from './movimento.js'
 import { regiaoEm } from './mundo.js'
-import { MAR, bloqueia } from './terreno.js'
+import { MAR, MONTANHA, bloqueia } from './terreno.js'
+import { criarRecorte } from './recorteDoBioma.js'
 
 const floresta = mapaDoBioma('floresta')
 const { personagem } = combateDeTeste
 
-describe('a Floresta em leque (Parte 19, provisória)', () => {
+describe('a Floresta recortada do mapa do mundo (Parte 23, provisória)', () => {
   const regiao = (id) => floresta.regioes.find((uma) => uma.id === id)
   const neutras = floresta.regioes.filter((uma) => uma.dificuldade === 'neutra')
   const t = floresta.terreno
@@ -43,11 +44,38 @@ describe('a Floresta em leque (Parte 19, provisória)', () => {
     }
   })
 
-  it('fora do contorno do leque é mar, e ninguém anda nele', () => {
+  it('fora do contorno é mar, e ninguém anda nele', () => {
     expect(t.tipos[idx(0, 0)]).toBe(MAR)
     expect(t.tipos[idx(t.colunas - 1, t.linhas - 1)]).toBe(MAR)
     expect(floresta.obstaculos.some((o) => o.tipo === 'mar')).toBe(true)
     expect(floresta.obstaculos.some((o) => o.tipo === 'agua')).toBe(true)
+  })
+
+  it('a cadeia de montanhas é a parede de cima e da direita, e o grupo começa colado nela', () => {
+    expect(floresta.obstaculos.some((o) => o.tipo === 'montanha')).toBe(true)
+    expect(bloqueia(MONTANHA)).toBe(true)
+    // o canto de cima à direita do mundo é montanha; o de baixo à esquerda, mar
+    expect(t.tipos[idx(t.colunas - 1, 0)]).toBe(MONTANHA)
+    expect(t.tipos[idx(0, t.linhas - 1)]).toBe(MAR)
+    // da zona segura do começo até a montanha mais perto: menos de 1.500 px
+    const [ci, li] = casa(floresta.inicio)
+    let perto = Infinity
+    for (let l = 0; l < t.linhas; l++) for (let c = 0; c < t.colunas; c++) if (t.tipos[idx(c, l)] === MONTANHA) perto = Math.min(perto, Math.hypot(c - ci, l - li) * t.celula)
+    expect(perto).toBeLessThan(1500)
+  })
+
+  it('a progressão vai em diagonal, para baixo e para a esquerda: as fáceis perto do começo, o chefe longe, junto ao mar', () => {
+    const { inicio, lugarDoChefe } = floresta
+    expect(lugarDoChefe.x).toBeLessThan(inicio.x)
+    expect(lugarDoChefe.y).toBeGreaterThan(inicio.y)
+    const longe = (id) => Math.hypot(regiao(id).inicio.x - inicio.x, regiao(id).inicio.y - inicio.y)
+    expect(longe('facil')).toBeLessThan(longe('media'))
+    expect(longe('media')).toBeLessThan(longe('dominioDoBoss'))
+  })
+
+  it('as ilhotas no mar ficam fora do alcance', () => {
+    expect(floresta.ilhas.length).toBeGreaterThanOrEqual(5)
+    for (const ilha of floresta.ilhas) expect(distancia[idx(...casa(ilha))], `${ilha.x},${ilha.y}`).toBe(-1)
   })
 
   it('mundo aberto: todas as regiões e todas as zonas se alcançam a pé, pelas pontes dos rios', () => {
@@ -122,5 +150,19 @@ describe('a arena de teste continua igual (só no npm run dev)', () => {
 
   it('os biomas fora do beta caem na Floresta', () => {
     expect(mapaDoBioma('deserto')).toBe(floresta)
+  })
+})
+
+describe('o recorte do bioma no mapa do mundo (Parte 23)', () => {
+  it('amplia o desenho do mapa e espelha para os outros biomas', () => {
+    const r = criarRecorte({ origem: [10, 20], largura: 100, altura: 50, escala: 10, escalaDasManchas: 4 })
+    expect(r.tamanho).toEqual({ largura: 1000, altura: 500 })
+    expect(r.ponto([10, 20])).toEqual([0, 0])
+    expect(r.em({ x: 60, y: 45 })).toEqual({ x: 500, y: 250 })
+    expect(r.medida(5)).toBe(20)
+    const espelho = criarRecorte({ origem: [10, 20], largura: 100, altura: 50, escala: 10, espelharX: true })
+    expect(espelho.ponto([10, 20])).toEqual([1000, 0])
+    expect(espelho.ponto([110, 70])).toEqual([0, 500])
+    expect(espelho.espelhado).toBe(true)
   })
 })

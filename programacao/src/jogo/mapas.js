@@ -2,7 +2,7 @@ import * as Phaser from 'phaser'
 import { coresDaArena } from '../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../dados/arte.js'
 import { chaveDaArte, escolherPedra, gramaDaRegiao } from '../regras/arte.js'
-import { AGUA, MAR, retangulosDoTipo } from '../regras/terreno.js'
+import { AGUA, MAR, MONTANHA, retangulosDoTipo } from '../regras/terreno.js'
 import { criarSorteio, dentroDaRegiao } from '../regras/mundo.js'
 import { imagemDaArte, texturaDaArte } from './arte.js'
 import { camadas } from './efeitos.js'
@@ -140,6 +140,8 @@ export function desenharFloresta(cena, mapa) {
         delay: arteDaFloresta.agua.msPorQuadro,
         loop: true,
         callback: () => {
+          // Parte 26: no modo leve, a água e as cachoeiras ficam paradas
+          if (cena.ponte?.modoLeve) return
           quadro = (quadro + 1) % aguas.length
           agua.setTexture(aguas[quadro].textura)
           for (const cachoeira of cena.cachoeiras ?? []) cachoeira.imagem.setTexture(cachoeira.quadros[quadro % cachoeira.quadros.length].textura)
@@ -164,6 +166,9 @@ export function desenharFloresta(cena, mapa) {
       .setTileScale(escalaDaArte)
       .setDepth(camadas.manchas - 14)
   }
+
+  // A cadeia de montanhas (Parte 23): o chão de pedra e os picos perto da Floresta
+  if (leque) desenharMontanhas(cena, mapa, guardar, emPedacos, escalaDaArte, sorteio)
 
   // O chão de cada região: os tiles de grama com o tom dela, ou o tom de verde de hoje
   // (de trás para a frente: onde duas zonas se sobrepõem, a primeira da lista fica por cima, como em regiaoEm)
@@ -224,7 +229,9 @@ export function desenharFloresta(cena, mapa) {
         const y = entre(regiao.y0, regiao.y1)
         if (regiao.poligono && !dentroDaRegiao(regiao, { x, y })) continue
         const imagem = umaDe(enfeites)
-        guardar(cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.8).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 5), x, y)
+        const enfeite = cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.8).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 5)
+        cena.enfeitesDoChao = [...(cena.enfeitesDoChao ?? []), enfeite]
+        guardar(enfeite, x, y)
       }
     }
   }
@@ -269,7 +276,7 @@ export function desenharFloresta(cena, mapa) {
     return faixa ? umaDe(faixa.imagens) : arvore
   }
   // (a mata, o rio e o mar são paredes do terreno: desenhados lá em cima, não aqui)
-  for (const obstaculo of mapa.obstaculos.filter((um) => um.tipo !== 'mata' && um.tipo !== 'agua' && um.tipo !== 'mar')) {
+  for (const obstaculo of mapa.obstaculos.filter((um) => um.tipo !== 'mata' && um.tipo !== 'agua' && um.tipo !== 'mar' && um.tipo !== 'montanha')) {
     const { x, y, largura, altura } = obstaculo
     if (obstaculo.tipo === 'arvore') {
       const desenho = arvoreDaLargura(largura)
@@ -340,10 +347,21 @@ export function desenharFloresta(cena, mapa) {
   // As pontes sobre os rios (Parte 19): a de tábuas atravessadas, por cima da água e embaixo de quem anda
   for (const ponte of mapa.pontes ?? []) {
     const imagem = imagemDaArte(cena, ponte.deitada ? arteDaFloresta.ponte.deitada : arteDaFloresta.ponte.emPe)
-    const objeto = imagem
-      ? cena.add.image(ponte.x, ponte.y, imagem.textura).setScale(escalaDaArte)
-      : cena.add.rectangle(ponte.x, ponte.y, ponte.largura, ponte.altura * 0.75, cores.tronco).setStrokeStyle(3, coresDaArena.contorno)
-    guardar(objeto.setDepth(camadas.manchas - 3), ponte.x, ponte.y)
+    if (!imagem) {
+      guardar(cena.add.rectangle(ponte.x, ponte.y, ponte.largura, ponte.altura * 0.75, cores.tronco).setStrokeStyle(3, coresDaArena.contorno).setDepth(camadas.manchas - 3), ponte.x, ponte.y)
+      continue
+    }
+    // Parte 23: a ponte comprida (rio torto) são cópias da imagem emendadas ao longo do comprimento, na escala da arte
+    const comprimentoDaImagem = (ponte.deitada ? imagem.largura : imagem.altura) * escalaDaArte
+    const comprimento = ponte.deitada ? ponte.largura : ponte.altura
+    const copias = Math.max(1, Math.ceil(comprimento / comprimentoDaImagem))
+    const passo = copias > 1 ? (comprimento - comprimentoDaImagem) / (copias - 1) : 0
+    for (let i = 0; i < copias; i++) {
+      const d = -((copias - 1) * passo) / 2 + i * passo
+      const x = ponte.x + (ponte.deitada ? d : 0)
+      const y = ponte.y + (ponte.deitada ? 0 : d)
+      guardar(cena.add.image(x, y, imagem.textura).setScale(escalaDaArte).setDepth(camadas.manchas - 3), x, y)
+    }
   }
 
   cena.pedacosDoChao = [...pedacos.values()]
@@ -397,6 +415,64 @@ function desenharBeiras(cena, mapa, guardar, escala) {
           if (objeto) guardar(objeto.setScale(escala).setDepth(camadas.manchas - 13), x, y)
         }
       }
+    }
+  }
+}
+
+// A cadeia de montanhas (Parte 23): a parede de cima e da direita da Floresta, como no mapa do mundo. O chão de pedra em
+// todas as casas de montanha e os picos (sorteados, um a cada "passo" px, a profundidade pela base, um na frente do
+// outro) só até "faixaDosPicos" px da terra: mais longe, a câmera nunca chega.
+function desenharMontanhas(cena, mapa, guardar, emPedacos, escala, sorteio) {
+  const { terreno, cores } = mapa
+  const { colunas, linhas, tipos, celula } = terreno
+  const config = arteDaFloresta.montanha
+  const chao = imagemDaArte(cena, config.chao)
+  for (const r of retangulosDoTipo(terreno, MONTANHA).flatMap(emPedacos)) {
+    const objeto = chao
+      ? cena.add.tileSprite(r.x, r.y, r.largura, r.altura, chao.textura).setTileScale(escala).setTilePosition((r.x - r.largura / 2) / escala, (r.y - r.altura / 2) / escala)
+      : cena.add.rectangle(r.x, r.y, r.largura, r.altura, cores.montanha ?? 0x8a90a0)
+    guardar(objeto.setDepth(camadas.manchas - 14), r.x, r.y)
+  }
+  const picos = config.picos.map((nome) => imagemDaArte(cena, nome)).filter(Boolean)
+  if (!picos.length) return
+  // a distância (em casas) de cada casa de montanha até a terra
+  const distancia = new Int32Array(colunas * linhas).fill(-1)
+  const fila = []
+  for (let i = 0; i < tipos.length; i++) {
+    if (tipos[i] !== MONTANHA && tipos[i] !== MAR && tipos[i] !== AGUA) {
+      distancia[i] = 0
+      fila.push(i)
+    }
+  }
+  const maximo = Math.ceil(config.faixaDosPicos / celula)
+  for (let k = 0; k < fila.length; k++) {
+    const i = fila[k]
+    if (distancia[i] >= maximo) continue
+    const c = i % colunas
+    const l = (i - c) / colunas
+    for (const [dc, dl] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = c + dc
+      const nl = l + dl
+      if (nc < 0 || nl < 0 || nc >= colunas || nl >= linhas) continue
+      const j = nl * colunas + nc
+      if (distancia[j] >= 0 || tipos[j] !== MONTANHA) continue
+      distancia[j] = distancia[i] + 1
+      fila.push(j)
+    }
+  }
+  const passo = config.passo
+  for (let y = passo / 2; y < mapa.tamanho.altura; y += passo * 0.6) {
+    const deslocamento = (Math.round(y / passo) % 2) * passo * 0.5
+    for (let x = deslocamento; x < mapa.tamanho.largura; x += passo) {
+      const px = x + (sorteio() - 0.5) * passo * 0.5
+      const py = y + (sorteio() - 0.5) * passo * 0.3
+      const c = Math.floor(px / celula)
+      const l = Math.floor(py / celula)
+      if (c < 0 || l < 0 || c >= colunas || l >= linhas) continue
+      const i = l * colunas + c
+      if (tipos[i] !== MONTANHA || distancia[i] < 1) continue
+      const pico = picos[Math.floor(sorteio() * picos.length)]
+      guardar(cena.add.image(px, py, pico.textura).setOrigin(0.5, 0.95).setScale(escala).setFlipX(sorteio() < 0.5).setDepth(py), px, py)
     }
   }
 }

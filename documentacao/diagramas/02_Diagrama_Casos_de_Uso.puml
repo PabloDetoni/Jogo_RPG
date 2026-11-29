@@ -21,6 +21,7 @@ skinparam usecase {
 actor "Jogador" as J
 actor "Administrador\n(ADM)" as D
 actor "Dono" as DONO
+actor "Segundo jogador\n(no mesmo aparelho)" as J2
 D --|> J
 DONO --|> D
 
@@ -65,7 +66,7 @@ rectangle "Sistema: [Nome do Jogo]" {
   package "Partida" {
     usecase "UC26\nIniciar partida" as UC26
     usecase "UC27\nSelecionar bioma" as UC27
-    usecase "UC44\nViajar de Caravana" as UC44
+    usecase "UC44\nViajar de Caravana\n(com o cocheiro)" as UC44
     usecase "UC29\nSelecionar Líder" as UC29
     usecase "UC30\nPreparar mochila da partida" as UC30
     usecase "UC31\nJogar partida" as UC31
@@ -84,6 +85,7 @@ rectangle "Sistema: [Nome do Jogo]" {
 
   package "Planalto" {
     usecase "UC43\nJogar minijogo do Planalto\n(Fazenda, Mina, Lago)" as UC43
+    usecase "UC57\nJogar o duelo\npara 2 jogadores\n(multiplayer local)" as UC57
   }
 
   package "Administração (só a equipe)" {
@@ -119,6 +121,8 @@ J -- UC25
 J -- UC26
 J -- UC31
 J -- UC43
+J -- UC57
+J2 -- UC57
 D -- UC50
 D -- UC48
 DONO -- UC53
@@ -174,5 +178,6 @@ legend right
   Bege: feito (o jogo de 26/11/2026)
   Administração (Parte 15, 28/11/2026): só dono e ADM; o banco confere o papel em cada ação
   O UC28 (ponto de partida) virou o UC44 (Caravana)
+  Parte 27 (29/11/2026): o UC57, o duelo para 2 jogadores, com o Segundo jogador
 endlegend
 @enduml

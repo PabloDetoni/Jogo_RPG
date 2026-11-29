@@ -3,7 +3,8 @@ import { combateDeTeste, mundo } from '../dados/balanceamento.js'
 import { floresta } from '../dados/mundo/floresta.js'
 import { murosDoForte, raioExterno, torresDoForte, troncosDaPalicada } from './acampamento.js'
 import { distanciaAteABorda, gerarObstaculos } from './mundo.js'
-import { andavelNoTerreno, beiraDaMata, caixaDoPoligono, caixaDosPoligonos, criarTerreno, paredesDoTerreno, pontesDoRio } from './terreno.js'
+import { andavelNoTerreno, beiraDaMata, caixaDoPoligono, caixaDosPoligonos, criarTerreno, distanciaAoRio, ovoFrito, paredesDoTerreno, pontesDoRio, pontoNoPoligono } from './terreno.js'
+import { criarSorteio } from './mundo.js'
 
 // O mapa pronto para a partida (Fase 3): a Floresta, ou a arena de teste da Fase 1 (só no npm run dev).
 // Junta o layout (dados/mundo/) com o que sai das regras: a mata fechada em volta, as árvores e pedras, o ponto
@@ -14,6 +15,32 @@ import { andavelNoTerreno, beiraDaMata, caixaDoPoligono, caixaDosPoligonos, cria
 // caixa), terreno e beiraDaMata (regras/terreno.js), areas, inicio (ponto inicial
 // do bioma, de onde a taxa conta) e distanciaAteABorda. A arena tem também boneco, manchas, inimigosIniciais e
 // pontosDeSurgimento.
+
+// As matas espalhadas (Parte 23): numa grade com desvio, uma mancha de mata fechada (ovo frito) onde a sorte deixar, só
+// nos Campos (dentro do contorno e longe das manchas das regiões, dos rios, das pontes e dos inícios). Pura e com semente.
+export function matasEspalhadas(bioma, regioes, rios, pontes, config) {
+  if (!config || !bioma.borda) return []
+  const sortear = criarSorteio(bioma.semente + 23)
+  const manchas = regioes.flatMap((regiao) => regiao.manchas ?? []).filter((mancha) => mancha.centro)
+  const inicios = regioes.map((regiao) => regiao.inicio)
+  const lista = []
+  const { largura, altura } = bioma.tamanho
+  const passo = config.espacamento
+  for (let y = passo / 2; y < altura; y += passo) {
+    for (let x = passo / 2; x < largura; x += passo) {
+      const ponto = { x: x + (sortear() - 0.5) * passo * 0.6, y: y + (sortear() - 0.5) * passo * 0.6 }
+      const raio = config.raio[0] + sortear() * (config.raio[1] - config.raio[0])
+      const sorte = sortear()
+      if (sorte > config.chance || !pontoNoPoligono(bioma.borda, ponto)) continue
+      if (manchas.some((m) => Math.hypot(m.centro.x - ponto.x, m.centro.y - ponto.y) < m.raio * 1.25 + raio + config.longeDasManchas)) continue
+      if (rios.some((rio) => distanciaAoRio(rio, ponto) < raio + config.longeDosRios)) continue
+      if (pontes.some((ponte) => Math.hypot(ponte.x - ponto.x, ponte.y - ponto.y) < raio + config.longeDasPontes)) continue
+      if (inicios.some((inicio) => Math.hypot(inicio.x - ponto.x, inicio.y - ponto.y) < raio + config.longeDosInicios)) continue
+      lista.push(ovoFrito(Math.round(ponto.x), Math.round(ponto.y), Math.round(raio * (0.8 + sortear() * 0.5)), Math.round(raio * (0.7 + sortear() * 0.4)), Math.floor(sortear() * 1e6)))
+    }
+  }
+  return lista
+}
 
 function montarFloresta() {
   const config = mundo.obstaculos
@@ -33,7 +60,9 @@ function montarFloresta() {
     ...(floresta.acampamentos ?? []).map((acampamento) => ({ ...acampamento.centro, raio: raioExterno(acampamento) + mundo.acampamento.longeDosOutros })),
   ]
   // A grade do terreno: a mata fechada vira retângulos (as paredes) e a beira dela dá os pontos das copas
-  const terreno = criarTerreno(regioes, floresta.tamanho, floresta.celulaDoTerreno, { borda: floresta.borda, matas: floresta.matas ?? [], rios, pontes })
+  // As matas espalhadas nos Campos (Parte 23): a Floresta fica densa, com clareiras e caminhos
+  const matas = [...(floresta.matas ?? []), ...matasEspalhadas(floresta, regioes, rios, pontes, mundo.matasEspalhadas)]
+  const terreno = criarTerreno(regioes, floresta.tamanho, floresta.celulaDoTerreno, { borda: floresta.borda, montanhas: floresta.montanhas, ilhas: floresta.ilhas ?? [], matas, rios, pontes })
   // As paredes (a mata fechada e, no leque, o rio e o mar)
   const mata = paredesDoTerreno(terreno)
   // As árvores e pedras soltas só onde dá para andar em volta (nunca no rio, no mar nem na mata: Parte 19)

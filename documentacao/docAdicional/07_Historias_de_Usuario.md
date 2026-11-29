@@ -514,10 +514,23 @@ Critérios de aceite:
 - Parte 21: o mob e o NPC escolhem o corpo (humanoide, quadrúpede ou amorfo, com a animação de cada um) e o comportamento da lista pronta; aprovado, o mob nasce na região escolhida com os números e o desenho, e o NPC fica perto da entrada e fala quando o grupo chega perto, sem programar.
 - Requisitos atendidos: RF67.
 
+### HU55 · Duelar com um amigo no mesmo aparelho (UC57) — feito (11/2026, Parte 27)
+
+Como jogador, quero chamar um amigo para um duelo rápido no mesmo computador ou celular, para jogarmos juntos sem precisar de outra conta.
+
+Critérios de aceite:
+- O duelo abre pelas espadas cruzadas do Planalto, no Mapa, sem gastar rodada do dia.
+- Jogador 1: A e D andam, W pula, S agacha, F solta o poder; Jogador 2: as setas e L; dois toques para um lado dão o dash; segurar para trás defende; segurar o poder carrega o poder forte, que quebra a defesa; poder contra poder se anulam.
+- Cada um tem a sua vida; quem zera perde a rodada; quem ganha 2 rodadas vence; no fim, "Jogar de novo" e "Voltar ao Mapa".
+- No celular deitado, cada jogador usa o joystick e o botão de poder do seu lado.
+- Não dá XP nem ouro e não entra no ranking; o tema claro é dia e o escuro é noite.
+- Requisitos atendidos: RF76.
+
 ## Alterações do projeto
 
 Decisões tomadas durante a programação (outubro de 2026). Os critérios acima já estão com o texto novo:
 
+- **Partes 23 a 27 (29/11):** a HU55 é nova (o duelo para 2 jogadores, o multiplayer local); a HU27 passa pela Caravana com o cocheiro (só leva aonde o grupo já esteve, com o mapa das paradas e a viagem da carroça); a HU31 passa pela Floresta recortada do mapa do mundo (o começo ao pé das montanhas e o mar no fim), com o jogo 2,4 vezes mais perto e as armas novas.
 - **Partes 18 a 21 (28/11):** a HU54 ganhou o corpo e o comportamento (o mob e o NPC criados entram sozinhos); a HU14 ganhou o dia e a noite pelo tema; a HU27 e a HU31 passam pela Floresta em leque (mundo aberto, rios com pontes, penhascos); a HU31 mostra os heróis do Pablo e os mobs em pixel art.
 - **HU48 a HU54 (Parte 15, 28/11):** a Área do Desenvolvedor virou a Administração (feita), com os papéis de dono e ADM; HU48 e HU49 mudaram de texto; HU50 a HU54 são novas.
 - **Parte 16 (28/11):** teclas novas na HU31 e na HU36: Tab abre o mapa grande; a mochila é a tecla das aspas (em cima do Tab) ou I; as setas também andam; a tecla M deixou de ser o mudo (fica nas Configurações e no botão do HUD).

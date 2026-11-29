@@ -50,7 +50,8 @@ export function pensarAliados(cena, agora) {
     caido.ia.parado = false
   }
   const dePe = aliados.filter((aliado) => !aliado.caido)
-  const inimigos = alvosDosAliados(cena.inimigos, lider, ia.raioDeCombate)
+  // (Parte 26: só os mobs ativos; os que esperam a vez, parados, não contam para a escolha do alvo)
+  const inimigos = alvosDosAliados(cena.inimigosAtivos?.() ?? cena.inimigos, lider, ia.raioDeCombate)
   const ajudas = cena.tarefasDeAjuda(dePe)
   const formacao =
     inimigos.length > 0
