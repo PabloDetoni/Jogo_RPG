@@ -103,8 +103,12 @@ export const arteDaFloresta = {
   arbusto: 'arbusto',
   tronco: 'tronco',
   // A pedra pela largura da hitbox (px): até "media" é a pequena, até "grande" a média, daí para cima a grande
-  pedras: { pequena: 'pedra-pequena', media: 'pedra-media', grande: 'pedra-grande' },
-  larguraDaPedra: { media: 82, grande: 106 },
+  pedras: { pequena: 'pedra-pequena', media: 'pedra-media', grande: 'pedra-grande', gigante: 'pedra-gigante' },
+  larguraDaPedra: { media: 82, grande: 106, gigante: 140 },
+  // A água da Floresta em leque (Parte 19): o mar e os rios (3 quadros, trocados a cada msPorQuadro), a folha das 16
+  // beiras curvas (pelos cantos), o penhasco sobre o mar e a cachoeira (3 quadros)
+  agua: { quadros: ['agua-1', 'agua-2', 'agua-3'], msPorQuadro: 320, beira: 'beira-dagua-1', penhasco: 'penhasco', cachoeira: ['cachoeira-1', 'cachoeira-2', 'cachoeira-3'] },
+  ponte: { deitada: 'ponte-deitada', emPe: 'ponte-em-pe' },
   // Enfeites soltos no chão (não bloqueiam): um a cada "areaPorEnfeite" px² de região
   enfeites: { nomes: ['cogumelos', 'pedrinha-1', 'pedrinha-2', 'toco', 'arbusto', 'arbusto-2'], areaPorEnfeite: 70000 },
   // Quanto a imagem passa da hitbox (só sem a escala da arte: a arte antiga, esticada)

@@ -3,56 +3,80 @@ import { combateDeTeste, mundo } from '../dados/balanceamento.js'
 import { mapaDoBioma } from './mapaDaPartida.js'
 import { caminhoNaGrade, criarGrade, pontoLivreMaisProximo } from './movimento.js'
 import { regiaoEm } from './mundo.js'
+import { MAR, bloqueia } from './terreno.js'
 
 const floresta = mapaDoBioma('floresta')
 const { personagem } = combateDeTeste
 
-describe('o mapa da Floresta grande e fixa (Parte 5, provisório)', () => {
+describe('a Floresta em leque (Parte 19, provisória)', () => {
   const regiao = (id) => floresta.regioes.find((uma) => uma.id === id)
   const neutras = floresta.regioes.filter((uma) => uma.dificuldade === 'neutra')
+  const t = floresta.terreno
+  const idx = (c, l) => l * t.colunas + c
+  const casa = (ponto) => [Math.floor(ponto.x / t.celula), Math.floor(ponto.y / t.celula)]
+  // as casas andáveis, a partir do início do bioma (a distância em casas)
+  const distancia = new Int32Array(t.tipos.length).fill(-1)
+  const [c0, l0] = casa(floresta.inicio)
+  distancia[idx(c0, l0)] = 0
+  const fila = [[c0, l0]]
+  while (fila.length > 0) {
+    const [c, l] = fila.shift()
+    for (const [dc, dl] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nc = c + dc
+      const nl = l + dl
+      if (nc < 0 || nl < 0 || nc >= t.colunas || nl >= t.linhas || bloqueia(t.tipos[idx(nc, nl)]) || distancia[idx(nc, nl)] >= 0) continue
+      distancia[idx(nc, nl)] = distancia[idx(c, l)] + 1
+      fila.push([nc, nl])
+    }
+  }
 
-  it('as regiões da zona segura ao domínio do chefe, com zonas neutras entre elas, como polígonos', () => {
-    expect(floresta.regioes.slice(0, 5).map((uma) => uma.id)).toEqual(['zonaSegura', 'facil', 'media', 'dificil', 'dominioDoBoss'])
+  it('as regiões são manchas irregulares, com as zonas neutras da Caravana, e os Campos (o resto do leque) por último', () => {
+    for (const id of ['zonaSegura', 'facil', 'media', 'dificil', 'dominioDoBoss', 'campos']) expect(regiao(id), id).toBeDefined()
+    expect(floresta.regioes.at(-1).id).toBe('campos')
     expect(regiao('dominioDoBoss').dominioDeBoss).toBe(true)
     expect(neutras.length).toBeGreaterThanOrEqual(4)
+    expect(regiao('facil').poligonos.length).toBeGreaterThanOrEqual(2)
     for (const uma of floresta.regioes) {
-      // forma natural: um polígono de muitos pontos, não um retângulo
-      expect(uma.poligono.length, uma.id).toBeGreaterThanOrEqual(10)
+      // forma natural: polígonos de muitos pontos, nunca um retângulo
+      for (const poligono of uma.poligonos) expect(poligono.length, uma.id).toBeGreaterThanOrEqual(10)
       expect(regiaoEm(floresta.regioes, uma.inicio), uma.id).toBe(uma)
     }
   })
 
-  it('cerca de 3 minutos de ponta a ponta na velocidade do começo (caminho em "S" pela grade do terreno)', () => {
-    const t = floresta.terreno
-    const idx = (c, l) => l * t.colunas + c
-    const casa = (ponto) => [Math.floor(ponto.x / t.celula), Math.floor(ponto.y / t.celula)]
-    const distancia = new Int32Array(t.tipos.length).fill(-1)
-    const [c0, l0] = casa(floresta.inicio)
-    distancia[idx(c0, l0)] = 0
-    const fila = [[c0, l0]]
-    while (fila.length > 0) {
-      const [c, l] = fila.shift()
-      for (const [dc, dl] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nc = c + dc
-        const nl = l + dl
-        if (nc < 0 || nl < 0 || nc >= t.colunas || nl >= t.linhas || !t.tipos[idx(nc, nl)] || distancia[idx(nc, nl)] >= 0) continue
-        distancia[idx(nc, nl)] = distancia[idx(c, l)] + 1
-        fila.push([nc, nl])
-      }
-    }
+  it('fora do contorno do leque é mar, e ninguém anda nele', () => {
+    expect(t.tipos[idx(0, 0)]).toBe(MAR)
+    expect(t.tipos[idx(t.colunas - 1, t.linhas - 1)]).toBe(MAR)
+    expect(floresta.obstaculos.some((o) => o.tipo === 'mar')).toBe(true)
+    expect(floresta.obstaculos.some((o) => o.tipo === 'agua')).toBe(true)
+  })
+
+  it('mundo aberto: todas as regiões e todas as zonas se alcançam a pé, pelas pontes dos rios', () => {
+    expect(floresta.pontes.length).toBeGreaterThanOrEqual(6)
+    for (const uma of floresta.regioes) expect(distancia[idx(...casa(uma.inicio))], uma.id).toBeGreaterThan(-1)
+    expect(distancia[idx(...casa(floresta.lugarDoChefe))]).toBeGreaterThan(-1)
+  })
+
+  it('da entrada ao chefe, perto de 2 a 3 minutos na velocidade do começo', () => {
     const ate = distancia[idx(...casa(floresta.lugarDoChefe))] * t.celula
-    // a ~190 px/s: entre 2,3 e 3,5 minutos pela grade (andando de verdade, contornando árvores, perto de 3)
-    expect(ate / 190).toBeGreaterThan(140)
-    expect(ate / 190).toBeLessThan(210)
+    // pela grade, sem contornar árvores e pedras: a 220 px/s, entre 1,6 e 3 minutos (andando de verdade, mais perto de 3)
+    expect(ate / 220).toBeGreaterThan(95)
+    expect(ate / 220).toBeLessThan(180)
+  })
+
+  it('as fáceis ficam mais perto da entrada que as médias, e as médias mais perto que as difíceis e o chefe', () => {
+    const longe = (id) => Math.min(...regiao(id).poligonos.map((p) => Math.min(...p.map(([x, y]) => Math.hypot(x - floresta.inicio.x, y - floresta.inicio.y)))))
+    expect(longe('facil')).toBeLessThan(longe('media'))
+    expect(longe('media')).toBeLessThan(longe('dificil'))
+    expect(longe('dificil')).toBeLessThan(Math.hypot(floresta.lugarDoChefe.x - floresta.inicio.x, floresta.lugarDoChefe.y - floresta.inicio.y))
   })
 
   it('a borda da taxa (RF48) continua a distância em linha reta do início até o ponto andável mais longe', () => {
     expect(floresta.inicio).toEqual(floresta.regioes[0].inicio)
-    expect(floresta.distanciaAteABorda).toBeGreaterThan(10000)
-    expect(floresta.distanciaAteABorda).toBeLessThan(13500)
+    expect(floresta.distanciaAteABorda).toBeGreaterThan(20000)
+    expect(floresta.distanciaAteABorda).toBeLessThan(32000)
   })
 
-  it('o início de cada zona e o lugar do chefe ficam livres (ninguém nasce em árvore, pedra ou mata)', () => {
+  it('o início de cada zona e o lugar do chefe ficam livres (ninguém nasce em árvore, pedra, mata ou água)', () => {
     const regras = { area: floresta.area, paredes: floresta.obstaculos, raio: personagem.tamanho / 2, folga: 60 }
     for (const ponto of [...floresta.regioes.map((uma) => uma.inicio), floresta.lugarDoChefe]) {
       expect(pontoLivreMaisProximo(ponto, regras)).toEqual(ponto)
@@ -61,13 +85,14 @@ describe('o mapa da Floresta grande e fixa (Parte 5, provisório)', () => {
   })
 
   it('dá para andar do ponto inicial até a zona seguinte (a grade local do caminho acha a passagem)', () => {
+    const a = floresta.inicio
+    const b = regiao('neutraDaEntrada').inicio
     const grade = criarGrade(
-      { x: 1500, y: 1450, largura: 3000, altura: 2400 },
+      { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, largura: Math.abs(a.x - b.x) + 2400, altura: Math.abs(a.y - b.y) + 2400 },
       floresta.obstaculos,
-      { celula: combateDeTeste.caminho.celula, folga: personagem.tamanho / 2 + 2 },
+      { celula: combateDeTeste.caminho.celula * 2, folga: personagem.tamanho / 2 + 2 },
     )
-    const caminho = caminhoNaGrade(grade, floresta.inicio, regiao('neutraDaEntrada').inicio)
-    expect(caminho.length).toBeGreaterThan(0)
+    expect(caminhoNaGrade(grade, a, b).length).toBeGreaterThan(0)
   })
 
   it('o chefe fica longe da entrada do domínio dele', () => {
@@ -75,12 +100,14 @@ describe('o mapa da Floresta grande e fixa (Parte 5, provisório)', () => {
     expect(Math.hypot(floresta.lugarDoChefe.x - entrada.x, floresta.lugarDoChefe.y - entrada.y)).toBeGreaterThan(mundo.boss.raioDeDeteccao)
   })
 
-  it('a mata fechada vira poucos retângulos, e há árvores e pedras numa quantidade que dá para desenhar', () => {
-    expect(floresta.obstaculos.filter((obstaculo) => obstaculo.tipo === 'mata').length).toBeLessThan(600)
-    const soltos = floresta.obstaculos.filter((obstaculo) => obstaculo.tipo !== 'mata')
-    expect(soltos.length).toBeGreaterThan(100)
-    expect(soltos.length).toBeLessThan(1500)
-    expect(floresta.beiraDaMata.length).toBeGreaterThan(300)
+  it('as paredes viram poucos retângulos, e há árvores e pedras numa quantidade que dá para desenhar', () => {
+    expect(floresta.obstaculos.filter((o) => ['mata', 'agua', 'mar'].includes(o.tipo)).length).toBeLessThan(1500)
+    const soltos = floresta.obstaculos.filter((o) => o.tipo === 'arvore' || o.tipo === 'pedra')
+    expect(soltos.length).toBeGreaterThan(300)
+    expect(soltos.length).toBeLessThan(2500)
+    // nenhuma árvore ou pedra no rio, no mar ou na mata
+    for (const o of soltos) expect(bloqueia(t.tipos[idx(...casa(o))])).toBe(false)
+    expect(floresta.beiraDaMata.length).toBeGreaterThan(100)
   })
 })
 

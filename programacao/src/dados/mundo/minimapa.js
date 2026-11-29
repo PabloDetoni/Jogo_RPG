@@ -11,6 +11,9 @@ export const coresDaDificuldade = {
 export const coresDoMinimapa = {
   escuro: '#0b1410', // ainda não descoberto
   mata: '#24452b', // mata fechada já vista
+  // Floresta em leque (Parte 19): o mar em volta (aparece desde o começo, com o contorno do leque) e os rios
+  mar: '#1c5f92',
+  rio: '#3fb6e0',
   lider: '#ffffff',
   aliado: '#9fd8ff',
   vista: 'rgba(255, 255, 255, 0.55)', // o pedaço que aparece na tela

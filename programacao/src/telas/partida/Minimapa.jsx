@@ -4,6 +4,7 @@ import { coresDaDificuldade, coresDoMinimapa } from '../../dados/mundo/minimapa.
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { centrosDasLevas } from '../../regras/acampamento.js'
 import { decodificarNevoa, janelaDoMinimapa, regiaoEm } from '../../regras/mundo.js'
+import { AGUA, MAR, tipoNoTerreno } from '../../regras/terreno.js'
 import { pontoDoMinimapa } from '../../regras/opcoesDeDev.js'
 import { arrastarVista, centralizar, limitesDoZoom, zoomNoPonto } from '../../regras/zoomDoMapa.js'
 
@@ -22,8 +23,16 @@ function useCelulas(bioma) {
     const lista = []
     for (let l = 0; l < linhas; l++) {
       for (let c = 0; c < colunas; c++) {
-        const regiao = regiaoEm(mapa.regioes, { x: (c + 0.5) * celula, y: (l + 0.5) * celula })
-        lista.push(regiao ? (coresDaDificuldade[regiao.dificuldade] ?? coresDaDificuldade.segura) : coresDoMinimapa.mata)
+        const ponto = { x: (c + 0.5) * celula, y: (l + 0.5) * celula }
+        // Parte 19: o mar, o rio e a mata vêm do terreno; o resto, a cor da dificuldade da região
+        const tipo = mapa.borda ? tipoNoTerreno(mapa.terreno, ponto) : null
+        if (tipo === MAR) lista.push(coresDoMinimapa.mar)
+        else if (tipo === AGUA) lista.push(coresDoMinimapa.rio)
+        else if (tipo === 0) lista.push(coresDoMinimapa.mata)
+        else {
+          const regiao = regiaoEm(mapa.regioes, ponto)
+          lista.push(regiao ? (coresDaDificuldade[regiao.dificuldade] ?? coresDaDificuldade.segura) : coresDoMinimapa.mata)
+        }
       }
     }
     return lista
@@ -50,7 +59,8 @@ function desenhar(tela, { celula, colunas, linhas, cores }, minimapa, janela) {
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
       const i = l * colunas + c
-      if (!reveladas[i]) continue
+      // o mar aparece mesmo sem ser descoberto (dá para ver o contorno do leque desde o começo)
+      if (!reveladas[i] && cores[i] !== coresDoMinimapa.mar) continue
       desenho.fillStyle = cores[i]
       desenho.fillRect(Math.floor(px(c * celula)), Math.floor(py(l * celula)), Math.ceil(celula * ex) + 1, Math.ceil(celula * ey) + 1)
     }

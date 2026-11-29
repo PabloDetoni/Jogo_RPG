@@ -3,7 +3,7 @@
 // (regras/terreno.js). Funções puras: o mapa vem de src/dados/mundo/. Retângulos de obstáculo têm x e y no centro.
 // Regiões: polígonos (com a caixa x0, x1, y0, y1 calculada ao montar o mapa) ou faixas { x0, x1, y0, y1 } (cantos).
 // Áreas: círculos { x, y, raio } ou faixas.
-import { pontoNoPoligono } from './terreno.js'
+import { pontoNaZona, poligonosDa } from './terreno.js'
 
 // Sorteio com semente (mulberry32): o mesmo mapa sai igual toda vez
 export function criarSorteio(semente) {
@@ -21,9 +21,10 @@ const dentroDaFaixa = (faixa, ponto) => ponto.x >= faixa.x0 && ponto.x < faixa.x
 
 // O ponto está dentro da região? Polígono (com a caixa para ser rápido) ou faixa
 export function dentroDaRegiao(regiao, ponto) {
-  if (regiao.poligono) {
+  // (Parte 19: a região pode ter várias manchas)
+  if (poligonosDa(regiao).length) {
     if (ponto.x < regiao.x0 || ponto.x > regiao.x1 || ponto.y < regiao.y0 || ponto.y > regiao.y1) return false
-    return pontoNoPoligono(regiao.poligono, ponto)
+    return pontoNaZona(regiao, ponto)
   }
   return dentroDaFaixa(regiao, ponto)
 }
@@ -32,7 +33,7 @@ export function dentroDaRegiao(regiao, ponto) {
 export function regiaoEm(regioes, ponto) {
   return (
     regioes.find((regiao) => dentroDaRegiao(regiao, ponto)) ??
-    regioes.find((regiao) => !regiao.poligono && ponto.x === regiao.x1 && dentroDaFaixa({ ...regiao, x1: Infinity }, ponto)) ??
+    regioes.find((regiao) => !poligonosDa(regiao).length && ponto.x === regiao.x1 && dentroDaFaixa({ ...regiao, x1: Infinity }, ponto)) ??
     null
   )
 }
@@ -46,7 +47,8 @@ export function areaEm(areas, ponto) {
 export function distanciaAteABorda(inicio, regioes) {
   let maior = 0
   for (const regiao of regioes) {
-    const cantos = regiao.poligono ?? [
+    const poligonos = poligonosDa(regiao)
+    const cantos = poligonos.length ? poligonos.flat() : [
       [regiao.x0, regiao.y0],
       [regiao.x1, regiao.y0],
       [regiao.x0, regiao.y1],
@@ -79,7 +81,7 @@ export function gerarObstaculos(regioes, livres, config, semente) {
         const altura = pedra ? entre(config.pedra.altura) : largura
         if (!vale) continue
         const m = config.margem
-        const dentro = regiao.poligono
+        const dentro = poligonosDa(regiao).length
           ? [
               [x - largura / 2 - m, y - altura / 2 - m],
               [x + largura / 2 + m, y - altura / 2 - m],

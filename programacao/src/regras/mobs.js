@@ -2,6 +2,7 @@
 // Funções puras; os números ficam em dados/balanceamento.js (mundo.mobs) e a população em dados/mundo/.
 import { mundo } from '../dados/balanceamento.js'
 import { regiaoEm } from './mundo.js'
+import { caixaDoPoligono, poligonosDa, pontoNoPoligono } from './terreno.js'
 
 // A ficha do mob numa região: vida, dano, XP e ouro multiplicados pela força da região (o resto igual).
 // base: a ficha do tipo; forca: o multiplicador da região (1 na fácil).
@@ -45,14 +46,19 @@ export function espalharMobs(regioes, populacao, { proibidos = [], distanciaEntr
   for (const regiao of regioes) {
     const daRegiao = populacao[regiao.id] ?? {}
     for (const [tipo, quantidade] of Object.entries(daRegiao)) {
+      // Parte 19: a região tem manchas espalhadas, cada uma com as espécies dela ("especies"; sem a lista, qualquer uma)
+      const daEspecie = (regiao.manchas ?? []).filter((mancha) => !mancha.especies || mancha.especies.includes(tipo))
+      const lugares = daEspecie.length ? daEspecie.map((mancha) => ({ ...caixaDoPoligono(mancha.poligono), poligono: mancha.poligono })) : [regiao]
       for (let i = 0; i < quantidade; i++) {
         for (let tentativa = 0; tentativa < tentativas; tentativa++) {
+          const lugar = lugares.length > 1 ? lugares[Math.floor(sorteio() * lugares.length)] : lugares[0]
           const ponto = {
-            x: Math.round(regiao.x0 + margem + sorteio() * (regiao.x1 - regiao.x0 - margem * 2)),
-            y: Math.round(regiao.y0 + margem + sorteio() * (regiao.y1 - regiao.y0 - margem * 2)),
+            x: Math.round(lugar.x0 + margem + sorteio() * (lugar.x1 - lugar.x0 - margem * 2)),
+            y: Math.round(lugar.y0 + margem + sorteio() * (lugar.y1 - lugar.y0 - margem * 2)),
           }
+          if (lugar !== regiao && !pontoNoPoligono(lugar.poligono, ponto)) continue
           // Floresta grande (Parte 5): a região é um polígono; o ponto (com a margem em volta) tem de ficar dentro dela
-          if (regiao.poligono && !pontoComMargemNaRegiao(regioes, regiao, ponto, margem)) continue
+          if (poligonosDa(regiao).length && !pontoComMargemNaRegiao(regioes, regiao, ponto, margem)) continue
           const pertoDeProibido = proibidos.some((proibido) => Math.hypot(proibido.x - ponto.x, proibido.y - ponto.y) < proibido.raio)
           const pertoDeOutro = mobs.some((mob) => Math.hypot(mob.x - ponto.x, mob.y - ponto.y) < distanciaEntreMobs)
           if (pertoDeProibido || pertoDeOutro) continue
