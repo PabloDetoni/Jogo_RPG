@@ -1,6 +1,7 @@
 import { mundo } from '../dados/balanceamento.js'
 import { coresDaArena } from '../dados/arenaDeTeste.js'
 import { controlesDeToque } from '../dados/interface.js'
+import { zoomDaVisao } from '../regras/visao.js'
 
 // Resposta visual dos golpes (referência: Everything is Crab): números que sobem,
 // quadradinhos de partícula e a tela tremendo. Nada aqui muda regra; é só desenho.
@@ -21,7 +22,7 @@ export function criarTexturas(cena) {
 
 // Parte 24: com o zoom da câmera, os textos do mundo ficam do tamanho de antes na tela (a escala desfaz o zoom)
 // (o zoom vem do mapa: a Floresta tem câmera com zoom; a arena de teste, não. Vale antes de a câmera ser preparada)
-export const zoomDaCena = (cena) => (cena.mapa?.comCamera ? (mundo.camera.zoom ?? 1) : 1)
+export const zoomDaCena = (cena) => (cena.mapa?.comCamera ? zoomDaVisao() : 1)
 export const escalaDoTexto = (cena) => 1 / zoomDaCena(cena)
 
 // Número (ou palavra) que pula e sobe sumindo

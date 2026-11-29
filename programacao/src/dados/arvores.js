@@ -140,7 +140,7 @@ const arvoresPorClasse = {
     devocao: foraDoBeta('Devoção', 'A Ressurreição recarrega mais rápido.', 'passiva', 'c', 4),
   },
   arqueiro: {
-    tiroPerfurante: { nome: 'Tiro perfurante', descricao: 'Atravessa os inimigos e cruza o mapa.', tipo: 'ativa', ramo: 'raiz', camada: 1, noBeta: true, efeito: 'tiroPerfurante', numeros: raizes.arqueiro },
+    tiroPerfurante: { nome: 'Tiro perfurante', descricao: 'Atravessa os inimigos até a borda da tela.', tipo: 'ativa', ramo: 'raiz', camada: 1, noBeta: true, efeito: 'tiroPerfurante', numeros: raizes.arqueiro },
     chuvaDeFlechas: {
       nome: 'Chuva de flechas',
       descricao: 'Flechas caem onde o mouse aponta, depois do aviso no chão.',

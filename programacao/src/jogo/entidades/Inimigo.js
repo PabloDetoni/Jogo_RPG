@@ -4,6 +4,7 @@ import { combateDeTeste, mundo } from '../../dados/balanceamento.js'
 import { alvoDoInimigo, maisProximo } from '../../regras/iaDosAliados.js'
 import { dentroDoTerritorio, passoNaArea } from '../../regras/mobs.js'
 import { zonaNoTerreno } from '../../regras/terreno.js'
+import { fichaNaVisao } from '../../regras/visao.js'
 import { dentroDaLeva, dentroDoAcampamento } from '../../regras/acampamento.js'
 import { bichosEmBlocos } from '../../dados/bonecos.js'
 import { escalaDoBicho, pecasDoBicho } from '../../regras/bonecos.js'
@@ -31,7 +32,8 @@ export default class Inimigo extends Entidade {
 
   constructor(cena, x, y, config, cor) {
     super(cena, { x, y, tamanho: config.tamanho, cor })
-    this.config = config
+    // Parte 29: nenhum monstro enxerga, persegue nem ataca de fora da tela (regras/visao.js)
+    this.config = fichaNaVisao(config)
     this.vida = config.vida
     this.vidaMaxima = config.vida
     this.barra = new BarraDeVida(cena, config.tamanho, 0xff5a5a)

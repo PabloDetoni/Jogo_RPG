@@ -82,6 +82,7 @@ export const arteDaFloresta = {
   // Parte 18: escala única. Cada pixel da arte vira 1,25 px do mundo em tudo (chão, árvores, pedras, personagens de 32 px
   // → 40, o tamanho de um corpo): nenhuma peça fica "mais nítida" que outra.
   escalaDaArte: 1.25,
+  fogueiraNaTela: 1, // Parte 29: a fogueira do acampamento do tamanho da base dela (antes 1,6 vez: grande perto dos heróis)
   tamanhoDoTile: 40, // px na tela de cada tile (32 px da arte × 1,25)
   tilesPorBloco: 8, // a textura grande tem 8 × 8 tiles sorteados (repetida pelo chão todo)
   // As variações da grama (a primeira aparece mais): lisa, tufos, florzinhas, pedrinhas, folhas caídas e trevo
@@ -124,7 +125,11 @@ export const arteDaFloresta = {
 }
 
 // Itens no chão (a partida) e nas listas (Mochila, Mercado, Forja): o ícone do item
-export const tamanhoDoItemNoChao = 28
+// Parte 29 (Pablo: "os itens estão enormes"): no chão, o item tem perto de 1/3 da altura de um herói (40 px do mundo).
+// tamanhoDoItemNoChao: o lado do ícone (antes 28); semArte: o losango na cor do item, a sombra, o anel do tempo do
+// dropado e quanto ele sobe e desce (px do mundo)
+export const tamanhoDoItemNoChao = 14
+export const itemNoChao = { lado: 9, contorno: 1, brilho: 3, sombra: { largura: 12, altura: 5, abaixo: 7 }, raioDoAnel: 9, espessuraDoAnel: 2, flutuar: 2 }
 export const iconeDoItem = (id) => `item-${id}`
 export const iconeDoAtributo = (id) => `atributo-${id}`
 export const iconeDaHabilidade = (id) => `habilidade-${id}`
@@ -246,3 +251,8 @@ export function arteEsperada() {
   })
   return grupos
 }
+
+// A mira do Líder (o triângulo que aponta para o mouse). Parte 29 (Pablo: "comicamente grande"): metade do tamanho,
+// fina e colada no corpo. distancia: × o tamanho do personagem, do meio dele até a mira; comprimento e meiaAltura em px
+// do mundo; contorno: a espessura da borda
+export const miraDoLider = { distancia: 0.72, comprimento: 8, meiaAltura: 4, contorno: 1 }

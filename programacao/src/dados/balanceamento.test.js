@@ -6,7 +6,7 @@ import { chanceDeCritico, limiteDoEscudo } from '../regras/combate.js'
 import { taxaNaDistancia } from '../regras/taxa.js'
 import { fichaDoMob } from '../regras/mobs.js'
 import { xpParaSubir, xpTotalAteONivel } from '../regras/xp.js'
-import {
+import { ALCANCE_VISAO,
   atributoMaximo,
   capacidadePorPontoDeForca,
   combateDeTeste,
@@ -214,7 +214,8 @@ describe('limites do combate de teste (Fase 1, parte 5a)', () => {
     const { habilidades } = combateDeTeste
     expect(habilidades.arqueiro.dano).toBeGreaterThanOrEqual(ataques.arqueiro.dano * 2)
     expect(habilidades.arqueiro.velocidade).toBeGreaterThan(ataques.arqueiro.velocidade)
-    expect(habilidades.arqueiro.alcance).toBeGreaterThanOrEqual(1600) // cruza o mapa
+    // Parte 29: o tiro perfurante vai até a borda da tela (antes cruzava o mapa), como todo ataque à distância
+    expect(habilidades.arqueiro.alcance).toBe(ALCANCE_VISAO)
     expect(habilidades.guerreiro.raio).toBeGreaterThan(ataques.guerreiro.alcance)
     expect(habilidades.mago.raio).toBeGreaterThan(ataques.mago.raioDaExplosao)
     expect(habilidades.tanque.reducaoDeDano).toBeLessThan(1) // provocando, ainda leva algum dano

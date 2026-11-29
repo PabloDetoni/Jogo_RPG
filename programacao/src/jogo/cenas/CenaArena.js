@@ -46,6 +46,7 @@ import { avancarComEventos, avisoDaMissao } from '../../regras/missoes.js'
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { capacidadeDaMochila, descartarDaMochilaDaPartida, guardarNaMochila, itensLevados, pesoTotal } from '../../regras/mochila.js'
 import { espalharMobs, fichaDoMob, pontosEmVolta } from '../../regras/mobs.js'
+import { fichaNaVisao, zoomDaVisao } from '../../regras/visao.js'
 import { levaEm, lugaresNaLeva, lugaresNoAcampamento, raioExterno } from '../../regras/acampamento.js'
 import { areaEm, codificarNevoa, criarNevoa, criarSorteio, decodificarNevoa, inicioDoPontoDePartida, regiaoEm, revelarEmVolta } from '../../regras/mundo.js'
 import { idsDosNiveisDaIA, nivelDaIA, nivelParaTestar } from '../../regras/nivelDaIA.js'
@@ -348,8 +349,9 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBounds(0, 0, this.mapa.tamanho.largura, this.mapa.tamanho.altura)
     // (no leque, Parte 19: o mar em volta; no mapa antigo, a mata)
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
-    // Parte 24: a câmera mais perto (o jogo inteiro 2,4 vezes maior), com os pixels inteiros
-    camera.setZoom(mundo.camera.zoom ?? 1)
+    // Parte 24: a câmera mais perto, com os pixels inteiros; Parte 29: o zoom mostra sempre a mesma largura do mundo
+    // (regras/visao.js), que é também o limite de todo alcance
+    camera.setZoom(zoomDaVisao())
     camera.setRoundPixels(true)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
@@ -521,7 +523,7 @@ export default class CenaArena extends Phaser.Scene {
           arqueiro.podeSerEmpurrado = false // fixo: não anda nem é empurrado
           arqueiro.colocarEm(torre.x, torre.y)
           const vezes = mundo.forte.alcanceNaTorre
-          arqueiro.config = { ...arqueiro.config, raioDeDeteccao: arqueiro.config.raioDeDeteccao * vezes, raioDeDesistencia: arqueiro.config.raioDeDesistencia * vezes, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 }
+          arqueiro.config = fichaNaVisao({ ...arqueiro.config, raioDeDeteccao: arqueiro.config.raioDeDeteccao * vezes, raioDeDesistencia: arqueiro.config.raioDeDesistencia * vezes, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 })
           bando.push(arqueiro)
         }
       }
@@ -551,7 +553,7 @@ export default class CenaArena extends Phaser.Scene {
         arqueiro.podeSerEmpurrado = false // fixo: não anda nem é empurrado
         arqueiro.colocarEm(torre.x, torre.y)
         const vezes = mundo.forte.alcanceNaTorre
-        arqueiro.config = { ...arqueiro.config, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 }
+        arqueiro.config = fichaNaVisao({ ...arqueiro.config, alcanceDoTiro: arqueiro.config.alcanceDoTiro * vezes, distanciaMinima: 0 })
         morador(arqueiro, levaEm(forte, torre) ?? forte.levas[0])
       }
     }

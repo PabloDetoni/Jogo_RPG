@@ -312,9 +312,11 @@ export function desenharFloresta(cena, mapa) {
       continue
     }
     if (obstaculo.tipo === 'fogueira') {
-      guardar(cena.add.image(x, y, 'floresta-fogueira').setDisplaySize(largura * 1.6, largura * 1.6).setDepth(camadas.manchas - 2), x, y)
-      const fogo = cena.add.circle(x, y - 2, largura * 0.32, cores.fogo).setDepth(camadas.manchas - 1)
-      const miolo = cena.add.circle(x, y, largura * 0.17, cores.fogoClaro).setDepth(camadas.manchas - 1)
+      // Parte 29: do tamanho da base (antes 1,6 vez), em proporção com os heróis
+      const lado = largura * arteDaFloresta.fogueiraNaTela
+      guardar(cena.add.image(x, y, 'floresta-fogueira').setDisplaySize(lado, lado).setDepth(camadas.manchas - 2), x, y)
+      const fogo = cena.add.circle(x, y - 2, lado * 0.2, cores.fogo).setDepth(camadas.manchas - 1)
+      const miolo = cena.add.circle(x, y, lado * 0.11, cores.fogoClaro).setDepth(camadas.manchas - 1)
       cena.tweens.add({ targets: [fogo, miolo], scale: { from: 0.85, to: 1.15 }, alpha: { from: 0.8, to: 1 }, duration: 260, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
       guardar(fogo, x, y)
       guardar(miolo, x, y)
