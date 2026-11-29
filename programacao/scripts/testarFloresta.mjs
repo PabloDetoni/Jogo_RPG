@@ -676,7 +676,8 @@ try {
   const precos = paradas.map((p) => p.preco)
   // Parte 11: o preço é o ouro de uma partida típica da região perto (a do chefe pode ficar no preço da de antes)
   conferir('a Caravana tem o início de graça e 4 zonas neutras, nenhuma mais barata que a de antes', paradas.length === 5 && precos[0] === 0 && precos.slice(1).every((p, i) => p >= precos[i] && p > 0) && precos[1] < precos[2] && precos[2] < precos[3] && paradas[0].ativo, paradas)
-  conferir('só o preço barra: quem custa mais que o ouro fica apagado, com "Falta N de ouro"', paradas.every((p) => p.ativo === (p.preco <= ouroAntes) && (p.ativo || p.motivo?.startsWith('Falta'))), { ouroAntes, paradas })
+  // Parte 25: o cocheiro só leva aonde o grupo já esteve; a parada trancada diz por quê
+  conferir('o preço e o lugar barram: a parada cara diz "Falta N de ouro" e a que o grupo não conhece diz que ainda não esteve lá', paradas.every((p) => p.ativo || p.motivo?.startsWith('Falta') || p.motivo?.startsWith('Você ainda não esteve lá')) && paradas.filter((p) => p.ativo).every((p) => p.preco <= ouroAntes), { ouroAntes, paradas })
   await aba.print('08-caravana')
   // Ouro de teste (painel </> DEV, só no npm run dev)
   if (await aba.temBotao('</> DEV')) await aba.clicar('</> DEV', false)

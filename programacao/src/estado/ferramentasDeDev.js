@@ -1,3 +1,4 @@
+import { floresta } from '../dados/mundo/floresta.js'
 import { classes } from '../dados/classes.js'
 import { itens } from '../dados/itens.js'
 import { nivelInicial, nivelMaximo } from '../dados/regras.js'
@@ -65,6 +66,8 @@ export function itensDeTeste(progresso) {
     ...progresso,
     mochila: porNaMochila(progresso.mochila, pedidos),
     ouro: progresso.ouro + ouroDeTeste,
+    // Parte 25: o mapa da Floresta todo descoberto (o cocheiro da Caravana só leva aonde o grupo já esteve)
+    regioesDescobertas: { ...progresso.regioesDescobertas, floresta: floresta.regioes.map((regiao) => regiao.id) },
     personagens: progresso.personagens.map((personagem) => ({
       ...personagem,
       pontosDeAtributo: personagem.pontosDeAtributo + pontosDeTeste.atributo,

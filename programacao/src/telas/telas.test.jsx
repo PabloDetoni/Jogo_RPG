@@ -105,8 +105,10 @@ describe('o que cada tela mostra', () => {
     // Parte 11: a parada mais perto custa a partida típica da Fácil, mais que os 120 de ouro do começo
     const [, clareira] = paradasComPreco(floresta)
     expect(html).toContain(`<span class="mudanca-antes">120</span> → <span class="mudanca-depois">${120 - clareira.preco}`)
-    expect(html).toContain(`disabled="" title="Falta ${clareira.preco - 120} de ouro"`)
-    expect(html).toContain(`<span class="motivo-do-botao">Falta ${clareira.preco - 120} de ouro</span>`)
+    // Parte 25: o cocheiro só leva aonde o grupo já esteve: o convidado novo vê as outras paradas trancadas, com o motivo
+    expect(html).toContain('Você ainda não esteve lá')
+    expect(html).toContain('caravana-parada-trancada')
+    expect(html).toContain('Seu Tobias')
   })
 
   it('Preparação: o Líder salvo vem selecionado', () => {

@@ -679,3 +679,98 @@
 [data-toque] .duelo-no-mapa .placa-do-duelo {
   opacity: 1;
 }
+
+/* ---------- A Caravana com o cocheiro (Parte 25): o cocheiro à esquerda, o mapa das paradas e a lista à direita ---------- */
+.caravana-cocheiro {
+  width: 27cqw;
+}
+.caravana-cocheiro .npc {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+}
+.caravana-cocheiro .npc-conversa,
+.caravana-cocheiro .npc-balao {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.caravana-cocheiro .npc-retrato {
+  align-self: center;
+}
+.caravana-mapa-e-paradas {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  width: 52cqw;
+  max-height: 64cqh;
+  overflow-y: auto;
+  padding-right: 0.5cqw;
+}
+.caravana-mapa {
+  position: relative;
+  width: 100%;
+  border: 3px solid #5a4126;
+  background: #e9dcb4;
+}
+.caravana-mapa canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.caravana-marca {
+  position: absolute;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1cqw;
+  padding: 0.2cqw 0.4cqw;
+  background: #fff8e0;
+  border: 2px solid #5a4126;
+  font-size: max(0.9cqw, var(--letra-minima, 0px));
+  cursor: pointer;
+}
+.caravana-marca:disabled {
+  cursor: not-allowed;
+}
+.caravana-marca-trancada {
+  opacity: 0.55;
+  filter: grayscale(1);
+}
+.caravana-marca .cadeado {
+  width: 1cqw;
+  height: 1.1cqw;
+}
+.caravana-parada-trancada .caravana-nome {
+  opacity: 0.7;
+}
+.caravana-nome .cadeado {
+  width: 0.9cqw;
+  height: 1cqw;
+  margin-right: 0.4cqw;
+}
+.caravana-viagem {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  background: #10131f;
+  cursor: pointer;
+}
+.caravana-viagem canvas {
+  width: 72cqw;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  border: 3px solid #000;
+}
+.caravana-viagem-legenda {
+  margin: 0;
+  color: #ffe27a;
+  font-size: max(1.3cqw, var(--letra-minima, 0px));
+}

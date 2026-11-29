@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { floresta } from '../dados/mundo/floresta.js'
 import { mundo } from '../dados/balanceamento.js'
 import { fichaDoMob } from './mobs.js'
-import { custoDaCaravana, distanciaPeloCaminho, mobsDaRegiaoDoBioma, ouroDaPartidaTipica, paradasComPreco, podeViajar, precoDaParada } from './caravana.js'
+import { custoDaCaravana, distanciaPeloCaminho, mobsDaRegiaoDoBioma, ouroDaPartidaTipica, paradaLiberada, paradasComPreco, podeViajar, precoDaParada } from './caravana.js'
 
 const regioes = [
   { id: 'a', inicio: { x: 0, y: 0 } },
@@ -84,5 +84,13 @@ describe('Caravana (RF56, Parte 7)', () => {
     expect(paradas[3].preco).toBeGreaterThan(paradas[2].preco)
     expect(custoDaCaravana(floresta, 'neutraDoFim')).toBe(paradas[4].preco)
     expect(custoDaCaravana(floresta, 'facil')).toBe(0) // ponto de partida antigo
+  })
+})
+
+describe('o cocheiro só leva aonde o grupo já esteve (Parte 25)', () => {
+  it('o início está sempre liberado; as outras paradas, só com a região descoberta', () => {
+    expect(paradaLiberada({ id: 'inicio', regiao: 'zonaSegura' }, [])).toBe(true)
+    expect(paradaLiberada({ id: 'neutraDaEntrada', regiao: 'neutraDaEntrada' }, [])).toBe(false)
+    expect(paradaLiberada({ id: 'neutraDaEntrada', regiao: 'neutraDaEntrada' }, ['facil', 'neutraDaEntrada'])).toBe(true)
   })
 })

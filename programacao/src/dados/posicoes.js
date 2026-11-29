@@ -262,7 +262,9 @@ export const posicoes = {
   },
   pontoPartida: {
     bioma: { x: 50, y: 21 },
-    paradas: { x: 50, y: 55, toque: { y: 54, altura: 60 } }, // a Caravana (Parte 7): a lista das paradas
+    // a Caravana (Parte 7): o mapa e a lista das paradas; Parte 25: o cocheiro à esquerda
+    paradas: { x: 65, y: 56, toque: { y: 56, altura: 70 } },
+    cocheiro: { x: 17, y: 49 },
     inicio: { x: 50, y: 32 },
     facil: { x: 50, y: 43 },
     media: { x: 50, y: 53 },

@@ -79,6 +79,12 @@ export function custoDaCaravana(bioma, idDaParada, config = caravana) {
 }
 
 // Dá para viajar? Só o preço barra. Devolve { ok, motivo }.
+// Parte 25: o cocheiro só leva aonde o grupo já esteve. O início está sempre liberado; as outras paradas, quando a
+// região delas já foi descoberta (progresso.regioesDescobertas do bioma)
+export function paradaLiberada(parada, descobertas = []) {
+  return parada.id === 'inicio' || descobertas.includes(parada.regiao)
+}
+
 export function podeViajar(ouro, preco) {
   if (preco <= ouro) return { ok: true, motivo: null }
   return { ok: false, motivo: `Falta ${preco - ouro} de ouro` }
