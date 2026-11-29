@@ -24,6 +24,31 @@ export const efeitosDaLista = [
 
 export const raridadesDaCriacao = ['comum', 'incomum', 'raro', 'especial']
 
+// Parte 21: o mob e o NPC criados entram sozinhos no jogo, com um CORPO (que dá a animação padrão) e um COMPORTAMENTO
+// de uma lista pronta (cada um copia a ficha de um mob que já existe e troca os números pelos do formulário)
+export const corposDaCriacao = [
+  { id: 'humanoide', nome: 'Humanoide (balança e inclina, como os goblins)', tamanho: 34 },
+  { id: 'quadrupede', nome: 'Quadrúpede (quatro patas: quica ao andar)', tamanho: 36 },
+  { id: 'amorfo', nome: 'Amorfo, tipo slime (pula e treme como geleia)', tamanho: 30 },
+]
+export const comportamentosDeMob = [
+  { id: 'lobo', nome: 'Como o lobo (persegue e morde)', base: 'lobo' },
+  { id: 'atirador', nome: 'Atirador (fica longe e atira)', base: 'aranha' },
+  { id: 'bando', nome: 'Bando (anda em grupo de 3)', base: 'lobo', bando: 2 },
+  { id: 'pacifico', nome: 'Pacífico (foge, como o cervo)', base: 'cervo' },
+  { id: 'tanqueLento', nome: 'Tanque lento (forte e devagar, como o javali)', base: 'javali' },
+]
+export const comportamentosDeNpc = [{ id: 'paradoComFala', nome: 'Parado com fala (fala quando o grupo chega perto)' }]
+
+// O corpo e o comportamento da criação são da lista pronta?
+export function corpoEComportamentoValidos(criacao) {
+  const campos = criacao?.campos ?? {}
+  const corpo = corposDaCriacao.some((c) => c.id === campos.corpo)
+  if (criacao?.tipo === 'mob') return corpo && comportamentosDeMob.some((c) => c.id === campos.comportamento)
+  if (criacao?.tipo === 'personagem') return corpo && comportamentosDeNpc.some((c) => c.id === campos.comportamento)
+  return false
+}
+
 // Confere uma criação antes de enviar. Devolve { ok, erros: [texto], precisaProgramacao }.
 export function validarCriacao(c) {
   const erros = []
@@ -57,8 +82,9 @@ export function validarCriacao(c) {
     const valor = Number(c?.efeito?.[p.id])
     if (!Number.isFinite(valor) || valor < p.min || valor > p.max) erros.push(`${efeito.nome}: ${p.nome} entre ${p.min} e ${p.max}.`)
   }
-  // mob, personagem, som e efeitos que o jogo ainda não sabe fazer: precisam de programação
-  const precisaProgramacao = !efeito?.existe || ['mob', 'personagem', 'som'].includes(c?.tipo)
+  // som e efeitos que o jogo ainda não sabe fazer precisam de programação; o mob e o NPC também, sem o corpo e o
+  // comportamento da lista pronta (Parte 21)
+  const precisaProgramacao = !efeito?.existe || c?.tipo === 'som' || (['mob', 'personagem'].includes(c?.tipo) && !corpoEComportamentoValidos(c))
   return { ok: erros.length === 0, erros, precisaProgramacao }
 }
 
@@ -91,4 +117,61 @@ export function criacaoParaItem(criacao) {
   if (efeito) item.efeito = efeito
   if (criacao.imagem) item.imagem = criacao.imagem
   return item
+}
+
+// Um mob criado e aprovado vira a ficha de um mob do jogo (Parte 21): a do comportamento escolhido (lobo, aranha,
+// javali ou cervo), com os números do formulário, o tamanho do corpo e, no bando, a matilha (de mobs iguais a ele).
+// mobs: as fichas do jogo (dados/balanceamento.js, mundo.mobs). Devolve { id, nome, regiao, quantidade, corpo,
+// imagem, ficha } ou null (sem corpo ou comportamento da lista).
+export function criacaoParaMob(criacao, mobs) {
+  if (criacao?.tipo !== 'mob' || !corpoEComportamentoValidos(criacao)) return null
+  const campos = criacao.campos ?? {}
+  const comportamento = comportamentosDeMob.find((c) => c.id === campos.comportamento)
+  const corpo = corposDaCriacao.find((c) => c.id === campos.corpo)
+  const base = mobs?.[comportamento.base]
+  if (!base) return null
+  const id = `criado${criacao.id}`
+  const numero = (valor, padrao, min, max) => {
+    const n = Number(valor)
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : padrao
+  }
+  const ficha = {
+    ...base,
+    nome: String(criacao.nome).slice(0, 40),
+    vida: numero(campos.vida, base.vida, 1, 100000),
+    dano: numero(campos.dano, base.dano ?? 0, 0, 10000),
+    velocidade: numero(campos.velocidade, base.velocidade, 10, 600),
+    xp: numero(campos.xp, base.xp, 0, 100000),
+    ouro: numero(campos.ouro, base.ouro, 0, 100000),
+    tamanho: corpo.tamanho,
+    drops: [],
+    criado: true,
+    corpo: corpo.id,
+  }
+  delete ficha.matilha
+  if (comportamento.bando) ficha.matilha = { lobos: comportamento.bando, distancia: 90, tipo: id }
+  const regiao = ['facil', 'media', 'dificil'].includes(campos.regiao) ? campos.regiao : 'facil'
+  return { id, nome: ficha.nome, regiao, quantidade: numero(campos.quantidade, 3, 1, 12), corpo: corpo.id, imagem: criacao.imagem ?? null, ficha }
+}
+
+// Um NPC criado e aprovado (Parte 21): fica parado perto da entrada da Floresta e fala (a descrição) quando o grupo
+// chega perto. Devolve { id, nome, fala, corpo, imagem } ou null.
+export function criacaoParaNpc(criacao) {
+  if (criacao?.tipo !== 'personagem' || !corpoEComportamentoValidos(criacao)) return null
+  return { id: `criado${criacao.id}`, nome: String(criacao.nome).slice(0, 40), fala: String(criacao.descricao).slice(0, 200), corpo: criacao.campos.corpo, imagem: criacao.imagem ?? null }
+}
+
+// A animação padrão de cada corpo num instante (Parte 21), para o desenho da criação: { dy (px), escalaX, escalaY,
+// rotacao (radianos) }. fase: radianos que andam com o tempo; andando: anda agora.
+export function poseDaCriacao(corpo, { fase = 0, andando = false } = {}) {
+  const s = Math.sin(fase)
+  if (corpo === 'amorfo') {
+    // geleia: estica e achata sempre; andando, pula
+    return { dy: andando ? -Math.max(0, s) * 8 : 0, escalaX: 1 - 0.1 * s, escalaY: 1 + 0.12 * s, rotacao: 0 }
+  }
+  if (corpo === 'quadrupede') {
+    return andando ? { dy: -Math.abs(s) * 4, escalaX: 1 + 0.05 * Math.sin(fase * 2), escalaY: 1 - 0.05 * Math.sin(fase * 2), rotacao: s * 0.04 } : { dy: 0, escalaX: 1, escalaY: 1 + 0.02 * s, rotacao: 0 }
+  }
+  // humanoide: balança e inclina andando; parado, respira
+  return andando ? { dy: -Math.abs(s) * 3, escalaX: 1, escalaY: 1, rotacao: s * 0.08 } : { dy: s > 0.6 ? -1 : 0, escalaX: 1, escalaY: 1, rotacao: 0 }
 }

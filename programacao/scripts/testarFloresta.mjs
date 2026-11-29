@@ -84,6 +84,9 @@ try {
     return null
   })()`)
   conferir('achou uma faixa livre de 1100 px na Fácil para os testes de andar e mirar', Boolean(faixa), faixa)
+  // (no leque a faixa fica no meio de uma mancha da Fácil: o Líder sozinho às vezes caía antes da seção 4, e Líder
+  // sozinho caído é Derrota; as seções 2 e 3 não dependem de levar dano)
+  await cena(`(c.invencivel = true, true)`)
 
   console.log('2. Câmera segue o Líder (TASK-060)')
   // A faixa y = 1900, de x = 1600 a 2600, não tem árvore nem pedra (o ponto 1800, 1800 caía dentro de uma árvore). Os mobs

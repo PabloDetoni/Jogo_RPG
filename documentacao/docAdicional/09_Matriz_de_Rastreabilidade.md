@@ -81,6 +81,10 @@ Como ler as colunas:
 | RF66 | Balanceamento publicado com as metas do simulador | UC54, UC47 | HU53 | Casos de uso (02) | — | balanceamentoPublicado, metasDoBalanceamento | Feito |
 | RF67 | Criação, Pendências, Imagens e sons, Testes | UC55, UC56 | HU54 | Casos de uso (02) | — | criacoes · `npm run pendencias` | Feito |
 | RF68 | Teclas novas e mapa grande | UC31, UC36, UC14 | HU31, HU36 | Partida (04) | — | zoomDoMapa · `testar:reino`, `testar:som`, `testar:navegador` | Feito |
+| RF69 | Pixel art da Floresta e dos personagens | UC31, UC32, UC34, UC45 | HU31 | Partida (04) | prototipos/ | heroi, arte · `testar:arte`, `testar:floresta` | Feito |
+| RF70 | Floresta em leque (mundo aberto) | UC27, UC31, UC44 | HU27, HU31 | Partida (04), Caravana (06) | prototipos/ | mapaDaPartida, terreno, mobs · `testar:floresta`, `testar:paredes` | Feito |
+| RF71 | Tela inicial com a fogueira; dia e noite pelo tema | UC14, UC31 | HU14 | Acesso (03) | prototipos/ e prototipos/escuro/ | cenaDaFogueira · `testar:botoes`, `testar:camadas` | Feito |
+| RF72 | Mob e NPC criados entram sozinhos no jogo | UC55, UC56 | HU54 | Casos de uso (02) | — | criacoes · `testar:criacoes` | Feito |
 
 ## Requisitos não funcionais
 

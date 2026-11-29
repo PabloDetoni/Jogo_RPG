@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { atributos } from '../../dados/classes.js'
-import { efeitosDaLista, raridadesDaCriacao, tiposDeCriacao, validarCriacao } from '../../regras/criacoes.js'
+import { comportamentosDeMob, comportamentosDeNpc, corposDaCriacao, efeitosDaLista, raridadesDaCriacao, tiposDeCriacao, validarCriacao } from '../../regras/criacoes.js'
 import { ErroComTentar } from './AbaPainel.jsx'
 import { dataCurta, useAcao, useCarregar } from './ajudantes.js'
 import Mensagem from './Mensagem.jsx'
@@ -78,6 +78,38 @@ export function AbaCriacao() {
                 ))}
               </select>
             </label>
+          </span>
+        )}
+        {/* Parte 21: o corpo (a animação padrão) e o comportamento (da lista pronta): assim o mob e o NPC entram sozinhos */}
+        {(c.tipo === 'mob' || c.tipo === 'personagem') && (
+          <span className="administracao-linha">
+            <label>
+              Corpo{' '}
+              <select value={c.campos.corpo ?? ''} onChange={(e) => mudarCampo('corpo', e.target.value)}>
+                <option value="">escolha</option>
+                {corposDaCriacao.map((corpo) => (
+                  <option key={corpo.id} value={corpo.id}>
+                    {corpo.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Comportamento{' '}
+              <select value={c.campos.comportamento ?? ''} onChange={(e) => mudarCampo('comportamento', e.target.value)}>
+                <option value="">escolha (ou precisa de programação)</option>
+                {(c.tipo === 'mob' ? comportamentosDeMob : comportamentosDeNpc).map((comportamento) => (
+                  <option key={comportamento.id} value={comportamento.id}>
+                    {comportamento.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {c.tipo === 'mob' && (
+              <label>
+                Quantos por partida <input type="number" min="1" max="12" value={c.campos.quantidade ?? '3'} onChange={(e) => mudarCampo('quantidade', e.target.value)} />
+              </label>
+            )}
           </span>
         )}
         {c.tipo === 'mob' && (
