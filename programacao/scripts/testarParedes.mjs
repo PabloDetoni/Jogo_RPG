@@ -81,7 +81,8 @@ try {
   // ou direita), e testa cada ponto como antes. Percorrer a borda inteira levaria quase uma hora.
   const amostras = await cena(`(() => {
     const t = c.mapa.terreno, cel = t.celula, todas = []
-    const mata = (cx, cy) => cx < 0 || cy < 0 || cx >= t.colunas || cy >= t.linhas || t.tipos[cy * t.colunas + cx] === 0
+    // (Parte 19: o rio e o mar, tipos 254 e 255, também são parede)
+    const mata = (cx, cy) => cx < 0 || cy < 0 || cx >= t.colunas || cy >= t.linhas || t.tipos[cy * t.colunas + cx] === 0 || t.tipos[cy * t.colunas + cx] >= 254
     for (let l = 0; l < t.linhas; l++) for (let col = 0; col < t.colunas; col++) {
       if (mata(col, l)) continue
       for (const [dc, dl, lado] of [[0, -1, 'cima'], [0, 1, 'baixo'], [-1, 0, 'esquerda'], [1, 0, 'direita']]) {
@@ -132,7 +133,8 @@ try {
   conferir('empurrando de frente contra a parede, o Líder nunca desliza para o lado (no máximo 6 px)', deslizou.length === 0, deslizou.slice(0, 5))
 
   // Com o grupo e mobs: andando encostado na parede da Fácil, ninguém salta de lugar à vista
-  const naFacil = amostras.lista.find((a) => a.regiao === 'facil' && a.lado === 'cima') ?? amostras.lista.find((a) => a.regiao === 'facil')
+  // (Parte 19: no leque, as manchas da Fácil ficam nos Campos, sem parede encostada: vale qualquer parede da amostra)
+  const naFacil = amostras.lista.find((a) => a.regiao === 'facil' && a.lado === 'cima') ?? amostras.lista.find((a) => a.regiao === 'facil') ?? amostras.lista.find((a) => a.lado === 'cima') ?? amostras.lista[0]
   await colocar(naFacil.x, naFacil.y)
   await cena(`(c.encherGrupo(), true)`)
   await pausa(800)

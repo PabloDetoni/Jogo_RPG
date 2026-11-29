@@ -67,10 +67,19 @@ try {
   // Uma faixa reta de 1100 px na Fácil sem árvore nem pedra (para andar, mirar e atirar sem bater em nada)
   const faixa = await cena(`(() => {
     const livre = (x, y) => !c.mapa.obstaculos.some((o) => Math.abs(o.x - x) < o.largura / 2 + 70 && Math.abs(o.y - y) < o.altura / 2 + 70)
-    for (let y = 1000; y <= 1900; y += 25) for (let x = 2700; x <= 5500; x += 50) {
+    // (Parte 19: dentro da primeira mancha da Fácil, a perto da entrada, qualquer que seja o mapa)
+    const regiao = c.mapa.regioes.find((r) => r.id === 'facil')
+    for (const poligono of regiao.poligonos.slice(0, 2)) {
+    const xs = poligono.map(([x]) => x)
+    const ys = poligono.map(([, y]) => y)
+    const f = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) }
+    for (let y = f.y0 + 100; y <= f.y1 - 100; y += 25) for (let x = f.x0 + 100; x <= f.x1 - 1200; x += 50) {
       let ok = true
+      // (longe dos inícios das regiões: perto deles nenhum mob nasce, e a matilha da seção 9b precisa nascer)
+      if (c.mapa.regioes.some((r) => Math.hypot(r.inicio.x - x - 950, r.inicio.y - y) < 1200)) continue
       for (let d = 0; d <= 1100 && ok; d += 50) ok = livre(x + d, y) && c.regiaoEm({ x: x + d, y })?.id === 'facil'
       if (ok) return { x, y }
+    }
     }
     return null
   })()`)
@@ -130,31 +139,41 @@ try {
   const tiro = await cena(`(() => { const f = c.projeteis.find((p) => p.dono === c.lider && !p.__antes); return f ? { angulo: Math.round(Math.atan2(f.y - c.lider.y, f.x - c.lider.x) * 100) / 100, mira: Math.round(c.anguloDaMira * 100) / 100 } : null })()`)
   conferir('o clique ataca na direção da mira', Boolean(tiro), tiro)
 
-  console.log('4. Bordas e mata fechada: ninguém atravessa')
-  // O corpo que colide é menor que o desenho (ajustes de 14/10): o limite é o raio dele
-  const raioDoLider = await cena(`c.lider.raio`)
-  await colocarLider(Z.zonaSegura.x - 250, Z.zonaSegura.y)
-  await aba.segurar(['a'], 900)
-  const esquerda = await cena(`({ x: c.lider.x, scrollX: c.cameras.main.scrollX })`)
-  conferir('na beira esquerda do mapa, o Líder não passa e a câmera para no limite', esquerda.x >= raioDoLider - 1 && esquerda.scrollX === 0, esquerda)
-  // (a mata da Floresta grande vem do terreno: depois de empurrar a parede, o Líder continua na zona)
-  await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y - 600)
-  await aba.segurar(['w'], 1500)
-  const cima = await cena(`({ y: Math.round(c.lider.y), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
-  conferir('na zona segura, a mata fechada de cima é parede', cima.regiao === 'zonaSegura' && cima.y > 300, cima)
-  await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y + 600)
-  await aba.segurar(['s'], 1500)
-  const baixo = await cena(`({ y: Math.round(c.lider.y), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
-  conferir('...e a de baixo também', baixo.regiao === 'zonaSegura' && baixo.y < 2600, baixo)
+  console.log('4. O mar e os rios: ninguém atravessa (só pelas pontes)')
+  // Floresta em leque (Parte 19): fora do leque é mar; a entrada é a ponta do leste
+  await colocarLider(Z.zonaSegura.x + 600, Z.zonaSegura.y)
+  await aba.segurar(['d'], 2500)
+  const naPonta = await cena(`({ x: Math.round(c.lider.x), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
+  conferir('na ponta do leque, o mar é parede: o Líder não entra nele', naPonta.regiao !== null, naPonta)
+  // O rio: um ponto do Rio do Planalto longe das pontes; o Líder empurra o rio e não passa; pela ponte, passa
+  const rio = await cena(`(() => {
+    const r = c.mapa.rios[0]
+    for (let i = 1; i < r.pontos.length; i++) for (const f of [0.5, 0.3, 0.7]) {
+      const x = r.pontos[i - 1][0] + (r.pontos[i][0] - r.pontos[i - 1][0]) * f
+      const y = r.pontos[i - 1][1] + (r.pontos[i][1] - r.pontos[i - 1][1]) * f
+      if (c.mapa.pontes.every((p) => Math.hypot(p.x - x, p.y - y) > 900) && c.regiaoEm({ x: x - 400, y }) && c.regiaoEm({ x: x + 400, y })) return { x: Math.round(x), y: Math.round(y), largura: r.largura }
+    }
+    return null
+  })()`)
+  await colocarLider(rio.x - 350, rio.y)
+  await aba.segurar(['d'], 1800)
+  const noRio = await cena(`({ x: Math.round(c.lider.x) })`)
+  conferir('o rio é parede: empurrando, o Líder fica na margem', noRio.x < rio.x - rio.largura / 2 + 30, { rio, lider: noRio })
+  const ponte = await cena(`(() => { const p = c.mapa.pontes[0]; return { x: p.x, y: p.y, deitada: p.deitada } })()`)
+  await colocarLider(ponte.x - 280, ponte.y)
+  await aba.segurar(['d'], 2400)
+  const pelaPonte = await cena(`({ x: Math.round(c.lider.x) })`)
+  conferir('...e pela ponte o grupo atravessa', ponte.deitada && pelaPonte.x > ponte.x + 120, { ponte, lider: pelaPonte })
   // O fundo é o domínio do Boss: sozinho e sem o Invencível, o Líder às vezes caía antes da conferência, e Líder sozinho
   // caído é Derrota (a partida acabava no meio do roteiro)
   await cena(`(c.invencivel = true, true)`)
   const chefe = await cena(`({ x: Math.round(c.mapa.lugarDoChefe.x), y: Math.round(c.mapa.lugarDoChefe.y) })`)
   await cena(`(() => { const p = c.lugarLivre(c.lider.tamanho, { x: ${chefe.x} + 300, y: ${chefe.y} }, c.lider, 4); c.lider.colocarEm(p.x, p.y); c.cameras.main.centerOn(p.x, p.y); return true })()`)
-  await aba.segurar(['d'], 1500)
+  // (Parte 19: o chefe fica no oeste do leque, perto dos penhascos; empurrando para o oeste, o mar é parede)
+  await aba.segurar(['a'], 4000)
   await pausa(600)
-  const direita = await cena(`({ x: Math.round(c.lider.x), regiao: c.regiaoEm(c.lider)?.id ?? null, scrollX: c.cameras.main.scrollX, limite: c.mapa.tamanho.largura - c.cameras.main.width })`)
-  conferir('no fundo da Floresta, o Líder não sai do domínio do chefe e a câmera para no limite', direita.regiao === 'dominioDoBoss' && Math.abs(direita.scrollX - direita.limite) < 2, direita)
+  const fundo = await cena(`({ x: Math.round(c.lider.x), regiao: c.regiaoEm(c.lider)?.id ?? null })`)
+  conferir('no fundo da Floresta (o oeste), o Líder chega aos penhascos e não cai no mar', fundo.regiao !== null && fundo.x > 0, fundo)
   await aba.print('03-fundo-da-floresta')
   await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y)
   await cena(`(c.lider.vida = c.lider.vidaMaxima, c.invencivel = false, true)`)
@@ -260,7 +279,8 @@ try {
   const taxaPerto = await taxa(Z.zonaSegura.x, Z.zonaSegura.y)
   const taxaMedia = await taxa(Z.facil.x, Z.facil.y)
   const taxaDificil = await taxa(Z.media.x, Z.media.y)
-  const antesDoDominio = await cena(`(() => { const p = c.lugarLivre(c.lider.tamanho, { x: ${Z.dominioDoBoss.x} - 600, y: ${Z.dominioDoBoss.y} }, c.lider, 4); return { x: Math.round(p.x), y: Math.round(p.y) } })()`)
+  // (Parte 19: o domínio fica no oeste; o ponto de fora dele é o do lado da entrada, a leste)
+  const antesDoDominio = await cena(`(() => { const p = c.lugarLivre(c.lider.tamanho, { x: ${Z.dominioDoBoss.x} + 700, y: ${Z.dominioDoBoss.y} }, c.lider, 4); return { x: Math.round(p.x), y: Math.round(p.y) } })()`)
   const taxaAntes = await taxa(antesDoDominio.x, antesDoDominio.y)
   const taxaBoss = await taxa(Z.dominioDoBoss.x, Z.dominioDoBoss.y)
   conferir('o custo da fuga sobe com a distância (em linha reta) do ponto inicial', taxaPerto < taxaMedia && taxaMedia < taxaDificil, { taxaPerto, taxaMedia, taxaDificil })
@@ -330,7 +350,8 @@ try {
     v.vida = v.vidaMaxima = 1e6
     return { x: Math.round(v.x), y: Math.round(v.y), regiao: v.regiao }
   })()`)
-  conferir('o cervo nasce numa zona neutra', cervo.regiao.startsWith('neutra'), cervo)
+  // (Parte 19: as zonas neutras são as paradas da Caravana e os Campos da Floresta)
+  conferir('o cervo nasce numa zona neutra', (await cena(`c.mapa.regioes.find((r) => r.id === '${cervo.regiao}')?.dificuldade`)) === 'neutra', cervo)
   await cena(`(c.inimigos.filter((i) => !i.__cervo && Math.hypot(i.x - ${cervo.x}, i.y - ${cervo.y}) < 1200).forEach((i) => c.matarInimigo(i)), true)`)
   await cena(`(c.invencivel = false, c.lider.vida = c.lider.vidaMaxima, true)`)
   await colocarLider(cervo.x - 120, cervo.y)
@@ -371,10 +392,18 @@ try {
   await aba.print('06b-matilha')
   await cena(`(c.inimigos.filter((i) => i.__matilha).forEach((i) => c.matarInimigo(i)), true)`)
   // Território pela área: o lobo da Fácil não entra na zona neutra vizinha (a Clareira da Entrada), nem provocado
+  // (Parte 19: em volta das manchas da Fácil ficam os Campos, também neutros: a divisa a oeste do início da Fácil)
   const borda = await cena(`(() => {
-    const neutra = c.mapa.regioes.find((r) => r.id === 'neutraDaEntrada'), facil = c.mapa.regioes.find((r) => r.id === 'facil')
-    const y = neutra.inicio.y
-    for (let x = neutra.inicio.x; x < facil.inicio.x; x += 10) if (c.regiaoEm({ x, y })?.id === 'facil') return { x, y }
+    const facil = c.mapa.regioes.find((r) => r.id === 'facil')
+    const neutra = (p) => c.regiaoEm(p)?.dificuldade === 'neutra'
+    for (const dy of [0, 120, -120, 240, -240]) {
+      const y = facil.inicio.y + dy
+      for (let x = facil.inicio.x; x > facil.inicio.x - 3000; x -= 10) {
+        if (c.regiaoEm({ x, y })?.id === 'facil') continue
+        if (neutra({ x: x - 250, y }) && neutra({ x: x - 10, y })) return { x: x + 10, y }
+        break
+      }
+    }
     return null
   })()`)
   await cena(`(c.inimigos.filter((i) => Math.hypot(i.x - ${borda.x}, i.y - ${borda.y}) < 1500).forEach((i) => c.matarInimigo(i)), true)`)

@@ -268,7 +268,8 @@ export function desenharFloresta(cena, mapa) {
     const faixa = faixasDeArvore.find((uma) => largura <= uma.ate) ?? faixasDeArvore.at(-1)
     return faixa ? umaDe(faixa.imagens) : arvore
   }
-  for (const obstaculo of mapa.obstaculos.filter((um) => um.tipo !== 'mata')) {
+  // (a mata, o rio e o mar são paredes do terreno: desenhados lá em cima, não aqui)
+  for (const obstaculo of mapa.obstaculos.filter((um) => um.tipo !== 'mata' && um.tipo !== 'agua' && um.tipo !== 'mar')) {
     const { x, y, largura, altura } = obstaculo
     if (obstaculo.tipo === 'arvore') {
       const desenho = arvoreDaLargura(largura)
