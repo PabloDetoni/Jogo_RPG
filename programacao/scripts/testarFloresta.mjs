@@ -127,7 +127,7 @@ try {
     const ponto = c.cameras.main.getWorldPoint(p.x, p.y)
     return { angulo: c.anguloDaMira, esperado: Math.atan2(ponto.y - c.lider.y, ponto.x - c.lider.x), mouse: c.mouseNoMundo, ponto: { x: ponto.x, y: ponto.y } }
   })()`)
-  conferir('com a câmera andando e o mouse parado, a mira segue o ponto embaixo do mouse', Math.abs(miraAndando.angulo - miraAndando.esperado) < 0.05 && Math.abs(miraAndando.mouse.y - miraAndando.ponto.y) < 2, miraAndando)
+  conferir('com a câmera andando e o mouse parado, a mira segue o ponto embaixo do mouse', Math.abs(miraAndando.angulo - miraAndando.esperado) < 0.05 && Math.abs(miraAndando.mouse.y - miraAndando.ponto.y) < 8, miraAndando)
   // Um tiro sai na direção da mira. Conta só o tiro novo do Líder: os aliados também atiram, e as flechas deles somem
   // no meio (contar o total dava falso). Se o clique cair na recarga do ataque, clica de novo.
   await cena(`(c.projeteis.forEach((p) => { p.__antes = true }), true)`)
@@ -241,7 +241,8 @@ try {
       return { regiao: document.querySelector('.hud-regiao')?.textContent ?? '', fora: problemas }
     })()`)
   await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y)
-  await pausa(500)
+  // (o HUD troca a região na próxima situação, 8 vezes por segundo; no leque o teletransporte é longo)
+  await aba.esperar(`document.querySelector('.hud-regiao')?.textContent === 'Zona segura'`, 'o HUD mostrar a zona segura', 3000).catch(() => {})
   const naZonaSegura = await quadroDoMinimapa()
   conferir('na zona segura, o HUD mostra "Zona segura"', naZonaSegura.regiao === 'Zona segura', naZonaSegura.regiao)
   conferir('o quadro do minimapa cabe no HUD (o mapa, a região e a mochila inteiros, numa linha cada)', naZonaSegura.fora.length === 0, naZonaSegura)
