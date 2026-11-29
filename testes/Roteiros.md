@@ -1328,3 +1328,31 @@ ARTE-COMANDOS-64: importar um bloco pixel-matrix por vez no Ateliê e comparar c
 **PB-09 · O duelo no celular e de noite**
 - Fazer: no celular deitado, abra o duelo com outra pessoa; depois troque o tema para escuro.
 - Deve acontecer: um joystick e um botão de poder de cada lado, cada jogador com o seu; de noite, o céu estrelado e a lua.
+
+## PC. A tela como limite, as armas espelhadas, a justa e o conversor de arte (Partes 29 a 32, 29/11)
+
+Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem mais botão no Mapa.
+
+**PC-01 · O alcance até a borda da tela**
+- Fazer: de Arqueiro, segure o clique com o mouse bem à direita até a carga encher; solte. Troque para o Mago e atire para o lado.
+- Deve acontecer: a linha do alcance e a flecha param na borda da tela (para cima e para baixo podem passar um pouco); a carga pela metade vai mais perto; a bola do Mago explode no limite. Os personagens estão um pouco menores que antes; o triângulo da mira é pequeno e fino; as ervas e os itens do chão são pequenos.
+
+**PC-02 · Os monstros não atacam de fora da tela**
+- Fazer: ande devagar em direção a uma aranha ou a um goblin arqueiro.
+- Deve acontecer: eles só percebem o grupo e atiram quando já aparecem na tela; fugindo para fora da tela, eles desistem (o bando chamado ainda vem correndo, mas só ataca de perto).
+
+**PC-03 · As armas para a esquerda**
+- Fazer: com o grupo cheio, ande para a esquerda e para a direita; de Tanque, gire o mouse em volta dele; de Arqueiro, mire para cima.
+- Deve acontecer: para a esquerda, cada arma é o espelho da direita (a ponta da espada e a pedra do cajado para a esquerda), nunca de ponta-cabeça; o escudo gira em volta do Tanque sempre em pé (só inclina um pouco); o arco fica na frente do corpo mesmo mirando para cima; a aljava vai nas costas, na diagonal, com as penas por cima do ombro.
+
+**PC-04 · A justa no teclado**
+- Fazer: no Mapa, clique no estandarte "Justa — 2 jogadores" do Planalto; leia as teclas e clique em "Começar a justa". Jogador 1: W A S D, E e R; Jogador 2: as setas, o Ctrl e o Shift da direita (ou o 1 e o 2 do teclado numérico). Joguem algumas rodadas.
+- Deve acontecer: a contagem 3, 2, 1; as notas caem nas 4 pistas de cada um e acertar na linha soma força (bem no meio, soma mais); "escolhido ✓" sem dizer o quê; no fim da rodada, os cavaleiros correm, se chocam e a escolha aparece; ataque contra ataque tira dos dois; defesa contra defesa não tira; o ataque mais forte quebra a defesa (com o "crec"); a cada rodada as notas caem mais rápido; quem zera a vida vence, com "Jogar de novo" e "Voltar". Não dá XP nem ouro.
+
+**PC-05 · A justa no celular**
+- Fazer: no celular deitado, abra a justa com outra pessoa; cada um toca as pistas da sua metade e o Atacar ou o Defender, ao mesmo tempo.
+- Deve acontecer: os toques dos dois contam juntos; o "Voltar ao Mapa" fica no canto, longe das pistas; de noite (tema escuro), a arena com estrelas.
+
+**PC-06 · O conversor de arte (para depois da entrega)**
+- Fazer: em `programacao/`, rode `npm run converter:arte -- --testar`; depois `npm run converter:arte -- <uma imagem do ChatGPT>.png --tamanho 32 --nome teste`.
+- Deve acontecer: o teste diz "tudo certo" (os dois exemplos voltam ao desenho e os 11 desenhos do Pablo saem idênticos); a imagem vira `teste.atelie.json`, `teste.png`, a prévia 8× e o lado a lado em `documentacao/arte-personagens/`, e o `.atelie.json` abre no Ateliê.
