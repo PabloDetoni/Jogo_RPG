@@ -1,6 +1,6 @@
 # Jogo RPG
 
-**Um RPG de fantasia em pixel art, visto de cima, para jogar no navegador do computador, do celular ou do tablet (deitados).** Você monta um grupo de até 5 heróis (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro), controla o Líder, explora a Floresta (um leque em mundo aberto, com rios, pontes e penhascos sobre o mar), derrota monstros e o chefe Ogro e volta ao Reino com o ouro para comprar, forjar e evoluir o grupo.
+**Um RPG de fantasia em pixel art, visto de cima, para jogar no navegador do computador, do celular ou do tablet (deitados).** Você monta um grupo de até 5 heróis (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro), controla o Líder, explora a Floresta (o mesmo formato do mapa do mundo: do pé das montanhas até o mar, em mundo aberto, com rios, pontes e penhascos), derrota monstros e o chefe Ogro e volta ao Reino com o ouro para comprar, forjar e evoluir o grupo. No Planalto, um **duelo para 2 jogadores** no mesmo teclado ou celular.
 
 > O nome do jogo ainda vai ser escolhido pelo grupo; até lá, "Jogo RPG".
 
@@ -10,7 +10,9 @@
 |---|---|
 | ![A Tela inicial em pixel art: os 5 heróis em volta da fogueira, o Reino ao longe e o céu estrelado](documentacao/prototipos/escuro/UC10_tela_inicial.png) | ![A partida: o grupo de 5 heróis em pixel art lutando com a matilha do Lobo Alfa na Floresta](documentacao/prototipos/UC32_partida_com_mobs.png) |
 | **O Reino** | **O mapa grande da Floresta (Tab)** |
-| ![O Reino com a Guilda, o Mercado, a Forja, a Mochila, as Árvores e o botão Jogar](documentacao/prototipos/UC26_reino.png) | ![O mapa grande com o "você está aqui", o mar em volta e as regiões descobertas](documentacao/prototipos/UC31_mapa_grande.png) |
+| ![O Reino com a Guilda, o Mercado, a Forja, a Mochila, as Árvores e o botão Jogar](documentacao/prototipos/UC26_reino.png) | ![O mapa grande em papel: o formato da Floresta, as montanhas, o mar e o que o grupo já descobriu](documentacao/prototipos/UC31_mapa_grande.png) |
+| **A Caravana com o cocheiro** | **O duelo para 2 jogadores** |
+| ![A Caravana: o cocheiro Seu Tobias e o mapa das paradas, com cadeado nas que o grupo ainda não conhece](documentacao/prototipos/UC44_caravana.png) | ![O duelo 8-bit no Planalto: os dois lutadores, o poder e o placar](documentacao/prototipos/UC57_duelo.png) |
 
 ## Como jogar
 
@@ -31,6 +33,8 @@
 | Esc | Fechar a janela; na partida, pausar |
 
 O som liga e desliga no botão **Som** do HUD e nas Configurações; o tema claro é o dia e o escuro, a noite. No celular, o joystick aparece onde o polegar encosta e o ataque mira sozinho no inimigo mais perto.
+
+**O duelo para 2 jogadores** (as espadas cruzadas no Planalto, no Mapa): o Jogador 1 usa **A** e **D** (andar), **W** (pular), **S** (agachar) e **F** (poder); o Jogador 2, as **setas** e **L**. Dois toques para um lado dão o dash, segurar para trás defende e segurar o poder carrega um golpe que quebra a defesa. No celular, cada um usa o joystick e o botão de poder do seu lado.
 
 A Tela inicial tem o *Como jogar* completo, e toda tela tem um **?** que explica o que fazer nela.
 
@@ -68,6 +72,7 @@ A Tela inicial tem o *Como jogar* completo, e toda tela tem um **?** que explica
 | Matriz de rastreabilidade | [documentacao/docAdicional/09_Matriz_de_Rastreabilidade.md](documentacao/docAdicional/09_Matriz_de_Rastreabilidade.md) |
 | Toda a documentação (índice) | [documentacao/README.md](documentacao/README.md) |
 | O que conferir antes de entregar | [documentacao/Lista_final_da_entrega.md](documentacao/Lista_final_da_entrega.md) |
+| A especificação do professor, item por item | [documentacao/Especificacao_do_professor.md](documentacao/Especificacao_do_professor.md) |
 | O código | [programacao/](programacao/) (como ele está organizado: [Arquitetura do código](documentacao/Arquitetura_do_Codigo.md)) |
 
 ## Rodar no computador

@@ -171,13 +171,15 @@ export function MapaGrande({ bioma, minimapa, aoFechar }) {
     return r ? { largura: r.width, altura: r.height } : { largura: 1, altura: 1 }
   }
   const aqui = minimapa?.lider ? { x: minimapa.lider.x / largura, y: minimapa.lider.y / altura } : null
-  // Ao abrir, o mapa já vem aproximado e com o "você está aqui" no meio
+  // Ao abrir: no mapa de papel (a Floresta recortada, Parte 23), o formato inteiro; na arena de teste, aproximado e
+  // com o "você está aqui" no meio. "Onde estou" aproxima em qualquer um.
   const abriu = useRef(false)
+  const papel = Boolean(celulas.mapa.borda)
   useEffect(() => {
     if (abriu.current || !aqui) return undefined
     const quadro = requestAnimationFrame(() => {
       abriu.current = true
-      setVista(centralizar({ escala: 2.5, x: 0, y: 0 }, aqui, tamanho()))
+      if (!papel) setVista(centralizar({ escala: 2.5, x: 0, y: 0 }, aqui, tamanho()))
     })
     return () => cancelAnimationFrame(quadro)
   })

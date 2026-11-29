@@ -15,6 +15,8 @@ Esta pasta reúne a documentação do projeto para Análise e Projeto de Sistema
 | Arquivo | Conteúdo |
 |---|---|
 | [Conceito do jogo (PDF)](ideias/01_Conceito_do_Jogo.pdf) ([Word](ideias/01_Conceito_do_Jogo.docx)) | Conceito completo do jogo e do beta (dezembro de 2026), com as alterações do projeto (seção 21) e os trabalhos futuros |
+| [A especificação do professor, item por item](Especificacao_do_professor.md) | Cada exigência e cada extra da especificação (inclusive o multiplayer local e o celular), onde está no jogo e como conferir |
+| [Lista final da entrega](Lista_final_da_entrega.md) | O que o grupo confere antes de entregar (03/12) |
 | [Diagrama de Casos de Uso (PNG)](diagramas/02_Diagrama_Casos_de_Uso.png) ([PlantUML](diagramas/02_Diagrama_Casos_de_Uso.puml)) | Os casos de uso, com «include» e «extend», os atores Jogador e Desenvolvedor e a Área do Desenvolvedor no pacote "Extra" |
 | [Diagrama de Atividades: Acesso (PNG)](diagramas/03_Diagrama_Atividades_Acesso.png) ([PlantUML](diagramas/03_Diagrama_Atividades_Acesso.puml)) | Acesso ao jogo (convidado, cadastro, login, sessão única, passagem do progresso do convidado) |
 | [Diagrama de Atividades: Partida (PNG)](diagramas/04_Diagrama_Atividades_Partida.png) ([PlantUML](diagramas/04_Diagrama_Atividades_Partida.puml)) | Mapa → Caravana → Preparação → partida → fim → Resumo |

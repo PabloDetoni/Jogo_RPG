@@ -52,7 +52,9 @@ As mesmas telas no celular (deitado, com os controles de toque; Parte 14) ficam 
 | [UC43_minijogo_mina_jogando.png](UC43_minijogo_mina_jogando.png) · [escuro](escuro/UC43_minijogo_mina_jogando.png) | Minijogo do Mina: jogando | UC43 Jogar minijogo do Planalto | RF54 |
 | [UC43_minijogo_lago.png](UC43_minijogo_lago.png) · [escuro](escuro/UC43_minijogo_lago.png) | Minijogo do Lago | UC43 Jogar minijogo do Planalto | RF54 |
 | [UC43_minijogo_lago_jogando.png](UC43_minijogo_lago_jogando.png) · [escuro](escuro/UC43_minijogo_lago_jogando.png) | Minijogo do Lago: jogando | UC43 Jogar minijogo do Planalto | RF54 |
-| [UC44_caravana.png](UC44_caravana.png) · [escuro](escuro/UC44_caravana.png) | Caravana | UC44 Viajar de Caravana | RF56 |
+| [UC57_duelo.png](UC57_duelo.png) · [escuro](escuro/UC57_duelo.png) | Duelo para 2 jogadores | UC57 Jogar o duelo para 2 jogadores | RF76 |
+| [UC44_caravana.png](UC44_caravana.png) · [escuro](escuro/UC44_caravana.png) | Caravana | UC44 Viajar de Caravana | RF56, RF75 |
+| [UC44_caravana_viagem.png](UC44_caravana_viagem.png) · [escuro](escuro/UC44_caravana_viagem.png) | Caravana: a viagem da carroça | UC44 Viajar de Caravana | RF75 |
 | [UC29_preparacao.png](UC29_preparacao.png) · [escuro](escuro/UC29_preparacao.png) | Preparação | UC29 Selecionar Líder | RF33 |
 | [UC31_carregando_a_partida.png](UC31_carregando_a_partida.png) · [escuro](escuro/UC31_carregando_a_partida.png) | Carregando a partida | UC31 Jogar partida | RF34 |
 | [UC31_partida_comeco.png](UC31_partida_comeco.png) · [escuro](escuro/UC31_partida_comeco.png) | Partida: o começo, na zona segura | UC31 Jogar partida | RF35, RF53 |
