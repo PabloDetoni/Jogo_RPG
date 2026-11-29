@@ -105,7 +105,7 @@ export default class Entidade {
     this.boneco = DesenhoDoBoneco.criar(this.cena, id)
     if (this.boneco) this.visual.add(this.boneco.sprite)
     // a arte dos bichos (Parte 18) já traz a sombra desenhada: a elipse do jogo some
-    this.sombra.setVisible(!this.boneco && this.visual.visible)
+    this.sombra.setVisible(!this.boneco && this.visual.visible && !this.cena.ponte?.modoLeve)
     // Sem a imagem: o boneco de quadradinho (personagens, RNF15) ou o quadrado (mobs)
     this.quadrado.setVisible(!this.boneco && !this.desenhoEmCodigo)
     this.desenhoEmCodigo?.definirVisivel(!this.boneco)
@@ -194,7 +194,7 @@ export default class Entidade {
   definirVisivel(visivel) {
     if (this.visual.visible === visivel) return
     this.visual.setVisible(visivel)
-    this.sombra.setVisible(visivel && !this.boneco)
+    this.sombra.setVisible(visivel && !this.boneco && !this.cena.ponte?.modoLeve)
   }
 
   destruir() {

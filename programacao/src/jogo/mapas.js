@@ -140,6 +140,8 @@ export function desenharFloresta(cena, mapa) {
         delay: arteDaFloresta.agua.msPorQuadro,
         loop: true,
         callback: () => {
+          // Parte 26: no modo leve, a água e as cachoeiras ficam paradas
+          if (cena.ponte?.modoLeve) return
           quadro = (quadro + 1) % aguas.length
           agua.setTexture(aguas[quadro].textura)
           for (const cachoeira of cena.cachoeiras ?? []) cachoeira.imagem.setTexture(cachoeira.quadros[quadro % cachoeira.quadros.length].textura)
@@ -227,7 +229,9 @@ export function desenharFloresta(cena, mapa) {
         const y = entre(regiao.y0, regiao.y1)
         if (regiao.poligono && !dentroDaRegiao(regiao, { x, y })) continue
         const imagem = umaDe(enfeites)
-        guardar(cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.8).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 5), x, y)
+        const enfeite = cena.add.image(x, y, imagem.textura).setOrigin(0.5, 0.8).setScale(escalaDaArte).setFlipX(sorteio() < 0.5).setDepth(camadas.manchas - 5)
+        cena.enfeitesDoChao = [...(cena.enfeitesDoChao ?? []), enfeite]
+        guardar(enfeite, x, y)
       }
     }
   }

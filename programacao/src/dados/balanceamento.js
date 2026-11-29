@@ -122,6 +122,10 @@ export const mundo = {
   camera: { suavidade: 0.12, zoom: 2.4 },
   // Longe do Líder (e fora da tela), os mobs dormem: não pensam nem andam (60 FPS, TEST-005)
   raioAtivo: 1500,
+  // Parte 26: a trava de segurança do desempenho (nada pode travar o jogo, nem com todos os mobs juntos num lugar): só
+  // os "mobsAtivos" mais perto do grupo pensam, andam e batem; os outros esperam a vez parados, fora da física. E um teto
+  // do que existe ao mesmo tempo: tiros e poderes, explosões de partículas e números de dano
+  desempenho: { mobsAtivos: 25, maximoDeProjeteis: 90, maximoDeExplosoes: 24, maximoDeNumeros: 30 },
   // Mobs da Floresta (TASK-062). PROVISÓRIO – substituir pelo do grupo (TASK-012). Os campos são os do mob vermelho e
   // do atirador da arena; "comportamento" diz qual dos dois ele é, "hostil: false" = só reage se for atacado, e
   // "raioDoTerritorio" é até onde ele persegue, contando da casa dele (onde nasceu). Os drops vêm com a coleta (3f).
@@ -669,7 +673,9 @@ export const combateDeTeste = {
   },
   // Caminho em volta das pedras: a arena vira uma grade de quadradinhos deste tamanho (px)
   // Mapa maior que areaMaximaDaGradeUnica (px²): grade local em cada busca, com folgaDaGradeLocal px em volta (Parte 5)
-  caminho: { celula: 20, msEntreRecalculos: 500, areaMaximaDaGradeUnica: 40000000, folgaDaGradeLocal: 700 },
+  // Parte 26: no máximo "recalculosPorQuadro" buscas de caminho por quadro, somando todos (quem fica sem a vez usa o
+  // caminho que já tinha ou vai reto; a colisão segura); e o alvo precisa andar "alvoMudou" px para refazer o caminho
+  caminho: { celula: 20, msEntreRecalculos: 500, areaMaximaDaGradeUnica: 40000000, folgaDaGradeLocal: 700, recalculosPorQuadro: 3, alvoMudou: 90, alcanceDaBusca: 1600 },
   // Ataque de teste de cada classe (clique esquerdo). "empurrao" = velocidade do empurrão no alvo
   ataques: {
     // Parte 11 (decisão do Pablo de 26/11, pelo Conceito): no nível 1, o Guerreiro e o Arqueiro dão perto de 55 de dano

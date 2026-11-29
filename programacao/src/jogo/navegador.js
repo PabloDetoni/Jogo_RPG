@@ -48,9 +48,21 @@ export default class Navegador {
       return alvo
     }
     let guardado = this.caminhos.get(entidade)
-    const alvoMudou = guardado && Math.hypot(alvo.x - guardado.alvo.x, alvo.y - guardado.alvo.y) > 40
+    const alvoMudou = guardado && Math.hypot(alvo.x - guardado.alvo.x, alvo.y - guardado.alvo.y) > config.alvoMudou
     if (!guardado || alvoMudou || agora - guardado.quando >= config.msEntreRecalculos) {
-      guardado = { alvo: { x: alvo.x, y: alvo.y }, quando: agora, pontos: caminhoNaGrade(this.gradeEntre(entidade, alvo), entidade, alvo) }
+      // Parte 26: o orçamento de buscas do quadro (todos somados); sem a vez, fica com o caminho de antes (ou vai reto)
+      if (this.quadroDoOrcamento !== agora) {
+        this.quadroDoOrcamento = agora
+        this.buscasNoQuadro = 0
+      }
+      if (this.buscasNoQuadro >= config.recalculosPorQuadro) return guardado?.pontos[0] ?? alvo
+      this.buscasNoQuadro++
+      // longe demais (um mob voltando para casa do outro lado do mapa), a busca vai só até um ponto no meio do trajeto:
+      // a grade fica pequena e, chegando lá, a próxima busca continua
+      const longe = Math.hypot(alvo.x - entidade.x, alvo.y - entidade.y)
+      const fracao = longe > config.alcanceDaBusca ? config.alcanceDaBusca / longe : 1
+      const ate = { x: entidade.x + (alvo.x - entidade.x) * fracao, y: entidade.y + (alvo.y - entidade.y) * fracao }
+      guardado = { alvo: { x: alvo.x, y: alvo.y }, quando: agora, pontos: caminhoNaGrade(this.gradeEntre(entidade, ate), entidade, ate) }
       this.caminhos.set(entidade, guardado)
     }
     const { pontos } = guardado

@@ -30,7 +30,10 @@ async function naTela(x, y) {
     const cam = c.cameras.main
     const escala = r.width / 1600
     // (Parte 24: com o zoom da câmera, a distância na tela é a do mundo vezes o zoom)
-    return { x: r.left + (cam.x + (${x} - cam.worldView.x) * cam.zoom) * escala, y: r.top + (cam.y + (${y} - cam.worldView.y) * cam.zoom) * escala }
+    // (a vista pela rolagem, que muda na hora; o worldView só se atualiza no quadro seguinte)
+    const vx = cam.scrollX + cam.width * cam.originX * (1 - 1 / cam.zoom)
+    const vy = cam.scrollY + cam.height * cam.originY * (1 - 1 / cam.zoom)
+    return { x: r.left + (cam.x + (${x} - vx) * cam.zoom) * escala, y: r.top + (cam.y + (${y} - vy) * cam.zoom) * escala }
   })()`)
 }
 
@@ -496,6 +499,9 @@ try {
     cena(`(() => { const r = {}; for (const i of c.inimigos.filter((g) => g.__forte && !g.morto)) { const id = i.leva?.id ?? 'sem'; r[id] = r[id] ?? { todos: 0, perseguindo: 0 }; r[id].todos++; if (i.perseguindo) r[id].perseguindo++ } return r })()`)
   const parteAcordou = (parte) => parte && parte.todos > 0 && parte.perseguindo === parte.todos
   const parteDormindo = (parte) => parte && parte.perseguindo === 0
+  // (Parte 24: os aliados ficam longe nesta conferência: a Provocação do Tanque e a magia em área do Mago puxavam a Torre
+  // junto, e o que se confere aqui é a regra das partes, não a briga do grupo)
+  await cena(`(c.aliados.forEach((a, i) => a.colocarEm(${forte.x} - 2600, ${forte.y} - 400 + i * 60)), true)`)
   await colocarLider(forte.x - forte.largura / 2 - 80, forte.y)
   await pausa(1500)
   let partes = await partesAcordadas()

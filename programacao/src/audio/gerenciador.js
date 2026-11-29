@@ -176,11 +176,16 @@ export async function prepararSonsDaPartida(aoAndar = () => {}) {
 
 // Um efeito (dados/sons.js, efeitos): o arquivo, se existir; senão, o feito em código. O mesmo efeito não repete em
 // menos de msEntreIguais (um golpe em área acerta vários de uma vez).
+let recentes = []
 export function tocarEfeito(id) {
   const efeito = efeitos[id]
   if (!contexto || !efeito || volumes.efeitos === 0) return
   const agora = performance.now()
   if (!podeTocarDeNovo(ultimos, id, agora, audio.msEntreIguais)) return
+  // Parte 26: no máximo "efeitosJuntos" efeitos começando na mesma janela (com dezenas de mobs, vira barulho e pesa)
+  recentes = recentes.filter((quando) => agora - quando < audio.janelaDosEfeitos)
+  if (recentes.length >= audio.efeitosJuntos) return
+  recentes.push(agora)
   ultimos[id] = agora
   contagem.efeitos[id] = (contagem.efeitos[id] ?? 0) + 1
   const url = arquivoDoSom(efeito.arquivo, arquivosDeSom)

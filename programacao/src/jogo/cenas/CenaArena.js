@@ -710,6 +710,13 @@ export default class CenaArena extends Phaser.Scene {
     this.relogio += ms
     const agora = this.agora
     this.atualizarNoite(ms)
+    // Parte 26: o modo leve tira os enfeites do chão e as sombras (troca na hora, sem recarregar)
+    const leve = Boolean(this.ponte?.modoLeve)
+    if (leve !== this.leveAplicado) {
+      this.leveAplicado = leve
+      for (const enfeite of this.enfeitesDoChao ?? []) enfeite.setAlpha(leve ? 0 : 1)
+      for (const entidade of [...this.grupo, ...this.inimigos]) entidade.sombra?.setVisible(!leve && !entidade.boneco && entidade.visual.visible)
+    }
     for (const n of this.npcsCriados ?? []) n.texto.setVisible(Math.hypot(this.lider.x - n.x, this.lider.y - n.y) < 240)
     const segundos = Math.min(delta, 50) / 1000
     const lider = this.lider
@@ -732,7 +739,7 @@ export default class CenaArena extends Phaser.Scene {
     pensarAliados(this, agora)
     this.trazerAliadosDeVolta(agora, ms)
     this.acordarOuDormir()
-    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo) inimigo.atualizar(agora)
+    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo && !inimigo.emEspera) inimigo.atualizar(agora)
     this.boneco?.atualizar(agora)
     this.atualizarArcos(agora)
     this.moverTodos(agora, segundos)
@@ -909,6 +916,28 @@ export default class CenaArena extends Phaser.Scene {
       }
       inimigo.dormindo = dormir
     }
+    // Parte 26: o teto de mobs ativos. Dos acordados, só os mais perto do grupo pensam e andam; os outros esperam parados
+    // (o corpo sai da física: nenhuma conta de colisão com eles) e entram quando os da frente caem. O chefe nunca espera.
+    const acordados = this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo)
+    const teto = mundo.desempenho.mobsAtivos
+    if (acordados.length > teto) {
+      const distancia = (inimigo) => (inimigo.x - lider.x) ** 2 + (inimigo.y - lider.y) ** 2
+      acordados.sort((a, b) => (a === this.boss ? -1 : b === this.boss ? 1 : distancia(a) - distancia(b)))
+    }
+    acordados.forEach((inimigo, n) => {
+      const esperar = n >= teto
+      if (esperar && !inimigo.emEspera) {
+        inimigo.parar()
+        inimigo.corpo.body?.setVelocity(0, 0)
+      }
+      inimigo.emEspera = esperar
+    })
+    for (const inimigo of this.inimigos) {
+      if (inimigo.dormindo || inimigo.morto) inimigo.emEspera = false
+      const ligado = !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera
+      if (inimigo.corpo.body && inimigo.corpo.body.enable !== ligado) inimigo.corpo.body.enable = ligado
+    }
+    this.mobsEmEspera = acordados.length > teto ? acordados.length - teto : 0
   }
 
   // O Guardião da Floresta (fora do beta desde a Parte 5): o roteiro de testes ainda confere os ataques avisados dele
@@ -1213,9 +1242,14 @@ export default class CenaArena extends Phaser.Scene {
     })
   }
 
+  // Parte 26: os mobs que pensam neste quadro (vivos, acordados e fora da espera)
+  inimigosAtivos() {
+    return this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)
+  }
+
   // Quem anda neste quadro: o grupo e os mobs acordados
   andantes() {
-    return [...this.grupo, ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo)]
+    return [...this.grupo, ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)]
   }
 
   // Os obstáculos na caixa que envolve todos os corpos dados (com folga)
@@ -1511,6 +1545,8 @@ export default class CenaArena extends Phaser.Scene {
 
   adicionarProjetil(projetil) {
     this.projeteis.push(projetil)
+    // Parte 26: o teto de tiros e poderes ao mesmo tempo (o mais velho some)
+    while (this.projeteis.length > mundo.desempenho.maximoDeProjeteis) this.projeteis.shift().destruir()
   }
 
   // Quem os ataques do grupo acertam: os inimigos vivos e o boneco
