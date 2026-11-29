@@ -1290,3 +1290,41 @@ ARTE-COMANDOS-64: importar um bloco pixel-matrix por vez no Ateliê e comparar c
 **PA-08 · NPC criado fala**
 - Fazer: crie um NPC (comportamento "parado com fala") com uma descrição, aprove e comece uma partida.
 - Deve acontecer: o NPC fica parado perto da entrada da Floresta e mostra a descrição num balão quando o grupo chega perto.
+
+## PB. A Floresta do mapa do mundo, escala e armas, Caravana, desempenho e o duelo (Partes 23 a 27, 11/2026)
+
+**PB-01 · O formato e a direção da Floresta**
+- Fazer: comece uma partida no início da Floresta e aperte Tab.
+- Deve acontecer: o mapa em papel tem o mesmo formato da Floresta do mapa de seleção; a cadeia de montanhas em cinza em cima à direita; o mar em volta; o "você está aqui" colado às montanhas. O interior só aparece onde o grupo passou.
+
+**PB-02 · As montanhas são parede**
+- Fazer: ande para cima e para a direita a partir do começo.
+- Deve acontecer: os picos das montanhas em pixel art; o Líder para na encosta, sem atravessar e sem ser teletransportado.
+
+**PB-03 · Rios, pontes e cachoeiras**
+- Fazer: ande em diagonal para baixo e para a esquerda até um rio; procure a ponte; siga o rio até a borda.
+- Deve acontecer: a água não deixa passar; a ponte (mesmo num rio torto) deixa; na borda, o rio cai em cachoeira no mar; no mar, ilhotas com árvores.
+
+**PB-04 · O jogo mais perto (escala) e o grupo na tela**
+- Fazer: encha o grupo e ande pela Floresta.
+- Deve acontecer: tudo 2,4 vezes maior que antes (personagens, árvores, mobs), com os pixels nítidos; o grupo inteiro cabe na tela; o HUD não cobre o grupo; os números de dano e as barras de vida do tamanho de antes.
+
+**PB-05 · As armas**
+- Fazer: jogue de Tanque e mexa o mouse em volta dele; troque para o Arqueiro e para o Guerreiro e ataque.
+- Deve acontecer: o escudo gira em volta do Tanque seguindo o mouse, na frente da mão, com uma fatia transparente na frente (o arco defendido); o arco do Arqueiro aponta para o mouse em volta do corpo (mirando para cima, fica atrás); a espada do Guerreiro desce no golpe; tudo em passos "travadinhos".
+
+**PB-06 · A Caravana com o cocheiro**
+- Fazer: com um convidado novo, abra a Floresta; leia o cocheiro; tente uma parada paga; jogue até descobrir a Clareira da Entrada e volte à Caravana.
+- Deve acontecer: Seu Tobias se apresenta na primeira vez; o mapa mostra as paradas, com cadeado nas que o grupo ainda não conhece ("Você ainda não esteve lá"); depois de passar pela Clareira, ela fica liberada (com o preço); escolhida, a carroça leva o grupo pela estrada (um clique pula) e o grupo desce.
+
+**PB-07 · Todos os mobs juntos (dev)**
+- Fazer: no `npm run dev`, junte todos os mobs perto do grupo (o roteiro `npm run testar:desempenho` faz isso).
+- Deve acontecer: o jogo não trava (o FPS pode cair, a tela continua respondendo); só os mais perto atacam; com o jogo lento por alguns segundos, o Modo leve liga sozinho (sem sombras, sem enfeites no chão, água parada).
+
+**PB-08 · O duelo no teclado**
+- Fazer: no Mapa, clique nas espadas cruzadas do Planalto. Jogador 1: A, D, W, S e F; Jogador 2: as setas e L. Faça dois toques para um lado, segure para trás, segure o poder e solte.
+- Deve acontecer: a contagem e a luta 8-bit, de lado; o dash; a defesa segura o poder normal; o poder carregado quebra a defesa e atordoa; dois poderes que se encontram somem; quem zera a vida perde a rodada; quem ganha 2 vence, com "Jogar de novo" e "Voltar ao Mapa". Não dá XP nem ouro.
+
+**PB-09 · O duelo no celular e de noite**
+- Fazer: no celular deitado, abra o duelo com outra pessoa; depois troque o tema para escuro.
+- Deve acontecer: um joystick e um botão de poder de cada lado, cada jogador com o seu; de noite, o céu estrelado e a lua.

@@ -74,6 +74,7 @@ const casosDeUso = {
   UC50: 'Entrar como dev',
   UC54: 'Publicar balanceamento',
   UC55: 'Criar conteúdo',
+  UC57: 'Jogar o duelo para 2 jogadores',
 }
 
 const clicar = (texto, comeco = false, seletor = 'button') =>
@@ -309,13 +310,34 @@ try {
     await print(`minijogo-${id}-jogando`, { uc: 'UC43', rf: 'RF54', tela: `Minijogo ${lugar === 'Fazenda' ? 'da' : 'do'} ${lugar === 'Mina' ? 'Mina' : lugar}: jogando` })
     await irPara('mapa')
   }
+  // Parte 27: o duelo para 2 jogadores (o Jogador 1 carrega o poder, o Jogador 2 pula)
+  if (await aba.avaliar(`!!document.querySelector('[data-lugar="duelo"]')`)) {
+    await aba.avaliar(`(document.querySelector('[data-lugar="duelo"]').click(), true)`)
+    await pausa(1700)
+    const tecla = (code, tipo) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('${tipo}', { code: '${code}', bubbles: true })), true)`)
+    await tecla('KeyD', 'keydown')
+    await pausa(300)
+    await tecla('KeyD', 'keyup')
+    await tecla('KeyF', 'keydown')
+    await pausa(800)
+    await tecla('KeyF', 'keyup')
+    await tecla('ArrowUp', 'keydown')
+    await pausa(160)
+    await print('duelo', { uc: 'UC57', rf: 'RF76', tela: 'Duelo para 2 jogadores' })
+    await tecla('ArrowUp', 'keyup')
+    await irPara('mapa')
+  }
 
   // ---------- A partida ----------
   // A Caravana (Parte 7), pelo caminho de verdade (depois de escolher a Floresta)
   await passo('Floresta')
   await aba.esperarTela('Caravana')
-  await print('caravana', { uc: 'UC44', rf: 'RF56' })
-  await aba.passarPelaCaravana()
+  await print('caravana', { uc: 'UC44', rf: 'RF56, RF75' })
+  // Parte 25: a cena da viagem da carroça
+  await passo('Começar no início')
+  await pausa(1400)
+  await print('caravana-viagem', { uc: 'UC44', rf: 'RF75', tela: 'Caravana: a viagem da carroça' })
+  await aba.esperarTela('Preparação', 10000)
   // Duas poções na mochila da partida (a grade da direita e a da partida, com Tab)
   for (let i = 0; i < 2; i++) {
     await aba.avaliar(`(() => { [...document.querySelectorAll('.mochila-da-preparacao button.slot')].find((b) => (b.getAttribute('aria-label') ?? '').startsWith('Poção de vida'))?.click(); return true })()`)

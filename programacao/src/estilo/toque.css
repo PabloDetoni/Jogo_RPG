@@ -600,3 +600,21 @@ html[data-toque] body {
 .moldura[data-toque] .placa-do-lugar {
   padding: 2px 8px;
 }
+
+/* Parte 25: a Caravana com o cocheiro no toque: o bloco dele rola por dentro e o retrato fica menor */
+[data-toque] .caravana-cocheiro {
+  width: 28cqw;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+[data-toque] .caravana-cocheiro .npc-pixel {
+  width: 9cqw;
+  height: auto;
+}
+.moldura[data-toque] .area.caravana {
+  width: 58cqw;
+  max-width: 58cqw;
+}
+.moldura[data-toque] .area.caravana .caravana-mapa-e-paradas {
+  width: 100%;
+}

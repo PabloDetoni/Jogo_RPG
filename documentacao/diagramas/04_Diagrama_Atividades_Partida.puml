@@ -22,7 +22,7 @@ repeat
       :Recursos na Mochila do Reino e XP dividido\nentre os personagens permanentes (não é partida);
       :Voltar ao Mapa;
     case (Floresta)
-      :Caravana: escolher onde começar\n(o início de graça ou uma zona neutra paga;\nver o diagrama 06);
+      :Caravana: o cocheiro e o mapa das paradas\n(o início de graça ou uma zona segura já descoberta, paga;\na viagem da carroça; ver o diagrama 06);
       :Preparação: escolher o Líder (um personagem permanente)\ne o que levar da Mochila do Reino (pelo peso);
       switch (Na Preparação?)
       case (Voltar)
@@ -32,7 +32,7 @@ repeat
       endswitch
     endswitch
   repeat while (A partida começou?) is (não) not (sim)
-  :Tela de carregamento e a Floresta reiniciada\n(o grupo nasce na parada escolhida, sem mob perto);
+  :Tela de carregamento e a Floresta reiniciada\n(o recorte do mapa do mundo: o começo ao pé das montanhas;\no grupo nasce na parada escolhida, sem mob perto);
   repeat
     :Jogo em andamento: andar (WASD), mirar e atacar (mouse),\nhabilidade (1), esquiva do Líder (Espaço);
     note right
