@@ -65,6 +65,9 @@ export default function Partida() {
   const [leveSozinho, setLeveSozinho] = useState(false)
   const leve = modoLeveAtivo({ opcao: opcaoDoModoLeve, ligouSozinho: leveSozinho })
   useEffect(() => ponte.definirModoLeve(leve), [ponte, leve])
+  // Parte 20: o tema escuro é noite também na partida (a cena escurece devagar)
+  const noite = estado.preferencias.tema === 'escuro'
+  useEffect(() => ponte.definirNoite(noite), [ponte, noite])
   const amostrasDoFps = useRef([])
   // (no computador o automático nunca liga: lá o jogo fica igual ao de sempre)
   const medindo = toque && opcaoDoModoLeve === 'automatico' && !leveSozinho && Boolean(situacao)

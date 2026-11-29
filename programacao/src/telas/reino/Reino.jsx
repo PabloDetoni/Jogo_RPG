@@ -5,6 +5,8 @@ import Tela from '../../componentes/Tela.jsx'
 import CamadaAnimada from '../../componentes/cenario/CamadaAnimada.jsx'
 import { useReduzirMovimento } from '../../componentes/cenario/useReduzirMovimento.js'
 import CenaEmCamadas from '../../componentes/cenario/CenaEmCamadas.jsx'
+import Noite from '../../componentes/cenario/Noite.jsx'
+import { luzesDoReino } from '../../dados/noite.js'
 import { estiloNaImagem, pontoEmPorcentagem } from '../../componentes/cenario/naImagem.js'
 import SimboloDaPlaca from '../../componentes/cenario/SimboloDaPlaca.jsx'
 import { desenharReinoAtras, desenharReinoFrente, imagensDaFrenteDoReino, imagensDoReino, prepararReino, prepararReinoFrente } from '../../componentes/cenario/desenhoDoReino.js'
@@ -124,7 +126,14 @@ export default function Reino() {
         className={`cena-do-reino${ligada ? ' cena-animada' : ''}`}
         estilo={{ '--volta-das-pas': `${60 / animacoesDoCenario.pasDoMoinho.voltasPorMinuto}s` }}
         atras={fundo && <CamadaAnimada imagem={pos.imagem} imagens={imagensDoReino} preparar={prepararReino} desenhar={desenharReinoAtras} ligada={ligada} className="camada-de-tras" />}
-        frente={fundo && <CamadaAnimada imagem={pos.imagem} imagens={imagensDaFrenteDoReino} preparar={prepararReinoFrente} desenhar={desenharReinoFrente} ligada={ligada} className="camada-da-frente" />}
+        frente={
+          fundo && (
+            <>
+              <CamadaAnimada imagem={pos.imagem} imagens={imagensDaFrenteDoReino} preparar={prepararReinoFrente} desenhar={desenharReinoFrente} ligada={ligada} className="camada-da-frente" />
+              {estado.preferencias.tema === 'escuro' && <Noite imagem={pos.imagem} luzes={luzesDoReino} />}
+            </>
+          )
+        }
       >
         {Object.keys(pos.placas).map((id) => (
           <PlacaDoReino key={id} id={id} acesa={emFoco === id} aoAbrir={abrir[id]} aoFocar={setEmFoco} />

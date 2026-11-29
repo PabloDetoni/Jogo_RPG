@@ -12,6 +12,7 @@ export function criarPonte() {
   let pausado = false
   let toque = false
   let modoLeve = false
+  let noite = false // Parte 20: o tema escuro é noite também na partida
   let ferramentasDeDev = Boolean(import.meta.env?.DEV) // Parte 15: também a equipe no modo dev
 
   function avisar(evento, dados) {
@@ -46,6 +47,12 @@ export function criarPonte() {
     },
     definirModoLeve(valor) {
       modoLeve = Boolean(valor)
+    },
+    get noite() {
+      return noite
+    },
+    definirNoite(valor) {
+      noite = Boolean(valor)
     },
     get ferramentasDeDev() {
       return ferramentasDeDev
