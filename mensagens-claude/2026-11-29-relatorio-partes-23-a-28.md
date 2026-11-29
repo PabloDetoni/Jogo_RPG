@@ -151,12 +151,11 @@ Abra https://jogo-rpg-six.vercel.app.
 ## 7. Pendências
 
 **Comigo:**
-- Repetir o `testar:administracao -- --tela` quando a conta do dono estiver livre.
+- Nada: o `testar:administracao -- --tela` passou inteiro (61/61), depois de eu corrigir duas conferências do próprio roteiro.
 
 **Com você (Pablo):**
-1. Deixar a conta do dono fechada por uns minutos, para eu repetir o teste da tela da Administração.
-2. Passar a [lista final](../documentacao/Lista_final_da_entrega.md) com o grupo.
-3. Se quiser, trocar os desenhos do Arqueiro e do Sacerdote (virados para a direita): é só substituir os arquivos em `programacao/src/assets/arte/herois`.
+1. Passar a [lista final](../documentacao/Lista_final_da_entrega.md) com o grupo.
+2. Se quiser, trocar os desenhos do Arqueiro e do Sacerdote (virados para a direita): é só substituir os arquivos em `programacao/src/assets/arte/herois`.
 
 **Com o grupo:**
 - Ver a página das Partes 23 a 28.

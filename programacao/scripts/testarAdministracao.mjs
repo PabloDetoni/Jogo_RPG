@@ -187,7 +187,8 @@ async function pelaTela() {
     await aba.esperar(`!!document.querySelector('.tela-reino')`, 'o Reino', 15000)
     await pausa(800)
     conferir('no modo dev, o selo "MODO DEV" aparece', await aba.avaliar(`document.body.innerText.includes('MODO DEV')`))
-    conferir('e o Reino tem o botão da Administração', await aba.clicar('⚙ Administração', false))
+    // o clicar lança erro se não acha o botão (não devolve nada)
+    conferir('e o Reino tem o botão da Administração', await aba.clicar('⚙ Administração', false).then(() => true, () => false))
     await aba.esperar(`!!document.querySelector('.administracao [role=tab]')`, 'a Administração', 15000)
     for (const nome of ['Painel', 'Jogadores', 'Equipe', 'Balanceamento', 'Criação', 'Pendências', 'Imagens e sons', 'Testes']) {
       await aba.avaliar(`([...document.querySelectorAll('[role=tab]')].find((t) => t.textContent.trim() === ${JSON.stringify(nome)})?.click(), true)`)
@@ -201,11 +202,16 @@ async function pelaTela() {
     // sai do modo dev e da conta (a sessão do dono fica livre)
     await aba.clicar('Voltar ao Reino')
     await pausa(500)
-    await aba.avaliar(`(document.querySelector('.botao-do-canto, [aria-label="Configurações"]') && [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Configurações'))?.click(), true)`)
-    await pausa(500)
+    await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.includes('Configurações'))?.click(), true)`)
+    await aba.esperar(`[...document.querySelectorAll('[role=switch]')].some((b) => b.textContent.trim().startsWith('Modo dev'))`, 'o interruptor do modo dev', 8000).catch(() => {})
     await aba.avaliar(`([...document.querySelectorAll('[role=switch]')].find((b) => b.textContent.startsWith('Modo dev'))?.click(), true)`)
     await pausa(800)
-    conferir('desligar o modo dev tira o selo', !(await aba.avaliar(`document.body.innerText.includes('MODO DEV')`)))
+    const semSelo = !(await aba.avaliar(`document.body.innerText.includes('MODO DEV')`))
+    if (!semSelo) {
+      await aba.print('erro-modo-dev')
+      console.log(`  (interruptores: ${await aba.avaliar(`[...document.querySelectorAll('[role=switch]')].map((b) => b.textContent.trim()).join(' | ')`)}; tela: ${await aba.avaliar(`document.querySelector('.tela .titulo')?.textContent`)})`)
+    }
+    conferir('desligar o modo dev tira o selo', semSelo)
     await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Sair da conta'))?.click(), true)`)
     await pausa(1500)
   } finally {
