@@ -4,7 +4,7 @@ Escrito para: o Pablo (o técnico) e, na seção 11, o grupo (Uener e Lucas).
 
 ## 1. Resumo
 
-As seis partes da mensagem de 29/11 estão feitas e publicadas em https://jogo-rpg-six.vercel.app (último commit no `main`: COMMIT_FINAL):
+As seis partes da mensagem de 29/11 estão feitas e publicadas em https://jogo-rpg-six.vercel.app (último commit no `main`: `c5dad5d`):
 - **23, a Floresta:** tem o formato do mapa do mundo, começa ao pé das montanhas e vai em diagonal até o mar. O mapa grande é um papel.
 - **24, escala e armas:** o jogo ficou 2,4 vezes mais perto. O escudo e o arco giram com a mira e a espada desce no golpe.
 - **25, a Caravana:** tem o cocheiro, o mapa das paradas e a viagem da carroça.
@@ -20,7 +20,7 @@ As pendências da mensagem também foram fechadas:
 
 Uma coisa ficou para depois: a parte da tela da Administração deu "Conta em uso" de novo, porque a conta do dono estava aberta em outro lugar.
 
-Página do grupo: PAGINA (privada; para mostrar ao grupo, use o botão Share).
+Página do grupo: https://claude.ai/artifact/LmJnoQih3vqgXXJPjLdQun (privada; para mostrar ao grupo, use o botão Share).
 
 ## 2. Onde o projeto está
 
@@ -111,7 +111,7 @@ Página do grupo: PAGINA (privada; para mostrar ao grupo, use o botão Share).
 | Criações | 11/11 (e 7/7 com o banco) |
 | Arena | 181/191: o Edge escondido roda a 13 FPS no roteiro longo e as conferências de tempo falham, como desde a Parte 14 |
 | Protótipos | 62 no claro, 62 no escuro e 63 no celular, nada cortado nem pequeno (com o duelo, a viagem da Caravana e o mapa grande com a Floresta inteira) |
-| Site | RESULTADO_SITE |
+| Site | configuração ok (o endereço principal com o último main, `c5dad5d`), celular no site 174/174, contas no site 54/54 |
 
 ## 5. Teste visual para o Pablo
 
@@ -197,6 +197,6 @@ Abra https://jogo-rpg-six.vercel.app.
 **A especificação do professor, item por item:** o documento "A especificação do professor" diz onde cada item está no jogo e como conferir, inclusive os extras e o celular.
 
 **O que vocês precisam fazer:**
-1. Ver a página (o Pablo compartilha): PAGINA.
+1. Ver a página (o Pablo compartilha): https://claude.ai/artifact/LmJnoQih3vqgXXJPjLdQun.
 2. Uener: revisar as falas do cocheiro (estão marcadas como provisórias).
 3. Antes de 03/12, passar juntos a lista "O que conferir antes de entregar".
