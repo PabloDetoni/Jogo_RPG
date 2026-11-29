@@ -1346,7 +1346,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 - Deve acontecer: para a esquerda, cada arma é o espelho da direita (a ponta da espada e a pedra do cajado para a esquerda), nunca de ponta-cabeça; o escudo gira em volta do Tanque sempre em pé (só inclina um pouco); o arco fica na frente do corpo mesmo mirando para cima; a aljava vai nas costas, na diagonal, com as penas por cima do ombro.
 
 **PC-04 · A justa no teclado**
-- Fazer: no Mapa, clique no estandarte "Justa — 2 jogadores" do Planalto; leia as teclas e clique em "Começar a justa". Jogador 1: W A S D, E e R; Jogador 2: as setas, o Ctrl e o Shift da direita (ou o 1 e o 2 do teclado numérico). Joguem algumas rodadas.
+- Fazer: no Mapa, clique no estandarte "Justa — 2 jogadores" do Planalto; leia as teclas e clique em "Começar a justa". Jogador 1: W A S D, E e R; Jogador 2: as setas, o ponto (ataca) e a tecla depois dele (defende: ";" no ABNT2, "/" no americano); também o Ctrl e o Shift da direita e o 1 e o 2 do teclado numérico. Joguem algumas rodadas.
 - Deve acontecer: a contagem 3, 2, 1; as notas caem nas 4 pistas de cada um e acertar na linha soma força (bem no meio, soma mais); "escolhido ✓" sem dizer o quê; no fim da rodada, os cavaleiros correm, se chocam e a escolha aparece; ataque contra ataque tira dos dois; defesa contra defesa não tira; o ataque mais forte quebra a defesa (com o "crec"); a cada rodada as notas caem mais rápido; quem zera a vida vence, com "Jogar de novo" e "Voltar". Não dá XP nem ouro.
 
 **PC-05 · A justa no celular**
@@ -1356,3 +1356,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 **PC-06 · O conversor de arte (para depois da entrega)**
 - Fazer: em `programacao/`, rode `npm run converter:arte -- --testar`; depois `npm run converter:arte -- <uma imagem do ChatGPT>.png --tamanho 32 --nome teste`.
 - Deve acontecer: o teste diz "tudo certo" (os dois exemplos voltam ao desenho e os 11 desenhos do Pablo saem idênticos); a imagem vira `teste.atelie.json`, `teste.png`, a prévia 8× e o lado a lado em `documentacao/arte-personagens/`, e o `.atelie.json` abre no Ateliê.
+
+**PC-07 · O Jogador 2 ataca num notebook (Parte 33)**
+- Fazer: num notebook sem Ctrl direito nem teclado numérico, abra a justa; o Jogador 2 aperta o ponto (.) durante a rodada; na rodada seguinte, a tecla depois do ponto (";" no teclado brasileiro).
+- Deve acontecer: "escolhido ✓" do lado do Jogador 2; no choque, "Atacou" com o ponto e "Defendeu" com a tecla depois dele.

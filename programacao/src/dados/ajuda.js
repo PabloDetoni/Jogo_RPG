@@ -108,7 +108,7 @@ export const ajudaDasTelas = {
   ],
   justa: [
     'A justa para 2 jogadores no mesmo aparelho (o multiplayer local): dois cavaleiros, um em cada ponta da arena. A cada rodada as notas caem no ritmo; cada acerto na linha soma força (bem no meio, um acerto perfeito, soma mais). Errar não tira força, só quebra a sequência.',
-    'Jogador 1: as pistas W A S D, E ataca e R defende. Jogador 2: as setas, o Ctrl direito ataca e o Shift direito defende (ou o 1 e o 2 do teclado numérico). No celular, cada um toca as pistas da sua metade e os botões Atacar e Defender.',
+    'Jogador 1: as pistas W A S D, E ataca e R defende. Jogador 2: as setas, o ponto (.) ataca e a tecla depois dele (; no teclado brasileiro, / no americano) defende (também valem o Ctrl e o Shift da direita e o 1 e o 2 do teclado numérico). No celular, cada um toca as pistas da sua metade e os botões Atacar e Defender.',
     'Atacar ou defender: aperte quantas vezes quiser durante a rodada; vale a última, e ela fica escondida até o choque. Sem escolher, você defende.',
     'No choque: ataque contra ataque, os dois levam a força do outro; defesa contra defesa, nada; ataque contra defesa, o ataque com mais força quebra a defesa e tira a diferença (com menos ou a mesma força, a defesa segura). A cada rodada as notas caem mais rápido. Quem zerar a vida do outro vence.',
     'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',

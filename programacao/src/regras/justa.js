@@ -6,7 +6,7 @@
 // sequência) → a investida (os cavaleiros correm um contra o outro) → o choque (a escolha de cada um aparece e a vida
 // cai) → a volta para as pontas. A cada rodada as notas caem mais rápido e mais seguidas. Quem zerar a vida do outro
 // vence; os dois juntos, empate.
-import { justa as padrao } from '../dados/justa.js'
+import { escolhasDaJusta, justa as padrao, pistasDaJusta } from '../dados/justa.js'
 
 export const ESCOLHA_PADRAO = 'defender' // quem não apertou nada defende
 export const PISTAS = 4
@@ -218,4 +218,16 @@ export function xDaPista(jogador, pista, tela) {
 export function yDaNota(nota, agora, queda, tela) {
   const { alto, linha } = tela.pistas
   return linha - ((nota.em - agora) / queda) * (linha - alto)
+}
+
+// O que uma tecla faz na justa (KeyboardEvent.code, o lugar da tecla): { jogador, pista } para as pistas, { jogador,
+// escolha } para atacar e defender, { comecar: true } para o Enter e o Espaço; null para as outras
+export function oQueATeclaFaz(code) {
+  for (const [jogador, pistas] of pistasDaJusta.entries()) {
+    const pista = pistas.findIndex((p) => p.tecla === code)
+    if (pista >= 0) return { jogador, pista }
+  }
+  if (escolhasDaJusta[code]) return { jogador: escolhasDaJusta[code][0], escolha: escolhasDaJusta[code][1] }
+  if (code === 'Enter' || code === 'Space') return { comecar: true }
+  return null
 }
