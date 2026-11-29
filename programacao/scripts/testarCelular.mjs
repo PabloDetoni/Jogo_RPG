@@ -226,6 +226,8 @@ async function jogarNoAparelho(aparelho, primeiro) {
   conferir('na partida aparecem o joystick, o ataque, as 3 habilidades, a esquiva e os botões do alto', controles.joystick && controles.ataque && controles.habilidades === 3 && controles.esquiva && controles.doTopo.join(',') === 'Mochila,Mapa,Pausa,Mais', controles)
   conferir('nenhum botão de toque menor que 44 px', controles.menor >= 44, controles.menor)
   conferir('a barra de ações do computador dá lugar aos botões de toque', controles.barraDoComputador === 'none', controles.barraDoComputador)
+  // Desde a Parte 15, a barra de teste vai no código do site, mas só aparece para a equipe no modo dev: o convidado nunca a vê
+  if (PUBLICADO) conferir('no site, o convidado não vê a barra de teste', !(await aba.avaliar(`!!document.querySelector('.barra-de-teste')`)))
   await telaInteira('Partida')
   await aba.print(`${prefixo}-06-partida`)
 

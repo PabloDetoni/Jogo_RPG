@@ -208,12 +208,14 @@ async function conferirSite(endereco, nome) {
   if (codigo.includes(URL_DO_SUPABASE) && codigo.includes(CHAVE)) ok(`${nome}: as variáveis do Supabase estão certas (as mesmas do .env.local)`)
   else if (codigo.includes('.supabase.co')) falta(`${nome}: as variáveis do Supabase são diferentes das do .env.local`, 'Vercel → Settings → Environment Variables: confira os dois valores e faça Redeploy')
   else falta(`${nome}: faltam as variáveis do Supabase`, 'Vercel → Settings → Environment Variables: VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY (marcadas para Production), depois Redeploy')
-  if (codigo.includes('Invencível vale só')) falta(`${nome} mostra a barra de teste`, 'me avise: no jogo publicado ela não deveria existir')
-  else ok(`${nome} não tem a barra de teste nem o painel DEV`)
-  // Parte 1 (21/11, RF61): a super velocidade e o teletransporte só existem no npm run dev
-  const opcoesDeDev = ['Opções de desenvolvedor: teletransporte e super velocidade', 'Super velocidade', 'minimapa-clicavel', 'teclaDeTeletransporte'].filter((marca) => codigo.includes(marca))
-  if (opcoesDeDev.length > 0) falta(`${nome} tem as opções de desenvolvedor (${opcoesDeDev.join(', ')})`, 'me avise: a super velocidade e o teletransporte não deveriam existir no jogo publicado')
-  else ok(`${nome} não tem a super velocidade nem o teletransporte`)
+  // Desde a Parte 15 (RF61 e a Administração), a barra de teste, a super velocidade e o teletransporte vão no código do site
+  // de propósito, mas só ligam para a equipe no modo dev (ferramentasDeDevLigadas, com teste). O que importa aqui é o painel
+  // DEV (só no npm run dev) não estar no site; que o convidado não vê a barra, o testar:celular:publicado confere.
+  if (codigo.includes('painel-dev-mini')) falta(`${nome} tem o painel DEV`, 'me avise: no jogo publicado ele não deveria existir')
+  else ok(`${nome} não tem o painel DEV`)
+  const opcoesDeDev = ['Invencível vale só', 'Super velocidade', 'minimapa-clicavel'].filter((marca) => codigo.includes(marca))
+  if (opcoesDeDev.length > 0) ok(`${nome}: a barra de teste e as opções de dev estão no código só para a equipe no modo dev (Parte 15)`)
+  else aviso(`${nome}: a barra de teste não está no código`, 'a equipe no modo dev não vai ter as ferramentas no site: me avise')
 }
 await conferirSite(VERCEL, 'o endereço principal')
 

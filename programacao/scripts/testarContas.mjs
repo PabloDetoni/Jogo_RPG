@@ -364,7 +364,13 @@ async function terminarComVitoria(aba) {
   if (!PUBLICADO) return aba.clicar('Vitória')
   await aba.aFrente()
   await aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('keydown', { key: 'q', code: 'KeyQ', bubbles: true })), true)`)
-  await aba.esperarTela('Resumo', 30000)
+  try {
+    await aba.esperarTela('Resumo', 30000)
+  } catch (erro) {
+    await aba.print('erro-sem-resumo').catch(() => {})
+    console.log(`  (a tela: ${(await aba.texto().catch(() => '')).slice(0, 300).replace(/\s+/g, ' ')})`)
+    throw erro
+  }
 }
 
 async function abrirConfiguracoes(aba) {
@@ -420,7 +426,9 @@ try {
   conferir('sem login não há "Minhas partidas" nem Conquistas', !(await aba1.temBotao('Minhas partidas')) && !(await aba1.temBotao('Conquistas')))
   await aba1.print('01-ranking-sem-login')
   const linhas = (await anonimo.rpc('ranking', { p_aba: 'melhoresPontuacoes' })).data ?? []
-  conferir('o ranking público só tem posição, apelido e números', linhas.every((linha) => Object.keys(linha).sort().join() === 'apelido,desempate,posicao,valor'), linhas[0])
+  // Desde o SQL 006 (Parte 15), a linha traz também o título e a marca ADM da equipe (o Salão mostra os dois)
+  const camposPermitidos = new Set(['apelido', 'desempate', 'posicao', 'valor', 'titulo', 'adm'])
+  conferir('o ranking público só tem posição, apelido, números e o título da equipe', linhas.every((linha) => ['apelido', 'posicao', 'valor'].every((c) => c in linha) && Object.keys(linha).every((c) => camposPermitidos.has(c))), linhas[0])
   const semLogin = {
     perfis: (await anonimo.from('perfis').select('*')).data?.length ?? 0,
     saves: (await anonimo.from('saves').select('*')).data?.length ?? 0,
