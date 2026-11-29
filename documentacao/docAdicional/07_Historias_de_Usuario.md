@@ -511,12 +511,14 @@ Critérios de aceite:
 - O Ateliê Pixel RPG abre dentro da aba Criação; o PNG baixado dele vai no campo da imagem.
 - Cada criação tem nome, descrição livre, campos de jogo e o efeito de uma lista pronta (ou "precisa de programação").
 - Na Pendência: aprovar e publicar (item e equipamento com efeito da lista entram no catálogo e no Mercado), pedir mudança, recusar ou mandar para o Claude.
+- Parte 21: o mob e o NPC escolhem o corpo (humanoide, quadrúpede ou amorfo, com a animação de cada um) e o comportamento da lista pronta; aprovado, o mob nasce na região escolhida com os números e o desenho, e o NPC fica perto da entrada e fala quando o grupo chega perto, sem programar.
 - Requisitos atendidos: RF67.
 
 ## Alterações do projeto
 
 Decisões tomadas durante a programação (outubro de 2026). Os critérios acima já estão com o texto novo:
 
+- **Partes 18 a 21 (28/11):** a HU54 ganhou o corpo e o comportamento (o mob e o NPC criados entram sozinhos); a HU14 ganhou o dia e a noite pelo tema; a HU27 e a HU31 passam pela Floresta em leque (mundo aberto, rios com pontes, penhascos); a HU31 mostra os heróis do Pablo e os mobs em pixel art.
 - **HU48 a HU54 (Parte 15, 28/11):** a Área do Desenvolvedor virou a Administração (feita), com os papéis de dono e ADM; HU48 e HU49 mudaram de texto; HU50 a HU54 são novas.
 - **Parte 16 (28/11):** teclas novas na HU31 e na HU36: Tab abre o mapa grande; a mochila é a tecla das aspas (em cima do Tab) ou I; as setas também andam; a tecla M deixou de ser o mudo (fica nas Configurações e no botão do HUD).
 
