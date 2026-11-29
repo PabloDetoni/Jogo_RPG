@@ -368,6 +368,7 @@ async function terminarComVitoria(aba) {
     await aba.esperarTela('Resumo', 30000)
   } catch (erro) {
     await aba.print('erro-sem-resumo').catch(() => {})
+    console.log(`  (a aba: ${JSON.stringify(await aba.avaliar(`({ visivel: document.visibilityState, foco: document.hasFocus(), erros: (window.__erros ?? []).slice(-5), pausa: !!document.querySelector('.menu-de-pausa, [aria-label="Pausa"]'), dialogos: [...document.querySelectorAll('[role=dialog]')].map((d) => d.getAttribute('aria-label')) })`).catch(() => null))})`)
     console.log(`  (a tela: ${(await aba.texto().catch(() => '')).slice(0, 300).replace(/\s+/g, ' ')})`)
     throw erro
   }
