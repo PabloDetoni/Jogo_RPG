@@ -34,6 +34,20 @@ function Cadeado() {
   )
 }
 
+// As espadas cruzadas do duelo (Parte 27), em pixels (SVG)
+function EspadasCruzadas() {
+  return (
+    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges">
+      <path d="M2 2h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z" fill="#dfe6f2" />
+      <path d="M10 2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1h1v-1h1v-1h1v-1h1v-1h1v-1h1z" fill="#dfe6f2" />
+      <rect x="2" y="8" width="2" height="2" fill="#8a5a2b" />
+      <rect x="8" y="8" width="2" height="2" fill="#8a5a2b" />
+      <rect x="1" y="9" width="1" height="2" fill="#3a2a12" />
+      <rect x="10" y="9" width="1" height="2" fill="#3a2a12" />
+    </svg>
+  )
+}
+
 // Mapa em ovo (RF30). Em camadas com as peças do Pablo (21/10): o oceano (com ondas), os 4 biomas, o chão do Planalto
 // e o anel de montanhas (enfeites) e, por cima, os lugares do Planalto. Cada lugar clica no formato do desenho dele e,
 // com o mouse em cima (ou o foco do teclado), ganha o contorno dourado e a placa com o nome. Tundra, Vulcânico e
@@ -91,6 +105,11 @@ export default function Mapa() {
           )
         }
       >
+        {/* Parte 27: o duelo para 2 jogadores (não gasta rodada do dia; sempre abre) */}
+        <button type="button" className="duelo-no-mapa" data-lugar="duelo" style={{ left: `${pontoEmPorcentagem(pos.duelo, pos.imagem).x}%`, top: `${pontoEmPorcentagem(pos.duelo, pos.imagem).y}%` }} onClick={() => acoes.irPara('duelo')} title="Duelo para 2 jogadores">
+          <EspadasCruzadas />
+          <span className="placa-do-duelo">Duelo · 2 jogadores</span>
+        </button>
         {lugares
           .filter((lugar) => lugar.clicavel !== false)
           .map((lugar) => (

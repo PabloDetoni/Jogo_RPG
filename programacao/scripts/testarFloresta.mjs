@@ -808,7 +808,7 @@ try {
   // Tanque (ajustes de 14/10): o escudo segura golpes e tiros de frente, mas o pisão é em área e atinge mesmo de frente
   await aba.clicar('Tanque')
   await pausa(300)
-  await cena(`(() => { c.lider.vida = c.lider.vidaMaxima; c.lider.fimDaImunidade = 0, c.lider.imunidades = null; c.boss.ultimoAtaque = null; c.lider.colocarEm(c.boss.x - 140, c.boss.y); return true })()`)
+  await cena(`(() => { c.lider.vida = c.lider.vidaMaxima; c.lider.fimDaImunidade = 0, c.lider.imunidades = null; c.boss.ultimoAtaque = null; c.lider.colocarEm(c.boss.x - 140, c.boss.y); c.cameras.main.centerOn(c.boss.x - 70, c.boss.y); return true })()`)
   // Mira no Boss: o escudo fica virado para ele
   const mira = await naTela(await cena(`c.boss.x`), await cena(`c.boss.y`))
   await aba.moverMouse(mira.x, mira.y)

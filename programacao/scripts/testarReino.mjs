@@ -251,6 +251,25 @@ try {
     const pelaFazenda = await aba.titulo()
     await passo('Voltar ao Mapa')
     await pausa(300)
+    // Parte 27: as espadas cruzadas abrem o duelo para 2 jogadores; as teclas dos dois jogadores andam com cada lutador
+    await aba.clicarNoElemento('[data-lugar="duelo"]')
+    await pausa(1800)
+    const noDuelo = await aba.titulo()
+    const tecla = (code, tipo) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('${tipo}', { code: '${code}', bubbles: true })), true)`)
+    const antesDasTeclas = await aba.avaliar(`window.__duelo?.estado().lutadores.map((l) => l.x) ?? null`)
+    await tecla('KeyD', 'keydown')
+    await tecla('ArrowLeft', 'keydown')
+    await pausa(500)
+    await tecla('KeyD', 'keyup')
+    await tecla('ArrowLeft', 'keyup')
+    const depoisDasTeclas = await aba.avaliar(`window.__duelo?.estado().lutadores.map((l) => l.x) ?? null`)
+    conferir(
+      `${tamanho}: as espadas do Mapa abrem o duelo; D anda com o Jogador 1 e ← com o Jogador 2 (o mesmo teclado)`,
+      noDuelo === 'Duelo' && antesDasTeclas && depoisDasTeclas[0] > antesDasTeclas[0] + 10 && depoisDasTeclas[1] < antesDasTeclas[1] - 10,
+      { noDuelo, antesDasTeclas, depoisDasTeclas },
+    )
+    await passo('Voltar ao Mapa')
+    await pausa(300)
     const pelaFloresta = await pontoNaTela(27, 70)
     await aba.clicarNaTela(pelaFloresta.x, pelaFloresta.y)
     await pausa(500)

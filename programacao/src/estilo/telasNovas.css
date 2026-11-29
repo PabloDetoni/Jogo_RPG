@@ -444,3 +444,238 @@
     animation: none;
   }
 }
+
+/* ---------- O duelo para 2 jogadores (Parte 27): o canvas 8-bit no meio, o placar em cima, as teclas embaixo ---------- */
+.duelo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+  padding-top: 7cqw;
+  box-sizing: border-box;
+  background: #10131f;
+}
+.duelo-placar {
+  width: 66cqw;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5cqw;
+  color: #fff;
+}
+.duelo-jogador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4cqw;
+  font-size: max(1.3cqw, var(--letra-minima, 0px));
+}
+.duelo-jogador-2 {
+  align-items: flex-end;
+  grid-column: 3;
+}
+.duelo-rodada {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  color: #ffe27a;
+  text-align: center;
+}
+.duelo-vida {
+  display: block;
+  width: 100%;
+  height: 1.4cqw;
+  min-height: 8px;
+  background: #2a2f45;
+  border: 2px solid #000;
+}
+.duelo-jogador-2 .duelo-vida {
+  display: flex;
+  justify-content: flex-end;
+}
+.duelo-vida span {
+  display: block;
+  height: 100%;
+}
+.duelo-rodadas {
+  display: flex;
+  gap: 0.4cqw;
+}
+.duelo-rodadas i {
+  width: 1cqw;
+  height: 1cqw;
+  min-width: 8px;
+  min-height: 8px;
+  border: 2px solid #ffe27a;
+  background: transparent;
+}
+.duelo-rodadas i.ganha {
+  background: #ffe27a;
+}
+.duelo-tela {
+  width: 66cqw;
+  aspect-ratio: 16 / 9;
+  max-height: 62cqh;
+  image-rendering: pixelated;
+  border: 3px solid #000;
+  touch-action: none;
+}
+.duelo-aviso {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 0.6cqw 1.6cqw;
+  background: rgb(16 19 31 / 0.85);
+  border: 2px solid #ffe27a;
+  color: #ffe27a;
+  font-size: max(2.4cqw, var(--letra-minima, 0px));
+  pointer-events: none;
+}
+.duelo-fim {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqw;
+  padding: 1.6cqw 2.4cqw;
+  background: #1c2230;
+  border: 3px solid #ffe27a;
+  color: #fff;
+  text-align: center;
+  font-size: max(1.2cqw, var(--letra-minima, 0px));
+}
+.duelo-fim strong {
+  color: #ffe27a;
+  font-size: max(2.2cqw, var(--letra-minima, 0px));
+}
+.duelo-fim-botoes {
+  display: flex;
+  gap: 1cqw;
+}
+.duelo-teclas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3cqw;
+  margin: 0;
+  color: #d8dcea;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+}
+.duelo-voltar {
+  position: absolute;
+  left: 2cqw;
+  bottom: 2cqw;
+}
+/* no toque: o canvas maior e um joystick com o botão de poder de cada lado (como os jogos de luta "stickman") */
+.duelo-no-toque .duelo-tela {
+  width: 70cqw;
+}
+.duelo-no-toque .duelo-voltar {
+  left: 50%;
+  translate: -50% 0;
+  bottom: 1cqw;
+}
+.duelo-controle {
+  position: absolute;
+  bottom: 0;
+  width: 30cqw;
+  height: 60cqh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 1.5cqw;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.duelo-controle-1 {
+  left: 0;
+}
+.duelo-controle-2 {
+  right: 0;
+  flex-direction: row-reverse;
+}
+.duelo-joystick-zona {
+  position: relative;
+  width: 18cqw;
+  height: 100%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.duelo-joystick {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  width: 7cqw;
+  height: 7cqw;
+  min-width: 44px;
+  min-height: 44px;
+  margin-left: -3.5cqw;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.25);
+  border: 3px solid rgb(255 255 255 / 0.6);
+  pointer-events: none;
+}
+.duelo-poder {
+  pointer-events: auto;
+  width: 8cqw;
+  height: 8cqw;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 50%;
+  border: 3px solid #000;
+  color: #fff;
+  font-weight: bold;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  touch-action: none;
+}
+/* o lugar do duelo no Mapa (Parte 27): espadas cruzadas em pixels, no gramado do Planalto */
+.duelo-no-mapa {
+  position: absolute;
+  translate: -50% -50%;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 2px solid #3a2a12;
+  border-radius: 50%;
+  background: #e8c27a;
+  box-shadow: 0 0.3cqw 0 rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  z-index: 3;
+}
+.duelo-no-mapa svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.duelo-no-mapa:hover,
+.duelo-no-mapa:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+.duelo-no-mapa .placa-do-duelo {
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 0.2cqw 0.6cqw;
+  background: #1c2230;
+  border: 2px solid #ffd54a;
+  color: #fff;
+  font-size: max(1cqw, var(--letra-minima, 0px));
+  opacity: 0;
+  pointer-events: none;
+}
+.duelo-no-mapa:hover .placa-do-duelo,
+.duelo-no-mapa:focus-visible .placa-do-duelo,
+[data-toque] .duelo-no-mapa .placa-do-duelo {
+  opacity: 1;
+}

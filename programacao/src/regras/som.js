@@ -12,7 +12,7 @@ export function volumesDasPreferencias({ musica, som, mudo, volumeMusica = 100, 
 // na Caravana e na Preparação; a leve nos minijogos; na partida, a da Floresta (exploração), a do combate (em combate)
 // e a do chefe (com ele por perto, mesmo em combate); a Derrota na cutscene; no Resumo, a fanfarra da vitória (Grande
 // Vitória e Vitória), a da derrota (continua a da cutscene, sem recomeçar) ou a calma (Retorno forçado)
-const musicasDasTelas = { mapa: 'aventura', pontoPartida: 'aventura', preparacao: 'aventura', fazenda: 'minijogo', mina: 'minijogo', lago: 'minijogo', cutsceneDerrota: 'derrota' }
+const musicasDasTelas = { mapa: 'aventura', pontoPartida: 'aventura', preparacao: 'aventura', fazenda: 'minijogo', mina: 'minijogo', lago: 'minijogo', duelo: 'combate', cutsceneDerrota: 'derrota' }
 export function musicaDaTela(tela, { bossPorPerto = false, emCombate = false, resultado = null } = {}) {
   if (tela === 'partida') return bossPorPerto ? 'boss' : emCombate ? 'combate' : 'floresta'
   if (tela === 'resumo') return resultado === 'grandeVitoria' || resultado === 'vitoria' ? 'vitoria' : resultado === 'derrota' ? 'derrota' : 'reino'
