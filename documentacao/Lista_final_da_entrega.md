@@ -1,0 +1,43 @@
+# O que conferir antes de entregar (03/12/2026)
+
+Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz onde olhar e o que deve aparecer.
+
+## No site (https://jogo-rpg-six.vercel.app)
+
+- [ ] A Tela inicial abre com a fogueira e os 5 heróis; trocar o tema nas Configurações troca entre dia e noite.
+- [ ] "Iniciar jogo" → "Jogar como convidado" → narrativa → escolher a classe → o Reino aparece.
+- [ ] Jogar → Floresta → Caravana → Preparação → "Começar partida": a Floresta em pixel art, com os heróis do Pablo.
+- [ ] Na partida: andar (W A S D ou setas), atacar (clique), Tab (mapa grande), aspas ou I (mochila), Q (voltar ao Reino).
+- [ ] Voltar ao Reino e ver o Resumo com o ouro, o XP e os itens.
+- [ ] Salão da Glória: o pódio e as Conquistas.
+- [ ] No celular (deitado): o joystick, o ataque e a mochila com o dedo.
+- [ ] Com uma conta: entrar, jogar uma partida e ver o ranking.
+- [ ] Com a conta da equipe: "Entrar como dev" → a Administração abre (depois dos SQL 006, 007 e 008).
+
+## No banco (Supabase)
+
+- [ ] Os SQL 001 a 008 rodados (o passo a passo diz quais faltam: [Supabase_passo_a_passo.md](Supabase_passo_a_passo.md)).
+- [ ] `npm run conferir:configuracao` sem nenhum "FALHOU".
+- [ ] `npm run conferir:equipe`: o dono, o Lucas e o Uener com o papel e o título certos.
+- [ ] As contas de teste (TesteB e TesteC) fora do ranking público.
+
+## Na documentação
+
+- [ ] O Conceito em PDF atualizado: [ideias/01_Conceito_do_Jogo.pdf](ideias/01_Conceito_do_Jogo.pdf).
+- [ ] Os diagramas (casos de uso e atividades) em [diagramas/](diagramas/).
+- [ ] Os protótipos (claro, escuro e celular) em [prototipos/](prototipos/README.md).
+- [ ] Requisitos, casos de uso, histórias e a matriz em [docAdicional/](docAdicional/).
+- [ ] O README da raiz com o link do jogo e o papel de cada um.
+
+## No código (programacao/)
+
+- [ ] `npm test`, `npm run lint` e `npm run build` sem erro.
+- [ ] Os roteiros do navegador (com o notebook na tomada): `testar:floresta`, `testar:reino`, `testar:celular`, `testar:botoes`, `testar:camadas`, `testar:som`, `testar:arte`, `testar:paredes`, `testar:criacoes` e `testar:contas`.
+- [ ] Nenhuma senha ou chave secreta no GitHub (só o `.env.example`, com os nomes).
+
+## Para depois da entrega (anotado, não feito)
+
+- O Reino refeito a partir da imagem antiga do Pablo.
+- O duelo 8-bit para 2 jogadores.
+- A Caravana com o cocheiro.
+- Os outros biomas (Deserto, Tundra e Vulcânico), o multiplayer e as habilidades que faltam nas árvores.

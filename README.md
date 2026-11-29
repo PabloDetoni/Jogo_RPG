@@ -1,14 +1,16 @@
 # Jogo RPG
 
-**Um RPG de fantasia em pixel art, visto de cima, para jogar no navegador do computador.** Você monta um grupo de até 5 heróis (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro), controla o Líder, explora a Floresta, derrota monstros e o chefe Ogro e volta ao Reino com o ouro para comprar, forjar e evoluir o grupo.
+**Um RPG de fantasia em pixel art, visto de cima, para jogar no navegador do computador, do celular ou do tablet (deitados).** Você monta um grupo de até 5 heróis (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro), controla o Líder, explora a Floresta (um leque em mundo aberto, com rios, pontes e penhascos sobre o mar), derrota monstros e o chefe Ogro e volta ao Reino com o ouro para comprar, forjar e evoluir o grupo.
 
 > O nome do jogo ainda vai ser escolhido pelo grupo; até lá, "Jogo RPG".
 
-**▶ Jogar agora: [jogo-rpg-six.vercel.app](https://jogo-rpg-six.vercel.app)** (computador, teclado e mouse)
+**▶ Jogar agora: [jogo-rpg-six.vercel.app](https://jogo-rpg-six.vercel.app)** (computador com teclado e mouse, ou celular e tablet deitados, com o toque; dá para instalar como app)
 
-| A partida na Floresta | O Reino |
+| A Tela inicial (de noite, no tema escuro) | A partida na Floresta |
 |---|---|
-| ![A partida: o grupo de 5 heróis lutando com a matilha do Lobo Alfa na Floresta](documentacao/prototipos/UC32_partida_com_mobs.png) | ![O Reino com a Guilda, o Mercado, a Forja, a Mochila, as Árvores e o botão Jogar](documentacao/prototipos/UC26_reino.png) |
+| ![A Tela inicial em pixel art: os 5 heróis em volta da fogueira, o Reino ao longe e o céu estrelado](documentacao/prototipos/escuro/UC10_tela_inicial.png) | ![A partida: o grupo de 5 heróis em pixel art lutando com a matilha do Lobo Alfa na Floresta](documentacao/prototipos/UC32_partida_com_mobs.png) |
+| **O Reino** | **O mapa grande da Floresta (Tab)** |
+| ![O Reino com a Guilda, o Mercado, a Forja, a Mochila, as Árvores e o botão Jogar](documentacao/prototipos/UC26_reino.png) | ![O mapa grande com o "você está aqui", o mar em volta e as regiões descobertas](documentacao/prototipos/UC31_mapa_grande.png) |
 
 ## Como jogar
 
@@ -17,22 +19,27 @@
 
 | Tecla | O que faz |
 |---|---|
-| W A S D | Andar |
+| W A S D ou as setas | Andar |
 | Mouse e clique | Mirar e atacar (o Arqueiro segura o clique para puxar o arco) |
 | Espaço | Esquivar (só o Líder) |
 | 1, 2, 3 | Habilidades |
 | E | Pegar o item do chão; na mochila, usar no Líder (R: no aliado que mais precisa) |
-| Tab | Abrir a mochila (o jogo não pausa) |
+| Tab | Abrir o mapa grande, com zoom e arrastar (o jogo não pausa) |
+| ' (aspas, em cima do Tab) ou I | Abrir a mochila (o jogo não pausa) |
 | Q | Voltar ao Reino (15 s fora de combate) |
 | F | Fugir (5 s, mesmo em combate, pagando parte do ouro) |
 | Esc | Fechar a janela; na partida, pausar |
-| M | Ligar e desligar o som |
+
+O som liga e desliga no botão **Som** do HUD e nas Configurações; o tema claro é o dia e o escuro, a noite. No celular, o joystick aparece onde o polegar encosta e o ataque mira sozinho no inimigo mais perto.
 
 A Tela inicial tem o *Como jogar* completo, e toda tela tem um **?** que explica o que fazer nela.
 
 ## Equipe e disciplinas
 
-- **Equipe:** Pablo Detoni, Lucas Garcia e Uener Peres.
+- **Equipe e o papel de cada um:**
+  - **Pablo Detoni:** a programação, com o Claude (Claude Code), e a arte dos personagens, do Reino e do Mapa.
+  - **Uener Peres:** a documentação, o resumo e o projeto com o Supabase.
+  - **Lucas Garcia:** a automação com IA e o fluxo do Ateliê (o editor de pixel art usado na Administração).
 - **Disciplinas:** Análise e Projeto de Sistemas (TI23L) e Desenvolvimento Web 2.
 - **UTFPR**, câmpus Campo Mourão, 2026.
 
@@ -60,6 +67,7 @@ A Tela inicial tem o *Como jogar* completo, e toda tela tem um **?** que explica
 | Histórias de usuário | [documentacao/docAdicional/07_Historias_de_Usuario.md](documentacao/docAdicional/07_Historias_de_Usuario.md) |
 | Matriz de rastreabilidade | [documentacao/docAdicional/09_Matriz_de_Rastreabilidade.md](documentacao/docAdicional/09_Matriz_de_Rastreabilidade.md) |
 | Toda a documentação (índice) | [documentacao/README.md](documentacao/README.md) |
+| O que conferir antes de entregar | [documentacao/Lista_final_da_entrega.md](documentacao/Lista_final_da_entrega.md) |
 | O código | [programacao/](programacao/) (como ele está organizado: [Arquitetura do código](documentacao/Arquitetura_do_Codigo.md)) |
 
 ## Rodar no computador

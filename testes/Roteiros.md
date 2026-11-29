@@ -1257,3 +1257,36 @@ ARTE-COMANDOS-64: importar um bloco pixel-matrix por vez no Ateliê e comparar c
 - Fazer: abra as Configurações, mexa nos interruptores e no volume da música.
 - Deve acontecer: grupos Som, Tela, Jogo e Conta; o interruptor diz "Ligado"/"Desligado"; o volume muda o som na hora e fica salvo.
 
+## PA. Pixel art, Floresta em leque, dia e noite e criações (Partes 18 a 21, 11/2026)
+
+**PA-01 · A Floresta em pixel art**
+- Fazer: comece uma partida na Floresta e ande pelos Campos até a primeira região.
+- Deve acontecer: chão com grama e flores, água que mexe, beiras curvas (sem degraus), árvores e pedras em pixel art; os 5 heróis do Pablo mexem as mãos e os pés ao andar e cada um segura a arma da classe.
+
+**PA-02 · Os mobs em pixel art**
+- Fazer: chegue perto de um lobo, de uma aranha e de um goblin e deixe que ataquem.
+- Deve acontecer: cada um anda com a sua animação, mostra o aviso antes do golpe e ataca com a animação de ataque; o cervo e o coelho fogem.
+
+**PA-03 · O leque**
+- Fazer: aperte Tab e olhe o mapa inteiro; depois ande até a beira do mapa.
+- Deve acontecer: o mapa tem forma de leque, estreito na entrada e largo no fim, com o mar em volta; na beira, o penhasco não deixa passar (o Líder para, não é teletransportado).
+
+**PA-04 · Rios e pontes**
+- Fazer: ande até um rio e tente atravessar pela água; depois procure a ponte.
+- Deve acontecer: a água não deixa passar; a ponte deixa; no penhasco o rio vira cachoeira.
+
+**PA-05 · Campos seguros e Caravana**
+- Fazer: fique parado nos Campos entre as regiões; depois escolha uma parada mais à frente na Caravana.
+- Deve acontecer: nos Campos só há animais pacíficos; a Caravana deixa o grupo numa zona segura, longe dos mobs.
+
+**PA-06 · A fogueira e o dia e a noite**
+- Fazer: abra a Tela inicial; nas Configurações, troque o tema para escuro e depois para claro; repita no Reino, no Mapa e na partida.
+- Deve acontecer: na Tela inicial, os 5 heróis em volta da fogueira, o fogo e as faíscas mexendo; escuro = noite (céu estrelado, véu escuro, luzes acesas no Reino e no Mapa, luz em volta do Líder na partida); claro = dia; troca na hora, sem recarregar.
+
+**PA-07 · Mob criado entra sozinho (depois do SQL 008)**
+- Fazer: com a conta da equipe, em "Entrar como dev" › Administração › Criação, crie um mob (corpo quadrúpede, comportamento "como o lobo", região Fácil) com um desenho do Ateliê; aprove nas Pendências; comece uma partida.
+- Deve acontecer: o mob nasce na região escolhida com o desenho, anda quicando como um quadrúpede, persegue e morde com os números do formulário.
+
+**PA-08 · NPC criado fala**
+- Fazer: crie um NPC (comportamento "parado com fala") com uma descrição, aprove e comece uma partida.
+- Deve acontecer: o NPC fica parado perto da entrada da Floresta e mostra a descrição num balão quando o grupo chega perto.
