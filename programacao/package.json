@@ -31,6 +31,7 @@
     "testar:criacoes": "node scripts/testarCriacoes.mjs",
     "testar:criacoes:banco": "node scripts/testarCriacaoDoBanco.mjs",
     "testar:desempenho": "node scripts/testarDesempenho.mjs",
+    "testar:armas": "node scripts/testarArmas.mjs",
     "pendencias": "node scripts/pendencias.mjs",
     "balanceamento": "node scripts/gerarBalanceamento.js",
     "simular": "node scripts/simular.js"

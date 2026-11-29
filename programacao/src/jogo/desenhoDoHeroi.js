@@ -10,6 +10,7 @@ import { texturaDaArte } from './arte.js'
 // mexidos em código (regras/heroi.js) sem mudar nenhum pixel. Mesmo jeito de usar do DesenhoEmBlocos (grafico,
 // atualizar, definirVisivel, destaque, destruir), no lugar dele quando os desenhos estão em src/assets/arte/herois.
 // Ordem de desenho: a aljava e os pés, o corpo, a arma e as mãos por cima da arma (a mão segura o cabo).
+// Parte 30: olhando para a esquerda, tudo é o espelho da direita, a arma também (regras/heroi.js).
 
 const partes = ['peEsquerdo', 'peDireito', 'corpo0', 'corpo1', 'corpo2', 'maoEsquerda', 'maoDireita']
 // O recorte de cada parte (Parte 24: com o ajuste da classe, se o desenho dela mudar)
@@ -112,7 +113,7 @@ export default class DesenhoDoHeroi {
       const { largura, altura } = recorte('maoDireita', this.classe)
       const xDaMao = (meioDoCorpo.x - 16 + pose.maoNaArma.dx) * s - (largura * s) / 2
       this.pecas.maoDireita.setPosition(espelho === 1 ? xDaMao : -xDaMao - largura * s, (meioDoCorpo.y - 16 + pose.maoNaArma.dy) * s - (altura * s) / 2)
-      // a ordem: o escudo na frente da mão; o arco, mirando para cima, atrás do corpo
+      // a ordem: o escudo na frente da mão; o arco na frente do corpo, atrás da mão que segura (Parte 30: sempre)
       const ordem = pose.arma.atras ? 0 : pose.arma.naFrenteDaMao ? 2 : 1
       if (this.grafico.getIndex(this.arma) !== ordem) this.grafico.moveTo(this.arma, ordem)
     } else {
@@ -121,6 +122,8 @@ export default class DesenhoDoHeroi {
     }
     // o escudo rompido treme (o mesmo tremor do bloqueio, jogo/ataques/escudo.js)
     const tremor = dono.escudo?.tremor?.forca ?? 0
+    // Parte 30: olhando para a esquerda, a arma é o espelho do desenho (em volta da mão que segura), nunca girada 180°
+    this.arma.setScale(this.escala * pose.arma.espelho, this.escala)
     this.arma.setRotation(pose.arma.rotacao + (tremor > 0 ? Math.sin(this.cena.agora / 16) * tremor * 0.3 : 0))
     this.pintar()
   }

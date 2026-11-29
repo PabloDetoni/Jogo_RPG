@@ -30,7 +30,8 @@ export const ajustesDaClasse = {
 // "escudo" (Parte 24: gira em volta do corpo seguindo a mira, na frente da mão) e "mira" (o arco gira em volta do corpo e
 // aponta sempre para a mira). "costas": o que vai nas costas (a aljava).
 export const armasDosHerois = {
-  guerreiro: { arma: 'heroi-arma-espada', pega: { x: 16, y: 24 }, jeito: 'balanco' },
+  // Parte 30: a espada 2,5 px mais alta na mão (a mão no pé do cabo)
+  guerreiro: { arma: 'heroi-arma-espada', pega: { x: 16, y: 26.5 }, jeito: 'balanco' },
   mago: { arma: 'heroi-arma-cajado', pega: { x: 16, y: 21 }, jeito: 'estocada' },
   tanque: { arma: 'heroi-arma-escudo', pega: { x: 15.5, y: 18 }, jeito: 'escudo' },
   sacerdote: { arma: 'heroi-arma-cetro', pega: { x: 15, y: 23 }, jeito: 'estocada' },
@@ -57,5 +58,9 @@ export const movimentoDoHeroi = {
   avancoDaEstocada: 4, // px da arte para a frente no cajado, no cetro e no escudo
   inclinacaoParada: 0.3, // radianos: a arma parada, um pouco inclinada para fora
   maoDaArma: { x: 23.5, y: 24 }, // o meio da mão direita (pixels da arte)
-  ondeVaiAAljava: { x: 8, y: 13, rotacao: -0.5 },
+  // Parte 30: a aljava nas costas na diagonal do próprio desenho (45°, sem girar: girar pixel art entorta os pixels),
+  // com as penas por cima do ombro; espelha junto quando ele vira e fica atrás do corpo
+  ondeVaiAAljava: { x: 11, y: 12, rotacao: 0 },
+  // Parte 30: o escudo do Tanque fica sempre em pé e inclina no máximo isto (radianos, 20°) acompanhando a órbita
+  inclinacaoDoEscudo: (20 * Math.PI) / 180,
 }

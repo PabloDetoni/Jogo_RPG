@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser'
 import { coresDaArena, faixaDeBaixo, faixas, tamanhoDaArena } from '../../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../../dados/arte.js'
-import { combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
+import { ALCANCE_VISAO, combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
 import { nomeDaClasse } from '../../dados/classes.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
@@ -2282,9 +2282,10 @@ export default class CenaArena extends Phaser.Scene {
   // Aparece no ponto de surgimento mais longe do Líder
   criarInimigoLonge(tipo) {
     const distancia = (ponto) => Math.hypot(ponto.x - this.lider.x, ponto.y - this.lider.y)
-    // Na Floresta, num ponto a ~600 px do Líder, na direção da mira (fica na tela)
+    // Na Floresta, perto da borda da tela, na direção da mira (Parte 29: dentro do ALCANCE_VISAO, aparece na tela)
+    const longe = ALCANCE_VISAO * 0.9
     const pontos = this.mapa.pontosDeSurgimento ?? [
-      { x: this.lider.x + Math.cos(this.anguloDaMira) * 600, y: this.lider.y + Math.sin(this.anguloDaMira) * 600 },
+      { x: this.lider.x + Math.cos(this.anguloDaMira) * longe, y: this.lider.y + Math.sin(this.anguloDaMira) * longe },
     ]
     const ponto = pontos.reduce((maisLonge, outro) => (distancia(outro) > distancia(maisLonge) ? outro : maisLonge))
     const inimigo = this.criarInimigo(tipo, ponto)
