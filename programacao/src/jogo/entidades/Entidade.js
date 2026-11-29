@@ -3,7 +3,7 @@ import { direcaoDoVetor } from '../../regras/arte.js'
 import { raioDoCorpo } from '../../regras/movimento.js'
 import { DesenhoDoBoneco } from '../arte.js'
 import DesenhoEmBlocos from '../desenhoEmBlocos.js'
-import { camadas } from '../efeitos.js'
+import { camadas, zoomDaCena } from '../efeitos.js'
 
 // Base de tudo que tem corpo na arena: Líder, aliados, mobs e boneco.
 // A hitbox (uma zona de física, invisível) é separada do desenho (o quadrado, a sombra, a barra),
@@ -208,9 +208,14 @@ export default class Entidade {
 
 // Barra pequena em cima de quem a tem: vida (grupo, mobs e boneco) e mana (grupo, mais fina)
 export class BarraDeVida {
-  constructor(cena, largura, cor = 0x4be04b, altura = 4) {
+  constructor(cena, larguraDoCorpo, cor = 0x4be04b, alturaNaTela = 4) {
+    // Parte 24: com o zoom da Floresta, a barra fica mais fina e um pouco mais estreita (senão cresceria junto)
+    const zoom = zoomDaCena(cena)
+    const largura = zoom > 1 ? Math.round(larguraDoCorpo * 0.8) : larguraDoCorpo
+    const altura = zoom > 1 ? (alturaNaTela * 1.8) / zoom : alturaNaTela
+    const borda = zoom > 1 ? 4 / zoom : 4
     this.largura = largura
-    this.fundo = cena.add.rectangle(0, 0, largura + 4, altura + 4, coresDaArena.contorno).setDepth(camadas.textos - 2)
+    this.fundo = cena.add.rectangle(0, 0, largura + borda, altura + borda, coresDaArena.contorno).setDepth(camadas.textos - 2)
     this.preenchimento = cena.add.rectangle(0, 0, largura, altura, cor).setOrigin(0, 0.5).setDepth(camadas.textos - 2)
   }
 

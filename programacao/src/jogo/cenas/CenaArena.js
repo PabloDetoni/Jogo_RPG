@@ -60,7 +60,7 @@ import { golpeDeEspada } from '../ataques/espada.js'
 import Flecha from '../ataques/flecha.js'
 import { colisaoVolta, liderAtravessa, naFrenteDoLider, saidaDoAliado, velocidadeParaAbrir } from '../../regras/passagemDoLider.js'
 import { DesenhoDoArco, cargaAtual, comecarAPuxar, flechaAgora, horaDeSoltar, msDeRecargaDoAtaque, multiplicadorDaVelocidade, podePuxar, puxarParaADistancia, usaArco } from '../arco.js'
-import { camadas, criarTexturas, numeroFlutuante, particulas, rastro, tremerTela } from '../efeitos.js'
+import { camadas, criarTexturas, escalaDoTexto, numeroFlutuante, particulas, rastro, tremerTela } from '../efeitos.js'
 import AnimalPacifico from '../entidades/AnimalPacifico.js'
 import Atirador from '../entidades/Atirador.js'
 import BonecoDeTreino from '../entidades/BonecoDeTreino.js'
@@ -348,6 +348,9 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBounds(0, 0, this.mapa.tamanho.largura, this.mapa.tamanho.altura)
     // (no leque, Parte 19: o mar em volta; no mapa antigo, a mata)
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
+    // Parte 24: a câmera mais perto (o jogo inteiro 2,4 vezes maior), com os pixels inteiros
+    camera.setZoom(mundo.camera.zoom ?? 1)
+    camera.setRoundPixels(true)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
   }
@@ -459,9 +462,10 @@ export default class CenaArena extends Phaser.Scene {
       const ponto = this.lugarLivre(34, { x: this.inicioDoGrupo.x + Math.cos(angulo) * 320, y: this.inicioDoGrupo.y + Math.sin(angulo) * 320 })
       const imagem = this.add.image(ponto.x, ponto.y, textura).setOrigin(0.5, 0.85).setScale(arteDaFloresta.escalaDaArte).setDepth(ponto.y)
       const texto = this.add
-        .text(ponto.x, ponto.y - 70, `${npc.nome}: ${npc.fala}`, { fontFamily: 'sans-serif', fontSize: '15px', color: '#ffffff', backgroundColor: '#1c2230', padding: { x: 8, y: 5 }, wordWrap: { width: 260 }, align: 'center' })
+        .text(ponto.x, ponto.y - 46, `${npc.nome}: ${npc.fala}`, { fontFamily: 'sans-serif', fontSize: '15px', color: '#ffffff', backgroundColor: '#1c2230', padding: { x: 8, y: 5 }, wordWrap: { width: 260 }, align: 'center' })
         .setOrigin(0.5, 1)
         .setDepth(camadas.textos - 4)
+        .setScale(escalaDoTexto(this))
         .setVisible(false)
       this.npcsCriados.push({ npc, imagem, texto, x: ponto.x, y: ponto.y })
     })

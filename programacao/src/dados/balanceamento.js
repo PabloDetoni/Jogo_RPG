@@ -116,7 +116,10 @@ export const mundo = {
   // px (com a chance), longe das regiões, dos rios, das pontes e dos inícios; os Campos viram clareiras e caminhos
   matasEspalhadas: { espacamento: 1150, chance: 0.6, raio: [230, 430], longeDasManchas: 320, longeDosRios: 330, longeDasPontes: 650, longeDosInicios: 700 },
   // Câmera: segue o Líder com esta suavidade (1 = colada, perto de 0 = bem atrasada)
-  camera: { suavidade: 0.12 },
+  // Parte 24: o zoom da câmera na Floresta (o jogo inteiro mais perto: personagens, mobs, árvores, tudo junto). Com a
+  // escala única da arte (1,25), 2,4 deixa cada pixel do desenho com 3 px da tela, sem pixel torto. Os textos do mundo
+  // (números de dano, falas) ficam do tamanho de antes na tela (escalaDoTexto)
+  camera: { suavidade: 0.12, zoom: 2.4 },
   // Longe do Líder (e fora da tela), os mobs dormem: não pensam nem andam (60 FPS, TEST-005)
   raioAtivo: 1500,
   // Mobs da Floresta (TASK-062). PROVISÓRIO – substituir pelo do grupo (TASK-012). Os campos são os do mob vermelho e
@@ -695,6 +698,7 @@ export const combateDeTeste = {
       espessuraDoEscudo: 16,
       distanciaDoEscudo: 40,
       aberturaDoBloqueioGraus: 100,
+      raioDoArcoDefendido: 70, // Parte 24: o arco transparente na frente do Tanque (só desenho)
       dano: 9,
       alcanceDoEmpurrao: 90,
       recargaMs: 600,

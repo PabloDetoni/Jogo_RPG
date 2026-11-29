@@ -1,3 +1,4 @@
+import { mundo } from '../dados/balanceamento.js'
 import { coresDaArena } from '../dados/arenaDeTeste.js'
 import { controlesDeToque } from '../dados/interface.js'
 
@@ -18,8 +19,14 @@ export function criarTexturas(cena) {
   desenho.destroy()
 }
 
+// Parte 24: com o zoom da câmera, os textos do mundo ficam do tamanho de antes na tela (a escala desfaz o zoom)
+// (o zoom vem do mapa: a Floresta tem câmera com zoom; a arena de teste, não. Vale antes de a câmera ser preparada)
+export const zoomDaCena = (cena) => (cena.mapa?.comCamera ? (mundo.camera.zoom ?? 1) : 1)
+export const escalaDoTexto = (cena) => 1 / zoomDaCena(cena)
+
 // Número (ou palavra) que pula e sobe sumindo
 export function numeroFlutuante(cena, x, y, texto, cor = coresDaArena.numeroDeDano, tamanho = 26) {
+  const k = escalaDoTexto(cena)
   const rotulo = cena.add
     .text(x, y, texto, {
       fontFamily: fonte,
@@ -31,11 +38,11 @@ export function numeroFlutuante(cena, x, y, texto, cor = coresDaArena.numeroDeDa
     })
     .setOrigin(0.5)
     .setDepth(camadas.textos)
-    .setScale(0.5)
-  cena.tweens.add({ targets: rotulo, scale: 1, duration: 110, ease: 'Back.Out' })
+    .setScale(0.5 * k)
+  cena.tweens.add({ targets: rotulo, scale: k, duration: 110, ease: 'Back.Out' })
   cena.tweens.add({
     targets: rotulo,
-    y: y - 48,
+    y: y - 48 * k,
     alpha: 0,
     delay: 220,
     duration: 650,

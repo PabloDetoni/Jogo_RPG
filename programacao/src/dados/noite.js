@@ -21,4 +21,4 @@ export const luzesDoMapa = [
   { x: 1120, y: 500, raio: 16 },
 ]
 // A noite na partida (a cena da Floresta): o véu por cima de tudo e a luz em volta do Líder (a lanterna)
-export const noiteNaPartida = { cor: 0x0b1440, alfa: 0.42, lanterna: { raio: 260, alfa: 0.5 }, msParaTrocar: 600 }
+export const noiteNaPartida = { cor: 0x0b1440, alfa: 0.42, lanterna: { raio: 130, alfa: 0.5 }, msParaTrocar: 600 }
