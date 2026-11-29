@@ -23,7 +23,7 @@ Cada exigência da especificação (a mesma lista da seção 16 do Conceito), on
 | **Efeitos sonoros e música, com mudo** | Música para cada momento (Reino, Mapa, exploração, combate, chefe, minijogos, vitória e derrota) e efeitos dos golpes, da magia, do escudo, da moeda e dos minijogos, feitos pelo próprio jogo; o mudo no botão "Som" do HUD e nas Configurações, com o volume. | Configurações › Som. |
 | **Sistema de conquistas** | **Conquistas** no Salão da Glória, em cartões com o progresso, a recompensa e a data. | Salão da Glória › Conquistas. |
 | **Modo escuro e temas** | O tema **claro é o dia** e o **escuro é a noite**: na Tela inicial (o céu estrelado e a fogueira), no Reino e no Mapa (as luzes acesas), na partida (o véu escuro e a luz em volta do Líder) e no duelo (as estrelas e a lua). Troca na hora. | Configurações › Tema. |
-| **Multiplayer local** | O **Duelo para 2 jogadores** no mesmo aparelho (o ícone das espadas no Planalto, no Mapa): o Jogador 1 com A, D, W, S e F e o Jogador 2 com as setas e L; dash, defesa, poder carregado, melhor de 3. No celular, um joystick e um botão de poder de cada lado. | Jogar → as espadas cruzadas no Planalto. |
+| **Multiplayer local** | A **Justa para 2 jogadores** no mesmo aparelho (Parte 31; o estandarte no Planalto, no Mapa): notas no ritmo nas 4 pistas de cada um (W A S D e as setas) somam força; atacar ou defender (E e R; Ctrl e Shift da direita ou 1 e 2 do teclado numérico), escondido até o choque dos cavaleiros. No celular, a tela em duas metades com as pistas e os botões Atacar e Defender (multitoque). O duelo da Parte 27 ficou guardado no código, sem botão. | Jogar → o estandarte no Planalto. |
 
 ## Além da especificação
 

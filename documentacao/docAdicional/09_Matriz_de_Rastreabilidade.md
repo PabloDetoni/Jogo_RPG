@@ -86,9 +86,10 @@ Como ler as colunas:
 | RF71 | Tela inicial com a fogueira; dia e noite pelo tema | UC14, UC31 | HU14 | Acesso (03) | prototipos/ e prototipos/escuro/ | cenaDaFogueira · `testar:botoes`, `testar:camadas` | Feito |
 | RF72 | Mob e NPC criados entram sozinhos no jogo | UC55, UC56 | HU54 | Casos de uso (02) | — | criacoes · `testar:criacoes` | Feito |
 | RF73 | A Floresta recortada do mapa do mundo | UC27, UC31, UC44 | HU27, HU31 | Partida (04), Caravana (06) | prototipos/ | mapaDaPartida, recorteDoBioma, terreno · `testar:floresta`, `testar:paredes` | Feito |
-| RF74 | Escala e armas | UC31, UC32 | HU31 | Partida (04) | prototipos/ | heroi · `testar:floresta`, `testar:celular` | Feito |
+| RF74 | Escala e armas (espelhadas na Parte 30) | UC31, UC32 | HU31 | Partida (04) | prototipos/ | heroi · `testar:armas`, `testar:floresta` | Feito |
 | RF75 | A Caravana com o cocheiro | UC27, UC44 | HU27 | Caravana (06) | prototipos/ | caravana, npcs · `testar:floresta`, `testar:celular` | Feito |
-| RF76 | Duelo para 2 jogadores (multiplayer local) | UC57 | HU55 | Casos de uso (02) | prototipos/ | duelo · `testar:reino`, `testar:celular` | Feito |
+| RF76 | Justa para 2 jogadores (multiplayer local) | UC57 | HU55 | Casos de uso (02) | prototipos/ | justa · `testar:justa` | Feito |
+| RF77 | A tela é o limite do jogo (alcance e visão) | UC31, UC32 | HU31 | Partida (04) | prototipos/ | visao, arco · `testar:armas`, `testar:floresta` | Feito |
 
 ## Requisitos não funcionais
 

@@ -48,7 +48,9 @@ describe('a visão de verdade (Parte 29): a tela é o limite', () => {
       for (const ataque of ['pisao', 'investida', 'arremesso']) if (chefe[ataque]) expect(chefe[ataque].alcance).toBeLessThanOrEqual(ALCANCE_VISAO)
       if (chefe.espinhos) expect(chefe.espinhos.alcanceDoTiro).toBeLessThanOrEqual(ALCANCE_VISAO)
     }
-    expect(mundo.bando.raioProvocado).toBeLessThanOrEqual(ALCANCE_VISAO)
+    // o bando chamado (por msProvocado) vem até a borda da tela de quem chamou mais o raio do alerta: chega correndo,
+    // mas só ataca dentro da tela
+    expect(mundo.bando.raioProvocado).toBeLessThanOrEqual(ALCANCE_VISAO + mundo.bando.raioDoAlerta)
   })
 
   it('a trava no código: uma ficha que passa (o arqueiro na torre, um mob criado pela equipe) volta para a tela', () => {

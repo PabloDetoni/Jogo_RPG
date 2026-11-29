@@ -21,11 +21,12 @@ export const dicasDasTelas = {
   // é o NPC (dados/npcs.js, a apresentação); o "?" abre o "Como funciona"
   arvores: 'Distribua os pontos de atributo e aprenda habilidades de cada personagem.',
   salaoGloria: 'O ranking dos jogadores com conta, o seu histórico de partidas e as conquistas.',
-  mapa: 'Clique na Floresta para jogar. No Planalto: o castelo volta ao Reino; fazenda, mina e lago são minijogos; as espadas abrem o duelo a dois.',
+  mapa: 'Clique na Floresta para jogar. No Planalto: o castelo volta ao Reino; fazenda, mina e lago são minijogos; o estandarte abre a justa a dois.',
   fazenda: 'Minijogo: clique nas plantas maduras antes que murchem.',
   mina: 'Minijogo: clique 3 vezes em cada pedra para quebrar.',
   lago: 'Minijogo: quando a boia afundar, clique rápido.',
   duelo: 'Duelo para 2 jogadores no mesmo teclado: Jogador 1 com A, D, W, S e F; Jogador 2 com as setas e L. Melhor de 3.',
+  justa: 'Justa para 2 jogadores no mesmo teclado: acerte as notas na linha para somar força e escolha atacar ou defender antes do choque.',
   pontoPartida: 'A Caravana: comece no início de graça ou pague para começar mais à frente. Mais longe é mais caro, mais difícil e a fuga custa mais.',
   preparacao: 'Escolha o Líder e o que levar na mochila. Depois, Começar partida.',
   partida: 'WASD ou as setas andam, o mouse mira e o clique ataca. Tab abre o mapa; a tecla das aspas ou I, a mochila. Q volta ao Reino; F foge.',
@@ -38,6 +39,7 @@ export const dicasNoToque = {
   mochila: 'Tudo o que você tem no Reino. Toque num item para pegar (segurar pega a metade) e toque noutro lugar ou na lixeira.',
   mapa: 'Toque na Floresta para jogar. No Planalto, o castelo volta ao Reino e a fazenda, a mina e o lago abrem os minijogos.',
   duelo: 'Duelo para 2 jogadores no mesmo aparelho: cada um usa o joystick e o botão de poder do seu lado. Melhor de 3.',
+  justa: 'Justa para 2 jogadores no mesmo aparelho: cada um toca as 4 pistas da sua metade e os botões Atacar e Defender.',
   partida: 'O polegar esquerdo anda (o joystick aparece onde encostar); o botão grande ataca o inimigo mais perto (arraste para mirar; o Arqueiro segura e solta). Em cima: mochila, mapa, pausa e "Mais" (voltar, fugir, mudo).',
 }
 
@@ -102,6 +104,13 @@ export const ajudaDasTelas = {
     'O duelo para 2 jogadores no mesmo aparelho (o multiplayer local): quem zerar a vida do outro ganha a rodada; quem ganhar 2 rodadas vence.',
     'Jogador 1: A e D andam, W pula, S agacha e F solta o poder. Jogador 2: as setas andam, pulam e agacham e L solta o poder. No celular, cada um usa o joystick e o botão de poder do seu lado.',
     'Dois toques rápidos para um lado: dash (para a frente, ele empurra e machuca). Segurar para trás: defende. Segurar o poder carrega um poder forte, que quebra a defesa. Poder contra poder: os dois somem.',
+    'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',
+  ],
+  justa: [
+    'A justa para 2 jogadores no mesmo aparelho (o multiplayer local): dois cavaleiros, um em cada ponta da arena. A cada rodada as notas caem no ritmo; cada acerto na linha soma força (bem no meio, um acerto perfeito, soma mais). Errar não tira força, só quebra a sequência.',
+    'Jogador 1: as pistas W A S D, E ataca e R defende. Jogador 2: as setas, o Ctrl direito ataca e o Shift direito defende (ou o 1 e o 2 do teclado numérico). No celular, cada um toca as pistas da sua metade e os botões Atacar e Defender.',
+    'Atacar ou defender: aperte quantas vezes quiser durante a rodada; vale a última, e ela fica escondida até o choque. Sem escolher, você defende.',
+    'No choque: ataque contra ataque, os dois levam a força do outro; defesa contra defesa, nada; ataque contra defesa, o ataque com mais força quebra a defesa e tira a diferença (com menos ou a mesma força, a defesa segura). A cada rodada as notas caem mais rápido. Quem zerar a vida do outro vence.',
     'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',
   ],
 }

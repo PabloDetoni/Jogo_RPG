@@ -476,9 +476,10 @@ export const mundo = {
   caravana: { fracaoDosMobs: 0.4, arredondar: 5 }, // Parte 19: o leque tem 1,5 vez os mobs de antes (0,6 → 0,4 mantém o preço)
   // Bando (Parte 6a): quem começa a perseguir chama os do mesmo bando a até este raio (a matilha do Alfa; na 6b, o
   // acampamento goblin acorda junto)
-  // raioProvocado: atacado (ou chamado pelo bando), o mob só desiste do alvo além deste raio (Parte 29: no máximo a
-  // borda da tela, ALCANCE_VISAO; antes 1100)
-  bando: { raioDoAlerta: 500, raioProvocado: ALCANCE_VISAO },
+  // raioProvocado: atacado (ou chamado pelo bando), o mob só desiste do alvo além deste raio, e só por msProvocado (o
+  // bando chamado não desiste no caminho). Parte 29: a borda da tela mais o raio do alerta (antes 1100); ninguém ATACA
+  // de fora da tela (o bote e o tiro continuam até o ALCANCE_VISAO)
+  bando: { raioDoAlerta: 500, raioProvocado: ALCANCE_VISAO + 500 },
   // Animais pacíficos (Parte 6a): o raio de fuga × raioFugindo enquanto foge (não fica parando e voltando na borda) e ×
   // raioAtacado por msFugindoAtacado depois de apanhar; passado o susto, fica parado um pouco antes de voltar a passear
   // Acampamento goblin (Parte 6b): o tamanho dos troncos da paliçada, a largura de cada entrada, onde os goblins nascem

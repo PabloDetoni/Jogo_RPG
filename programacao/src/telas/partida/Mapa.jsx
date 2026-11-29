@@ -34,16 +34,17 @@ function Cadeado() {
   )
 }
 
-// As espadas cruzadas do duelo (Parte 27), em pixels (SVG)
-function EspadasCruzadas() {
+// O estandarte da justa (Parte 31), em pixels (SVG): o mastro, a bandeira com as cores dos dois cavaleiros e duas lanças
+function Estandarte() {
   return (
     <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges">
-      <path d="M2 2h1v1h1v1h1v1h1v1h1v1h1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h-1z" fill="#dfe6f2" />
-      <path d="M10 2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h1v1h1v-1h1v-1h1v-1h1v-1h1v-1h1z" fill="#dfe6f2" />
-      <rect x="2" y="8" width="2" height="2" fill="#8a5a2b" />
-      <rect x="8" y="8" width="2" height="2" fill="#8a5a2b" />
-      <rect x="1" y="9" width="1" height="2" fill="#3a2a12" />
-      <rect x="10" y="9" width="1" height="2" fill="#3a2a12" />
+      <rect x="5" y="1" width="1" height="10" fill="#5c3a1f" />
+      <rect x="6" y="2" width="4" height="2" fill="#3b7dd8" />
+      <rect x="6" y="4" width="4" height="2" fill="#d8473b" />
+      <rect x="9" y="6" width="1" height="1" fill="#d8473b" />
+      <rect x="4" y="1" width="3" height="1" fill="#ffd54a" />
+      <path d="M1 10h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1z" fill="#e8d2a0" />
+      <path d="M11 10h-1v-1h-1v-1h-1v1h1v1h1v1h1z" fill="#e8d2a0" />
     </svg>
   )
 }
@@ -105,10 +106,10 @@ export default function Mapa() {
           )
         }
       >
-        {/* Parte 27: o duelo para 2 jogadores (não gasta rodada do dia; sempre abre) */}
-        <button type="button" className="duelo-no-mapa" data-lugar="duelo" style={{ left: `${pontoEmPorcentagem(pos.duelo, pos.imagem).x}%`, top: `${pontoEmPorcentagem(pos.duelo, pos.imagem).y}%` }} onClick={() => acoes.irPara('duelo')} title="Duelo para 2 jogadores">
-          <EspadasCruzadas />
-          <span className="placa-do-duelo">Duelo · 2 jogadores</span>
+        {/* Parte 31: a justa para 2 jogadores (não gasta rodada do dia; sempre abre). O duelo da Parte 27 ficou guardado, sem botão */}
+        <button type="button" className="justa-no-mapa" data-lugar="justa" style={{ left: `${pontoEmPorcentagem(pos.justa, pos.imagem).x}%`, top: `${pontoEmPorcentagem(pos.justa, pos.imagem).y}%` }} onClick={() => acoes.irPara('justa')} title="Justa — 2 jogadores">
+          <Estandarte />
+          <span className="placa-da-justa">Justa — 2 jogadores</span>
         </button>
         {lugares
           .filter((lugar) => lugar.clicavel !== false)

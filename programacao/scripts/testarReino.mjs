@@ -251,22 +251,23 @@ try {
     const pelaFazenda = await aba.titulo()
     await passo('Voltar ao Mapa')
     await pausa(300)
-    // Parte 27: as espadas cruzadas abrem o duelo para 2 jogadores; as teclas dos dois jogadores andam com cada lutador
-    await aba.clicarNoElemento('[data-lugar="duelo"]')
-    await pausa(1800)
-    const noDuelo = await aba.titulo()
-    const tecla = (code, tipo) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('${tipo}', { code: '${code}', bubbles: true })), true)`)
-    const antesDasTeclas = await aba.avaliar(`window.__duelo?.estado().lutadores.map((l) => l.x) ?? null`)
-    await tecla('KeyD', 'keydown')
-    await tecla('ArrowLeft', 'keydown')
-    await pausa(500)
-    await tecla('KeyD', 'keyup')
-    await tecla('ArrowLeft', 'keyup')
-    const depoisDasTeclas = await aba.avaliar(`window.__duelo?.estado().lutadores.map((l) => l.x) ?? null`)
+    // Parte 31: o estandarte abre a justa para 2 jogadores; Enter começa, e o atacar e o defender de cada jogador
+    // contam no mesmo teclado (E do Jogador 1, Shift direito do Jogador 2)
+    await aba.clicarNoElemento('[data-lugar="justa"]')
+    await pausa(800)
+    const naJusta = await aba.titulo()
+    const tecla = (code) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', bubbles: true })), true)`)
+    const teclasNaTela = await aba.avaliar(`document.querySelector('.justa-instrucoes')?.innerText.includes('W A S D') ?? false`)
+    await tecla('Enter')
+    await pausa(200)
+    await tecla('KeyE')
+    await tecla('ShiftRight')
+    await pausa(100)
+    const escolhas = await aba.avaliar(`window.__justa?.estado().jogadores.map((j) => j.escolha) ?? null`)
     conferir(
-      `${tamanho}: as espadas do Mapa abrem o duelo; D anda com o Jogador 1 e ← com o Jogador 2 (o mesmo teclado)`,
-      noDuelo === 'Duelo' && antesDasTeclas && depoisDasTeclas[0] > antesDasTeclas[0] + 10 && depoisDasTeclas[1] < antesDasTeclas[1] - 10,
-      { noDuelo, antesDasTeclas, depoisDasTeclas },
+      `${tamanho}: o estandarte do Mapa abre a justa com as teclas na tela; E escolhe pelo Jogador 1 e o Shift direito pelo Jogador 2 (o mesmo teclado)`,
+      naJusta === 'Justa' && teclasNaTela && escolhas?.join() === 'atacar,defender',
+      { naJusta, teclasNaTela, escolhas },
     )
     await passo('Voltar ao Mapa')
     await pausa(300)
