@@ -103,7 +103,7 @@ export const mundo = {
   obstaculos: {
     espacamento: 300,
     desvio: 55,
-    densidade: { zonaSegura: 0.25, facil: 0.45, media: 0.55, dificil: 0.62, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15, campos: 0.3 },
+    densidade: { zonaSegura: 0.25, facil: 0.5, media: 0.6, dificil: 0.66, dominioDoBoss: 0.22, neutraDaEntrada: 0.15, neutraDaCurva1: 0.2, neutraDaCurva2: 0.2, neutraDoFim: 0.15, campos: 0.45 },
     arvore: { min: 56, max: 96 },
     pedra: { largura: [70, 120], altura: [50, 90] },
     chanceDePedra: 0.3,
@@ -112,6 +112,9 @@ export const mundo = {
     raioLivreDoInicio: 260, // nada em volta do início de cada região
     raioLivreDoBoss: 420, // nem no meio do domínio do Boss
   },
+  // Parte 23: matas fechadas espalhadas nos Campos (a Floresta do mapa é densa): uma mancha sorteada a cada "espacamento"
+  // px (com a chance), longe das regiões, dos rios, das pontes e dos inícios; os Campos viram clareiras e caminhos
+  matasEspalhadas: { espacamento: 1150, chance: 0.6, raio: [230, 430], longeDasManchas: 320, longeDosRios: 330, longeDasPontes: 650, longeDosInicios: 700 },
   // Câmera: segue o Líder com esta suavidade (1 = colada, perto de 0 = bem atrasada)
   camera: { suavidade: 0.12 },
   // Longe do Líder (e fora da tela), os mobs dormem: não pensam nem andam (60 FPS, TEST-005)
@@ -474,7 +477,8 @@ export const mundo = {
   // os goblins de cada parte nascem (longe dos muros e da fogueira)
   // Floresta em leque (Parte 19): a ponte sobre o rio (comprida de margem a margem; larga para o grupo passar) e a pedra
   // gigante que separa as regiões (px). PROVISÓRIO.
-  rio: { ponte: { comprido: 320, largo: 160 } },
+  // a ponte (Parte 23): o comprimento cresce com o ângulo do rio (rio torto, travessia mais longa) e a folga das pontas
+  rio: { ponte: { comprido: 320, largo: 160, folgaDasPontas: 130 } },
   pedraGigante: { largura: 150, altura: 110 },
   forte: { espessura: 40, larguraDoPortao: 170, pedaco: 180, recuoDaTorre: 75, torre: 84, alcanceNaTorre: 1.3, folgaDaLeva: 150, longeDosMuros: 110 },
   acampamento: { tronco: 34, larguraDaEntrada: 140, longeDaFogueira: 95, longeDaPalicada: 85, folgaDoTerritorio: 220, fogueira: 44, longeDosOutros: 200 },

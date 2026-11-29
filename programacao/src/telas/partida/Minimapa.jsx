@@ -4,10 +4,12 @@ import { coresDaDificuldade, coresDoMinimapa } from '../../dados/mundo/minimapa.
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { centrosDasLevas } from '../../regras/acampamento.js'
 import { decodificarNevoa, janelaDoMinimapa, regiaoEm } from '../../regras/mundo.js'
-import { AGUA, MAR, tipoNoTerreno } from '../../regras/terreno.js'
+import { AGUA, MAR, MONTANHA, tipoNoTerreno } from '../../regras/terreno.js'
 import { pontoDoMinimapa } from '../../regras/opcoesDeDev.js'
 import { arrastarVista, centralizar, limitesDoZoom, zoomNoPonto } from '../../regras/zoomDoMapa.js'
 
+// Parte 23: o mapa como papel (como no Minecraft): o formato inteiro da Floresta, a cadeia de montanhas e o mar aparecem
+// sempre; o resto da terra fica em papel até o grupo passar por lá.
 // Minimapa da partida (Fase 3, RF40; Floresta grande na Parte 5). Começa escuro e revela por onde o grupo passa; cada
 // parte descoberta aparece na cor da dificuldade da região (a mata fechada, em verde-escuro). Mostra o Líder, os
 // aliados e o pedaço que está na tela. No HUD, uma JANELA do mapa que acompanha o Líder (o mapa grande inteiro ficaria
@@ -27,6 +29,7 @@ function useCelulas(bioma) {
         // Parte 19: o mar, o rio e a mata vêm do terreno; o resto, a cor da dificuldade da região
         const tipo = mapa.borda ? tipoNoTerreno(mapa.terreno, ponto) : null
         if (tipo === MAR) lista.push(coresDoMinimapa.mar)
+        else if (tipo === MONTANHA) lista.push(coresDoMinimapa.montanha)
         else if (tipo === AGUA) lista.push(coresDoMinimapa.rio)
         else if (tipo === 0) lista.push(coresDoMinimapa.mata)
         else {
@@ -41,7 +44,7 @@ function useCelulas(bioma) {
 }
 
 // Desenha a janela { x, y, largura, altura } do mapa (em px do mundo) no canvas inteiro
-function desenhar(tela, { celula, colunas, linhas, cores }, minimapa, janela) {
+function desenhar(tela, { celula, colunas, linhas, cores, mapa: mapaComPapel }, minimapa, janela) {
   const desenho = tela?.getContext?.('2d')
   if (!desenho || !minimapa) return
   const { width: largura, height: altura } = tela
@@ -52,6 +55,7 @@ function desenhar(tela, { celula, colunas, linhas, cores }, minimapa, janela) {
   desenho.fillStyle = coresDoMinimapa.escuro
   desenho.fillRect(0, 0, largura, altura)
   const reveladas = decodificarNevoa(minimapa.nevoa, colunas * linhas)
+  const papel = Boolean(mapaComPapel?.borda)
   const c0 = Math.max(0, Math.floor(janela.x / celula))
   const c1 = Math.min(colunas - 1, Math.floor((janela.x + janela.largura) / celula))
   const l0 = Math.max(0, Math.floor(janela.y / celula))
@@ -59,9 +63,10 @@ function desenhar(tela, { celula, colunas, linhas, cores }, minimapa, janela) {
   for (let l = l0; l <= l1; l++) {
     for (let c = c0; c <= c1; c++) {
       const i = l * colunas + c
-      // o mar aparece mesmo sem ser descoberto (dá para ver o contorno do leque desde o começo)
-      if (!reveladas[i] && cores[i] !== coresDoMinimapa.mar) continue
-      desenho.fillStyle = cores[i]
+      // o papel (Parte 23): o mar e as montanhas sempre; a terra não descoberta, em papel (o formato aparece desde o começo)
+      const sempre = cores[i] === coresDoMinimapa.mar || cores[i] === coresDoMinimapa.montanha
+      desenho.fillStyle = reveladas[i] || sempre || !papel ? cores[i] : coresDoMinimapa.papel
+      if (!reveladas[i] && !sempre && !papel) continue
       desenho.fillRect(Math.floor(px(c * celula)), Math.floor(py(l * celula)), Math.ceil(celula * ex) + 1, Math.ceil(celula * ey) + 1)
     }
   }

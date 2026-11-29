@@ -109,6 +109,9 @@ export const arteDaFloresta = {
   // beiras curvas (pelos cantos), o penhasco sobre o mar e a cachoeira (3 quadros)
   agua: { quadros: ['agua-1', 'agua-2', 'agua-3'], msPorQuadro: 320, beira: 'beira-dagua-1', penhasco: 'penhasco', cachoeira: ['cachoeira-1', 'cachoeira-2', 'cachoeira-3'] },
   ponte: { deitada: 'ponte-deitada', emPe: 'ponte-em-pe' },
+  // A cadeia de montanhas (Parte 23): o chão de pedra e os picos (sorteados), só até "faixaDosPicos" px da Floresta (mais
+  // longe a câmera nunca chega), um pico a cada "passo" px
+  montanha: { picos: ['montanha-1', 'montanha-2', 'montanha-3'], chao: 'chao-de-montanha', faixaDosPicos: 520, passo: 120 },
   // Enfeites soltos no chão (não bloqueiam): um a cada "areaPorEnfeite" px² de região
   enfeites: { nomes: ['cogumelos', 'pedrinha-1', 'pedrinha-2', 'toco', 'arbusto', 'arbusto-2'], areaPorEnfeite: 70000 },
   // Quanto a imagem passa da hitbox (só sem a escala da arte: a arte antiga, esticada)

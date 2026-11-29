@@ -82,7 +82,7 @@ try {
   const amostras = await cena(`(() => {
     const t = c.mapa.terreno, cel = t.celula, todas = []
     // (Parte 19: o rio e o mar, tipos 254 e 255, também são parede)
-    const mata = (cx, cy) => cx < 0 || cy < 0 || cx >= t.colunas || cy >= t.linhas || t.tipos[cy * t.colunas + cx] === 0 || t.tipos[cy * t.colunas + cx] >= 254
+    const mata = (cx, cy) => cx < 0 || cy < 0 || cx >= t.colunas || cy >= t.linhas || t.tipos[cy * t.colunas + cx] === 0 || t.tipos[cy * t.colunas + cx] >= 253
     for (let l = 0; l < t.linhas; l++) for (let col = 0; col < t.colunas; col++) {
       if (mata(col, l)) continue
       for (const [dc, dl, lado] of [[0, -1, 'cima'], [0, 1, 'baixo'], [-1, 0, 'esquerda'], [1, 0, 'direita']]) {

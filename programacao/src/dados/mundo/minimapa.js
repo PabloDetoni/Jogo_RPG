@@ -14,6 +14,10 @@ export const coresDoMinimapa = {
   // Floresta em leque (Parte 19): o mar em volta (aparece desde o começo, com o contorno do leque) e os rios
   mar: '#1c5f92',
   rio: '#3fb6e0',
+  // Parte 23 (o mapa como papel, como no Minecraft): o formato inteiro aparece desde o começo, em papel; o interior
+  // (regiões, rios, matas) só onde o grupo passou. A cadeia de montanhas também aparece sempre.
+  papel: '#e9dcb4',
+  montanha: '#8d8f9c',
   lider: '#ffffff',
   aliado: '#9fd8ff',
   vista: 'rgba(255, 255, 255, 0.55)', // o pedaço que aparece na tela
