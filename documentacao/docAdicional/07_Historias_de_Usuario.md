@@ -521,7 +521,7 @@ Como jogador, quero chamar um amigo para uma justa rápida no mesmo computador o
 Critérios de aceite:
 - A justa abre pelo estandarte do Planalto, no Mapa ("Justa — 2 jogadores"), sem gastar rodada do dia; as teclas dos dois aparecem antes de começar.
 - A cada rodada as notas caem no ritmo nas 4 pistas de cada um (Jogador 1: W A S D; Jogador 2: as setas); cada acerto na linha soma força, o perfeito soma mais; errar só quebra a sequência; a cada rodada as notas caem mais rápido.
-- Atacar ou defender (E e R; o Ctrl e o Shift da direita ou o 1 e o 2 do teclado numérico) quantas vezes quiser: vale a última, escondida até o choque; sem escolher, defende.
+- Atacar ou defender (E e R; o ponto e a tecla depois dele, ou o Ctrl e o Shift da direita, ou o 1 e o 2 do teclado numérico) quantas vezes quiser: vale a última, escondida até o choque; sem escolher, defende.
 - No choque, os cavaleiros correm, se chocam e voltam: ataque contra ataque, cada um leva a força do outro; defesa contra defesa, nada; ataque contra defesa, a força maior quebra a defesa.
 - Quem zera a vida do outro vence (os dois juntos, empate); no fim, "Jogar de novo" e "Voltar".
 - No celular deitado, a tela em duas metades, cada uma com as 4 pistas e os botões Atacar e Defender, com dois dedos ao mesmo tempo.

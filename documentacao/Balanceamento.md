@@ -216,7 +216,7 @@ Valores da arena de teste da etapa 5 (TASK-004 e TASK-042). Servem para sentir o
 | Classe | Vida (nível 1) | Ataque de teste | Dano | Recarga | Detalhe |
 | --- | --- | --- | --- | --- | --- |
 | Guerreiro | 120 | Espada: varre um arco na frente | 21 | 0,4 s | arco de 120°, alcance 70 |
-| Mago | 80 | Bola mágica: explode em área | 40 | 1,5 s | cresce de 10 a 26; explosão de raio 90 |
+| Mago | 80 | Bola mágica: explode em área | 40 | 1,5 s | cresce de 6.5 a 17; explosão de raio 58 |
 | Tanque | 180 | Escudo: bloqueia; o clique empurra | 9 | 0,6 s | escudo de 70 px; empurrão até 90; segura golpe de frente até 10 + 1,5 × Força de dano (Força 15: 32,5; 50: 85,0; 100: 160,0); acima, rompe e o Tanque leva o dano inteiro |
 | Sacerdote | 80 | Aura: cura quem está dentro | cura 5 por pulso | 3 s | raio 150; pulso a cada 0,5 s por 3 s |
 | Arqueiro | 60 | Arco que carrega: segura e solta (ver abaixo) | 30% a 100% de 62 + 1,2 × Força | 60% da carga cheia | 450 a 1.000 px/s, até 130 a 370 px |

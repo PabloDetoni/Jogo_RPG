@@ -12,7 +12,7 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 - [ ] Salão da Glória: o pódio e as Conquistas.
 - [ ] A Floresta: o começo ao pé das montanhas, o mapa (Tab) em papel com o formato do mapa do mundo, o mar e as montanhas.
 - [ ] A Caravana: o cocheiro, o mapa das paradas (as não descobertas com cadeado) e a viagem da carroça.
-- [ ] A justa (o estandarte no Planalto): dois jogadores no mesmo teclado (W A S D, E e R; as setas, o Ctrl e o Shift da direita) e no celular (as duas metades, dois dedos juntos).
+- [ ] A justa (o estandarte no Planalto): dois jogadores no mesmo teclado (W A S D, E e R; as setas, o ponto e a tecla depois dele) e no celular (as duas metades, dois dedos juntos).
 - [ ] No celular (deitado): o joystick, o ataque e a mochila com o dedo.
 - [ ] Com uma conta: entrar, jogar uma partida e ver o ranking.
 - [ ] Com a conta da equipe: "Entrar como dev" → a Administração abre (depois dos SQL 006, 007 e 008).

@@ -26,8 +26,12 @@ export const justa = {
 }
 
 // As pistas de cada jogador, da esquerda para a direita (o que aparece embaixo de cada uma) e as teclas no computador:
-// KeyboardEvent.code → [jogador, o que faz]. O Jogador 2 tem o Ctrl e o Shift da direita (ao lado das setas) e também o
-// 1 e o 2 do teclado numérico.
+// KeyboardEvent.code → [jogador, o que faz]. O code é o LUGAR da tecla (o mesmo em qualquer teclado).
+// Parte 33 (bug do Pablo: o Jogador 2 não atacava): muitos notebooks com o teclado ABNT2 (o do Pablo, um Vivobook 15)
+// não têm o Ctrl direito (no lugar dele vem o AltGr, que o Windows manda como Ctrl ESQUERDO + Alt direito) nem o
+// teclado numérico. O Jogador 2 passou para as teclas que todo teclado tem, ao lado das setas: o ponto ataca e a tecla
+// depois dele defende (Slash: o ";" no ABNT2, o "/" no americano; IntlRo: o "/" do ABNT2, ao lado do Shift). O Ctrl e
+// o Shift da direita e o 1 e o 2 do teclado numérico continuam valendo.
 export const pistasDaJusta = [
   [{ tecla: 'KeyA', rotulo: 'A' }, { tecla: 'KeyW', rotulo: 'W' }, { tecla: 'KeyS', rotulo: 'S' }, { tecla: 'KeyD', rotulo: 'D' }],
   [{ tecla: 'ArrowLeft', rotulo: '←' }, { tecla: 'ArrowUp', rotulo: '↑' }, { tecla: 'ArrowDown', rotulo: '↓' }, { tecla: 'ArrowRight', rotulo: '→' }],
@@ -35,6 +39,9 @@ export const pistasDaJusta = [
 export const escolhasDaJusta = {
   KeyE: [0, 'atacar'],
   KeyR: [0, 'defender'],
+  Period: [1, 'atacar'],
+  Slash: [1, 'defender'],
+  IntlRo: [1, 'defender'],
   ControlRight: [1, 'atacar'],
   ShiftRight: [1, 'defender'],
   Numpad1: [1, 'atacar'],
@@ -42,7 +49,7 @@ export const escolhasDaJusta = {
 }
 export const teclasDaJusta = [
   { pistas: 'W A S D', atacar: 'E', defender: 'R' },
-  { pistas: '← ↑ ↓ →', atacar: 'Ctrl direito (ou 1 do teclado numérico)', defender: 'Shift direito (ou 2 do teclado numérico)' },
+  { pistas: '← ↑ ↓ →', atacar: '. (ponto)', defender: '; ou / (a tecla depois do ponto)', outras: 'também valem o Ctrl e o Shift da direita e o 1 e o 2 do teclado numérico' },
 ]
 
 // As cores (8-bit): os dois cavaleiros (o azul e o vermelho do duelo), as 4 pistas e o cenário de dia e de noite

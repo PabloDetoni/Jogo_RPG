@@ -61,7 +61,7 @@ try {
   await aba.esperarTela('Justa')
   await pausa(500)
   const instrucoes = await aba.avaliar(`document.querySelector('.justa-instrucoes')?.innerText ?? ''`)
-  conferir('antes de começar, as teclas dos dois jogadores aparecem (W A S D, E e R; as setas, o Ctrl e o Shift da direita)', ['W A S D', 'E', 'R', '← ↑ ↓ →', 'Ctrl direito', 'Shift direito', 'teclado numérico'].every((t) => instrucoes.includes(t)), instrucoes.slice(0, 200))
+  conferir('antes de começar, as teclas dos dois jogadores aparecem (W A S D, E e R; as setas, o ponto e a tecla depois dele; o Ctrl e o Shift da direita como alternativa)', ['W A S D', 'E', 'R', '← ↑ ↓ →', '. (ponto)', '; ou /', 'Ctrl e o Shift da direita', 'teclado numérico'].every((t) => instrucoes.includes(t)), instrucoes.slice(0, 300))
   await aba.print('01-instrucoes')
   // (uma função de passo no navegador para os pulos de fase do roteiro)
   await aba.avaliar(`import('/src/regras/justa.js').then((m) => { window.__passo = m.passoDaJusta; window.__regrasDaJusta = m })`)
@@ -70,8 +70,23 @@ try {
   conferir('Enter começa: a contagem 3, 2, 1', (await aba.avaliar(`document.querySelector('.justa-aviso')?.textContent`)) === '3')
   await aba.print('02-contagem')
 
+  // Parte 33: o Jogador 2 com teclas DE VERDADE (pelo navegador, como um teclado): o ponto ataca, a tecla depois dele
+  // (";" no ABNT2) e o "/" do ABNT2 defendem; o Ctrl direito continua atacando
+  const teclaDeVerdade = async (code, key, vk, location = 0) => {
+    for (const type of ['rawKeyDown', 'keyUp']) await aba.cdp.enviar('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, location })
+    await pausa(80)
+    return aba.avaliar(`${J}.estado().jogadores[1].escolha`)
+  }
+  const doJ2 = {
+    ponto: await teclaDeVerdade('Period', '.', 190),
+    pontoEVirgula: await teclaDeVerdade('Slash', ';', 191),
+    ctrlDireito: await teclaDeVerdade('ControlRight', 'Control', 17, 2),
+    barraDoAbnt2: await teclaDeVerdade('IntlRo', '/', 193),
+  }
+  conferir('teclado de verdade: o ponto faz o Jogador 2 atacar; a tecla depois dele e o "/" do ABNT2, defender; o Ctrl direito ainda ataca', doJ2.ponto === 'atacar' && doJ2.pontoEVirgula === 'defender' && doJ2.ctrlDireito === 'atacar' && doJ2.barraDoAbnt2 === 'defender', doJ2)
+
   console.log('2. Os dois jogadores ao mesmo tempo no teclado; atacar e defender (vale a última)')
-  await aba.avaliar(`(() => { for (const code of ['KeyE', 'KeyR', 'KeyE', 'ShiftRight']) window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })) })()`)
+  await aba.avaliar(`(() => { for (const code of ['KeyE', 'KeyR', 'KeyE', 'Slash']) window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })) })()`)
   await aba.esperar(`${J}.estado().fase === 'ritmo'`, 'as notas', 6000)
   const escondida = await aba.avaliar(`[...document.querySelectorAll('.justa-escolha')].map((e) => e.textContent)`)
   conferir('a escolha fica escondida até o choque (só "escolhido ✓")', escondida.every((t) => t === 'escolhido ✓'), escondida)
@@ -88,13 +103,13 @@ try {
   }
   const depoisDoTeclado = await forcas(aba)
   conferir(`acertando ${juntos} notas com as duas teclas juntas, os dois ganham força (cada um a sua)`, juntos >= 3 && depoisDoTeclado[0] >= juntos && depoisDoTeclado[1] >= juntos, depoisDoTeclado)
-  await aba.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Numpad1', bubbles: true }))`)
+  await aba.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Period', bubbles: true }))`)
   await aba.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }))`)
   // (em tempo real, para os sons tocarem como no jogo)
   await aba.esperar(`${J}.estado().fase === 'choque'`, 'o choque', 20000)
   await pausa(150)
   const choque = await aba.avaliar(`(() => { const e = ${J}.estado(); return { escolhas: e.choque.escolhas, tipo: e.choque.tipo, aviso: document.querySelector('.justa-aviso')?.textContent, reveladas: [...document.querySelectorAll('.justa-escolha')].map((x) => x.textContent) } })()`)
-  conferir('no choque, vale a última tecla de cada um (E, R, E → atacar; Shift, 1 → atacar) e ela aparece', choque.escolhas[0] === 'atacar' && choque.escolhas[1] === 'atacar' && choque.reveladas.join() === 'Atacou,Atacou', choque)
+  conferir('no choque, vale a última tecla de cada um (E, R, E → atacar; ";", ponto → atacar: o ataque do Jogador 2 aparece) e ela aparece', choque.escolhas[0] === 'atacar' && choque.escolhas[1] === 'atacar' && choque.reveladas.join() === 'Atacou,Atacou', choque)
   conferir('ataque contra ataque: o aviso mostra a força dos dois', choque.tipo === 'ataqueContraAtaque' && /Ataque contra ataque! [\d,]+ × [\d,]+/.test(choque.aviso), choque.aviso)
   await aba.print('04-choque')
 
@@ -152,6 +167,13 @@ try {
   await celular.dedos('touchEnd', [])
   const escolhasNoToque = await celular.avaliar(`${J}.estado().jogadores.map((j) => j.escolha)`)
   conferir('dois dedos juntos: o Atacar de um e o Defender do outro contam os dois', escolhasNoToque.join() === 'atacar,defender', escolhasNoToque)
+  // Parte 33: o lado direito (Jogador 2) ataca e defende pelo toque
+  await celular.tocarNoElemento('.justa-botao-atacar[data-jogador="2"]', 80)
+  const j2AtacaNoToque = await celular.avaliar(`${J}.estado().jogadores[1].escolha`)
+  await celular.tocarNoElemento('.justa-botao-defender[data-jogador="2"]', 80)
+  const j2DefendeNoToque = await celular.avaliar(`${J}.estado().jogadores[1].escolha`)
+  await celular.tocarNoElemento('.justa-botao-atacar[data-jogador="2"]', 80)
+  conferir('no toque, o Atacar e o Defender do lado direito mudam a escolha do Jogador 2', j2AtacaNoToque === 'atacar' && j2DefendeNoToque === 'defender', { j2AtacaNoToque, j2DefendeNoToque })
   await celular.esperar(`${J}.estado().fase === 'ritmo'`, 'as notas', 6000)
   let dedosJuntos = 0
   for (let i = 0; i < 3; i++) {
@@ -173,6 +195,8 @@ try {
   conferir('no celular, nada cortado nem fora da tela', problemas.foraDaTela.length === 0 && problemas.cortados.length === 0, problemas)
   await pular(celular, 'choque')
   await pausa(150)
+  const choqueNoToque = await celular.avaliar(`${J}.estado().choque?.escolhas ?? null`)
+  conferir('no choque do celular, o ataque do Jogador 2 (o último toque) aparece', choqueNoToque?.[1] === 'atacar', choqueNoToque)
   await celular.print('09-celular-choque')
 } catch (erro) {
   console.log(`  ERRO ${erro.message}`)

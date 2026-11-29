@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { tocarEfeito } from '../../audio/gerenciador.js'
 import Tela from '../../componentes/Tela.jsx'
 import { useToque } from '../../componentes/useToque.js'
-import { coresDaJusta, escolhasDaJusta, justa as config, pistasDaJusta, telaDaJusta as T, teclasDaJusta } from '../../dados/justa.js'
+import { coresDaJusta, justa as config, pistasDaJusta, telaDaJusta as T, teclasDaJusta } from '../../dados/justa.js'
 import { useJogo } from '../../estado/contexto.js'
-import { apertarPista, comecarJusta, escolher, forcaNaTela, lugarDosCavaleiros, novaJusta, passoDaJusta, ritmoDaRodada, textoDaContagem, xDaPista, yDaNota } from '../../regras/justa.js'
+import { apertarPista, comecarJusta, escolher, forcaNaTela, lugarDosCavaleiros, novaJusta, oQueATeclaFaz, passoDaJusta, ritmoDaRodada, textoDaContagem, xDaPista, yDaNota } from '../../regras/justa.js'
 import '../../estilo/justa.css'
 
 // A JUSTA para 2 jogadores no mesmo aparelho (Parte 31; troca o duelo da Parte 27, que ficou guardado sem botão).
@@ -12,8 +12,6 @@ import '../../estilo/justa.css'
 // As regras ficam em regras/justa.js; aqui só o desenho (um canvas de 320 × 180, pixelado), as teclas, o toque e o
 // placar (em React, por cima). Não dá XP nem ouro, não entra no ranking, não gasta rodada do dia. O tema decide o céu.
 
-// KeyboardEvent.code → [jogador, pista]
-const teclaDaPista = Object.fromEntries(pistasDaJusta.flatMap((pistas, jogador) => pistas.map((p, pista) => [p.tecla, [jogador, pista]])))
 const nomes = coresDaJusta.cavaleiros.map((c) => c.nome)
 
 export default function Justa() {
@@ -48,15 +46,13 @@ export default function Justa() {
   // Espaço e o Ctrl não fazem mais nada na página enquanto a justa está aberta.
   useEffect(() => {
     const apertar = (evento) => {
-      const pista = teclaDaPista[evento.code]
-      const escolha = escolhasDaJusta[evento.code]
-      const comecar = (evento.code === 'Enter' || evento.code === 'Space') && jogo.current.fase === 'instrucoes'
-      if (!pista && !escolha && !comecar) return
+      const tecla = oQueATeclaFaz(evento.code)
+      if (!tecla || (tecla.comecar && jogo.current.fase !== 'instrucoes')) return
       evento.preventDefault()
       if (evento.repeat) return
-      if (comecar) jogar(comecarJusta)
-      else if (pista) jogar((e) => apertarPista(e, pista[0], pista[1]))
-      else jogar((e) => escolher(e, escolha[0], escolha[1]))
+      if (tecla.comecar) jogar(comecarJusta)
+      else if (tecla.escolha) jogar((e) => escolher(e, tecla.jogador, tecla.escolha))
+      else jogar((e) => apertarPista(e, tecla.jogador, tecla.pista))
     }
     window.addEventListener('keydown', apertar)
     return () => window.removeEventListener('keydown', apertar)
@@ -144,7 +140,7 @@ export default function Justa() {
             <strong>Justa · 2 jogadores</strong>
             <p>As notas caem no ritmo: aperte a pista certa quando a nota chegar na linha. Cada acerto soma força (bem no meio, mais). Durante a rodada, escolha atacar ou defender, quantas vezes quiser: vale a última, e ela fica escondida até o choque. Sem escolher, você defende.</p>
             <div className="justa-instrucoes-colunas">
-              {(toque ? ['Toque nas 4 pistas da sua metade e nos botões Atacar e Defender.', 'Toque nas 4 pistas da sua metade e nos botões Atacar e Defender.'] : teclasDaJusta.map((t) => `Pistas: ${t.pistas}. Atacar: ${t.atacar}. Defender: ${t.defender}.`)).map((texto, i) => (
+              {(toque ? ['Toque nas 4 pistas da sua metade e nos botões Atacar e Defender.', 'Toque nas 4 pistas da sua metade e nos botões Atacar e Defender.'] : teclasDaJusta.map((t) => `Pistas: ${t.pistas}. Atacar: ${t.atacar}. Defender: ${t.defender}.${t.outras ? ` (${t.outras[0].toUpperCase()}${t.outras.slice(1)}.)` : ''}`)).map((texto, i) => (
                 <div key={i} className={`justa-instrucao justa-instrucao-${i + 1}`}>
                   <b style={{ color: coresDaJusta.cavaleiros[i].claro }}>{nomes[i]}</b>
                   <span>{texto}</span>

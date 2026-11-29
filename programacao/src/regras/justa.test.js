@@ -225,3 +225,63 @@ describe('a justa na tela (Parte 31)', () => {
     expect(yDaNota({ em: 1000 }, 1000, 1000, telaDaJusta)).toBe(telaDaJusta.pistas.linha)
   })
 })
+
+describe('Parte 33: o Jogador 2 ataca e defende (bug do Ctrl direito)', () => {
+  it('as teclas do Jogador 2: o ponto ataca; a tecla depois dele (";" no ABNT2, "/" no americano) e o "/" do ABNT2 defendem; as antigas continuam', async () => {
+    const { oQueATeclaFaz } = await import('./justa.js')
+    expect(oQueATeclaFaz('Period')).toEqual({ jogador: 1, escolha: 'atacar' })
+    expect(oQueATeclaFaz('Slash')).toEqual({ jogador: 1, escolha: 'defender' })
+    expect(oQueATeclaFaz('IntlRo')).toEqual({ jogador: 1, escolha: 'defender' })
+    expect(oQueATeclaFaz('ControlRight')).toEqual({ jogador: 1, escolha: 'atacar' })
+    expect(oQueATeclaFaz('ShiftRight')).toEqual({ jogador: 1, escolha: 'defender' })
+    expect(oQueATeclaFaz('Numpad1')).toEqual({ jogador: 1, escolha: 'atacar' })
+    expect(oQueATeclaFaz('Numpad2')).toEqual({ jogador: 1, escolha: 'defender' })
+    // o Jogador 1 e as pistas continuam iguais; o Ctrl ESQUERDO (que o AltGr manda no Windows) não faz nada
+    expect(oQueATeclaFaz('KeyE')).toEqual({ jogador: 0, escolha: 'atacar' })
+    expect(oQueATeclaFaz('KeyR')).toEqual({ jogador: 0, escolha: 'defender' })
+    expect(oQueATeclaFaz('ArrowUp')).toEqual({ jogador: 1, pista: 1 })
+    expect(oQueATeclaFaz('KeyA')).toEqual({ jogador: 0, pista: 0 })
+    expect(oQueATeclaFaz('Enter')).toEqual({ comecar: true })
+    expect(oQueATeclaFaz('ControlLeft')).toBe(null)
+    expect(oQueATeclaFaz('AltRight')).toBe(null)
+  })
+
+  // Uma rodada em que cada jogador aperta as suas teclas (pelo que a tecla faz, como a tela)
+  async function rodadaComTeclas(codes) {
+    const { oQueATeclaFaz } = await import('./justa.js')
+    let e = comecarJusta(novaJusta({ semente: 4 }))
+    for (const code of codes) {
+      const t = oQueATeclaFaz(code)
+      e = escolher(e, t.jogador, t.escolha)
+    }
+    e = andar(e, config.msDaContagem + 16)
+    // os dois acertam a primeira nota; o Jogador 2 acerta mais uma (fica mais forte)
+    const [n1, n2] = notasDe(e, 1)
+    e = andar(e, n1.em - e.agora)
+    e = apertarPista(apertarPista(e, 0, n1.pista), 1, n1.pista)
+    e = andar(e, n2.em - e.agora)
+    e = apertarPista(e, 1, n2.pista)
+    for (let i = 0; i < 2000 && e.fase !== 'choque'; i++) e = passoDaJusta(e, 16)
+    return e
+  }
+
+  it('o Jogador 2 ataca pelo ponto e o ataque aparece no choque (quebra a defesa do Jogador 1)', async () => {
+    const e = await rodadaComTeclas(['KeyR', 'Period'])
+    expect(e.choque.escolhas).toEqual(['defender', 'atacar'])
+    expect(e.choque.tipo).toBe('defesaQuebrada')
+    expect(e.choque.atacante).toBe(1)
+    expect(e.jogadores[0].vida).toBeLessThan(config.vidaMaxima)
+  })
+
+  it('o Jogador 2 defende pela tecla depois do ponto e segura o ataque mais fraco do Jogador 1', async () => {
+    const e = await rodadaComTeclas(['KeyE', 'Slash'])
+    expect(e.choque.escolhas).toEqual(['atacar', 'defender'])
+    expect(e.choque.tipo).toBe('defesaSegurou')
+    expect(e.jogadores[1].vida).toBe(config.vidaMaxima)
+  })
+
+  it('vale a última tecla do Jogador 2, misturando as novas e as antigas (ponto, /, Ctrl direito)', async () => {
+    expect((await rodadaComTeclas(['Period', 'IntlRo', 'ControlRight'])).choque.escolhas[1]).toBe('atacar')
+    expect((await rodadaComTeclas(['ControlRight', 'Slash'])).choque.escolhas[1]).toBe('defender')
+  })
+})
