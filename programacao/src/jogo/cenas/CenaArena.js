@@ -4,6 +4,7 @@ import { arteDaFloresta } from '../../dados/arte.js'
 import { combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
 import { nomeDaClasse } from '../../dados/classes.js'
 import { controlesDeToque } from '../../dados/interface.js'
+import { noiteNaPartida } from '../../dados/noite.js'
 import { miraDoToque, pontoNaDirecao } from '../../regras/toque.js'
 import {
   segundosDaAjuda,
@@ -215,6 +216,7 @@ export default class CenaArena extends Phaser.Scene {
     if (this.mapa.recursos) this.espalharRecursos()
     this.prepararEscudos()
     this.prepararCamera()
+    this.prepararNoite()
     this.regiaoDoLider = this.regiaoEm(this.lider)
     this.prepararExploracao()
 
@@ -340,6 +342,39 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
+  }
+
+  // Dia e noite pelo tema (Parte 20): de noite, um véu azul-escuro por cima do mundo (preso à câmera, embaixo do HUD
+  // do React) e a luz quente em volta do Líder (a lanterna). Trocar o tema troca devagar (msParaTrocar), sem pausar.
+  prepararNoite() {
+    const { largura, altura } = tamanhoDaArena
+    this.forcaDaNoite = this.ponte?.noite ? 1 : 0
+    this.veuDaNoite = this.add.rectangle(largura / 2, altura / 2, largura * 2, altura * 2, noiteNaPartida.cor).setScrollFactor(0).setDepth(camadas.textos - 20)
+    if (!this.textures.exists('luz-da-lanterna')) {
+      const lado = 256
+      const tela = this.textures.createCanvas('luz-da-lanterna', lado, lado)
+      const pincel = tela.getContext()
+      const luz = pincel.createRadialGradient(lado / 2, lado / 2, 4, lado / 2, lado / 2, lado / 2)
+      luz.addColorStop(0, 'rgba(255, 196, 120, 0.9)')
+      luz.addColorStop(1, 'rgba(255, 160, 80, 0)')
+      pincel.fillStyle = luz
+      pincel.fillRect(0, 0, lado, lado)
+      tela.refresh()
+    }
+    this.lanterna = this.add.image(0, 0, 'luz-da-lanterna').setBlendMode(Phaser.BlendModes.ADD).setDepth(camadas.textos - 19)
+    this.lanterna.setDisplaySize(noiteNaPartida.lanterna.raio * 2, noiteNaPartida.lanterna.raio * 2)
+    this.atualizarNoite(0)
+  }
+
+  atualizarNoite(ms) {
+    if (!this.veuDaNoite) return
+    const alvo = this.ponte?.noite ? 1 : 0
+    const passo = ms / noiteNaPartida.msParaTrocar
+    this.forcaDaNoite = this.forcaDaNoite < alvo ? Math.min(alvo, this.forcaDaNoite + passo) : Math.max(alvo, this.forcaDaNoite - passo)
+    const forca = this.forcaDaNoite
+    this.veuDaNoite.setVisible(forca > 0).setAlpha(noiteNaPartida.alfa * forca)
+    this.lanterna.setVisible(forca > 0 && Boolean(this.lider)).setAlpha(noiteNaPartida.lanterna.alfa * forca)
+    if (this.lider) this.lanterna.setPosition(this.lider.x, this.lider.y)
   }
 
   // Obstáculos perto de um ponto (busca rápida: o mapa grande tem centenas)
@@ -631,6 +666,7 @@ export default class CenaArena extends Phaser.Scene {
     const ms = Math.min(delta, 100)
     this.relogio += ms
     const agora = this.agora
+    this.atualizarNoite(ms)
     const segundos = Math.min(delta, 50) / 1000
     const lider = this.lider
     this.corrigirSobreposicoes(agora)

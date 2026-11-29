@@ -5,6 +5,8 @@ import Tela from '../../componentes/Tela.jsx'
 import CamadaAnimada from '../../componentes/cenario/CamadaAnimada.jsx'
 import { useReduzirMovimento } from '../../componentes/cenario/useReduzirMovimento.js'
 import CenaEmCamadas from '../../componentes/cenario/CenaEmCamadas.jsx'
+import Noite from '../../componentes/cenario/Noite.jsx'
+import { luzesDoMapa } from '../../dados/noite.js'
 import { pontoEmPorcentagem } from '../../componentes/cenario/naImagem.js'
 import { desenharMapa, imagensDoMapa, prepararMapa } from '../../componentes/cenario/desenhoDoMapa.js'
 import { estiloPosicao } from '../../componentes/posicao.js'
@@ -80,7 +82,14 @@ export default function Mapa() {
         className={`cena-do-mapa${ligada ? ' cena-animada' : ''}`}
         estilo={{ '--periodo-das-ondas': `${animacoesDoCenario.ondas.periodo}s` }}
         atras={oceano && <div className="oceano-do-mapa" style={{ backgroundImage: `url("${oceano}")` }} aria-hidden="true" />}
-        frente={oceano && <CamadaAnimada imagem={pos.imagem} imagens={imagensDoMapa} preparar={prepararMapa} desenhar={desenharMapa} ligada={ligada} />}
+        frente={
+          oceano && (
+            <>
+              <CamadaAnimada imagem={pos.imagem} imagens={imagensDoMapa} preparar={prepararMapa} desenhar={desenharMapa} ligada={ligada} />
+              {estado.preferencias.tema === 'escuro' && <Noite imagem={pos.imagem} luzes={luzesDoMapa} />}
+            </>
+          )
+        }
       >
         {lugares
           .filter((lugar) => lugar.clicavel !== false)

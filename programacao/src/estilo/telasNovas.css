@@ -386,3 +386,61 @@
   width: 100%;
   height: 100%;
 }
+
+/* ---------- Parte 20: a Tela inicial com a fogueira e o dia e a noite pelo tema ---------- */
+/* A cena em pixel art (320 × 180, ampliada sem borrar) por trás do nome do jogo e dos botões */
+.cena-da-fogueira {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+}
+.tela-inicial-com-fogueira .nome-do-jogo {
+  z-index: 1;
+  text-shadow:
+    0 0.25cqw 0 rgb(0 0 0 / 0.55),
+    0 0 1.2cqw rgb(0 0 0 / 0.45);
+}
+.tela-inicial-com-fogueira .nome-do-jogo-frase {
+  color: #fff6dc;
+}
+.tela-inicial-com-fogueira > .botao,
+.tela-inicial-com-fogueira > .posicionado {
+  z-index: 1;
+}
+
+/* A noite por cima do Reino e do Mapa: o véu azul-escuro e as luzes acesas, tremendo de leve (não pega o clique) */
+.noite-do-cenario {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgb(8 14 46 / 0.52);
+}
+.luzes-da-noite {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.luzes-da-noite .luz-da-noite {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 210 120 / 0.95) 0%, rgb(255 170 70 / 0.5) 35%, rgb(255 150 60 / 0) 70%);
+  mix-blend-mode: screen;
+  animation: luz-tremendo 1.6s ease-in-out infinite alternate;
+}
+@keyframes luz-tremendo {
+  from {
+    opacity: 0.75;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luzes-da-noite .luz-da-noite {
+    animation: none;
+  }
+}
