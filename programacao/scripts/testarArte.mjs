@@ -271,13 +271,14 @@ try {
   conferir('o cogumelo no chão usa o ícone; a madeira (sem ícone) continua o losango', itens.cogumelo === 'Image' && itens.madeira === 'Rectangle', itens)
 
   console.log('4. Chão, árvores e pedras')
-  const chao = await cena(`(() => ({
-    grama: c.children.list.filter((o) => o.type === 'TileSprite' && o.texture.key.startsWith('chao:')).length,
-    mata: c.children.list.some((o) => o.type === 'TileSprite' && o.texture.key === 'arte:mata'),
+  // (Parte 35: o chão fica numa camada própria, c.camadaDoChao; o resto, na lista da cena)
+  const chao = await cena(`(() => { const todos = [...c.children.list, ...(c.camadaDoChao?.getChildren() ?? [])]; return {
+    grama: todos.filter((o) => o.type === 'TileSprite' && o.texture.key.startsWith('chao:')).length,
+    mata: todos.some((o) => o.type === 'TileSprite' && o.texture.key === 'arte:mata'),
     arvores: c.copas.length,
     regioes: c.mapa.regioes.length,
-    pedras: c.children.list.filter((o) => o.type === 'Image' && o.texture.key === 'arte:pedramedia').length,
-  }))()`)
+    pedras: todos.filter((o) => o.type === 'Image' && o.texture.key === 'arte:pedramedia').length,
+  } })()`)
   conferir('o chão de cada região usa os tiles de grama (em pedaços que seguem a forma da zona), e a mata o tile dela', chao.grama >= chao.regioes && chao.mata, chao)
   conferir('as árvores e as pedras usam as imagens', chao.arvores > 10 && chao.pedras > 5, chao)
   // Uma árvore com lugar livre logo acima do tronco (atrás da copa)

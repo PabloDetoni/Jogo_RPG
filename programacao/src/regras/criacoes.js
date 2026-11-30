@@ -27,7 +27,8 @@ export const raridadesDaCriacao = ['comum', 'incomum', 'raro', 'especial']
 // Parte 21: o mob e o NPC criados entram sozinhos no jogo, com um CORPO (que dá a animação padrão) e um COMPORTAMENTO
 // de uma lista pronta (cada um copia a ficha de um mob que já existe e troca os números pelos do formulário)
 export const corposDaCriacao = [
-  { id: 'humanoide', nome: 'Humanoide (balança e inclina, como os goblins)', tamanho: 34 },
+  // Parte 36: desenhado em 32 × 32 na base humanoide do Pablo, mexe como os heróis (as mãos e os pés soltos)
+  { id: 'humanoide', nome: 'Humanoide (o corpo dos heróis: mãos e pés soltos)', tamanho: 34 },
   { id: 'quadrupede', nome: 'Quadrúpede (quatro patas: quica ao andar)', tamanho: 36 },
   { id: 'amorfo', nome: 'Amorfo, tipo slime (pula e treme como geleia)', tamanho: 30 },
 ]

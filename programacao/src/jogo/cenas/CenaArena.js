@@ -7,6 +7,7 @@ import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
 import { criacoesNoJogo } from '../../dados/criacoesNoJogo.js'
 import DesenhoDaCriacao from '../desenhoDaCriacao.js'
+import DesenhoPorPartes, { cabeNoCorpoDosHerois } from '../desenhoPorPartes.js'
 import { miraDoToque, pontoNaDirecao } from '../../regras/toque.js'
 import {
   segundosDaAjuda,
@@ -228,6 +229,7 @@ export default class CenaArena extends Phaser.Scene {
     this.colocarNpcsCriados()
     this.regiaoDoLider = this.regiaoEm(this.lider)
     this.prepararExploracao()
+    this.organizarDesenho()
 
     // Todos batem em todos (Líder, aliados e inimigos): ninguém atravessa ninguém
     const podemColidir = (a, b) => this.podemColidir(a.entidade, b.entidade)
@@ -334,7 +336,7 @@ export default class CenaArena extends Phaser.Scene {
           .setDepth(pedra.y)
         this.add.rectangle(pedra.x, pedra.y - pedra.altura / 2 + 7, pedra.largura - 12, 6, 0xffffff, 0.25).setDepth(pedra.y + 1)
       }
-      this.obstaculos.add(this.add.zone(pedra.x, pedra.y, pedra.largura, pedra.altura))
+      this.obstaculos.add(this.add.zone(pedra.x, pedra.y, pedra.largura, pedra.altura).removeFromDisplayList())
     }
   }
 
@@ -448,9 +450,17 @@ export default class CenaArena extends Phaser.Scene {
     const textura = `criado:${entidade.tipo}`
     if (!this.textures.exists(textura)) return
     entidade.desenhoEmCodigo?.destruir()
-    entidade.desenhoEmCodigo = new DesenhoDaCriacao(this, entidade, { textura, corpo: ficha.corpo, tamanho: ficha.tamanho })
+    entidade.desenhoEmCodigo = this.desenhoDoCorpo(entidade, textura, ficha)
     entidade.visual.add(entidade.desenhoEmCodigo.grafico)
     entidade.quadrado.setVisible(false)
+  }
+
+  // Parte 36: o humanoide desenhado em 32 × 32 (na base humanoide do Pablo) mexe como os heróis, recortado em partes;
+  // os outros corpos (e o humanoide de outro tamanho) continuam a imagem inteira mexida pelo corpo
+  desenhoDoCorpo(entidade, textura, ficha) {
+    const quadro = this.textures.get(textura).get()
+    if (ficha.corpo === 'humanoide' && cabeNoCorpoDosHerois(quadro)) return new DesenhoPorPartes(this, entidade, { textura })
+    return new DesenhoDaCriacao(this, entidade, { textura, corpo: ficha.corpo, tamanho: ficha.tamanho })
   }
 
   // Os NPCs criados pela equipe (Parte 21): parados em volta do início do bioma, com o nome e a fala, que aparece quando
@@ -1421,7 +1431,7 @@ export default class CenaArena extends Phaser.Scene {
     const nova = { ...pedra, tipo: 'pedra' }
     this.mapa = { ...this.mapa, obstaculos: [...this.mapa.obstaculos, nova] }
     this.add.rectangle(nova.x, nova.y, nova.largura, nova.altura, coresDaArena.pedra).setStrokeStyle(2, coresDaArena.contorno).setDepth(nova.y)
-    this.obstaculos.add(this.add.zone(nova.x, nova.y, nova.largura, nova.altura))
+    this.obstaculos.add(this.add.zone(nova.x, nova.y, nova.largura, nova.altura).removeFromDisplayList())
     this.retangulosDosObstaculos = [...this.mapa.obstaculos, ...(this.boneco ? [this.boneco.retangulo()] : [])]
     this.indiceDasParedes = criarIndice(this.retangulosDosObstaculos)
     this.indiceDasPedras = this.boneco ? criarIndice(this.mapa.obstaculos) : this.indiceDasParedes
@@ -1764,7 +1774,11 @@ export default class CenaArena extends Phaser.Scene {
       tremerTela(this, 90, 0.004)
       tocarEfeito('dano')
     }
-    if (vida <= 0) this.desmaiar(membro)
+    if (vida <= 0) {
+      // Parte 37 (o Painel da Administração): quem derrubou por último (o tipo do mob, ou do dono do tiro)
+      this.derrubadoPor = atacante?.tipo ?? atacante?.dono?.tipo ?? this.derrubadoPor ?? null
+      this.desmaiar(membro)
+    }
     return 'acertou'
   }
 
@@ -1878,6 +1892,9 @@ export default class CenaArena extends Phaser.Scene {
       resultado,
       motivo,
       houveDesmaio: this.houveDesmaio,
+      // Parte 37: onde a partida acabou (a região do Líder) e o mob que derrubou alguém por último (o Painel)
+      regiaoDoFim: this.regiaoDoLider?.id ?? null,
+      derrubadoPor: this.derrubadoPor ?? null,
       perdidos: [...this.perdidos],
       caidosNoFim: this.grupo.filter((membro) => membro.caido).map(lugar),
       lider: lugar(this.lider),
@@ -2290,6 +2307,17 @@ export default class CenaArena extends Phaser.Scene {
     const ponto = pontos.reduce((maisLonge, outro) => (distancia(outro) > distancia(maisLonge) ? outro : maisLonge))
     const inimigo = this.criarInimigo(tipo, ponto)
     particulas(this, inimigo.x, inimigo.y, inimigo.cor, 12, 200)
+  }
+
+  // Parte 35 (desempenho): o chão (tudo o que fica abaixo das sombras: os tiles, as manchas, os enfeites, a água, as
+  // cachoeiras; as camadas até camadas.borda) vai para uma camada própria. Os personagens mudam de profundidade a cada
+  // quadro (para ficar na frente ou atrás das árvores), e o Phaser reordenava a lista inteira da cena (mais de 35 mil
+  // objetos na Floresta); agora reordena só o que fica em cima do chão. A ordem do desenho continua a mesma: dentro da
+  // camada, cada peça mantém a profundidade dela, e a camada inteira fica embaixo das sombras.
+  organizarDesenho() {
+    this.camadaDoChao = this.add.layer().setDepth(camadas.borda)
+    const doChao = this.children.list.filter((objeto) => objeto !== this.camadaDoChao && objeto.depth <= camadas.borda)
+    this.camadaDoChao.add(doChao)
   }
 
   definirPausa(pausado) {

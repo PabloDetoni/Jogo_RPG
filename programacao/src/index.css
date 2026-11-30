@@ -350,6 +350,21 @@ body {
 }
 
 /* Janelas por cima da tela */
+/* Parte 42: a camada das janelas (componentes/camadaDasJanelas.js), acima de tudo o que as telas desenham; só o item na
+   mão (z 50) e o "Gire o celular" ficam acima. Ela mesma não pega o clique; as janelas dentro dela, sim. */
+.camada-das-janelas {
+  position: absolute;
+  inset: 0;
+  z-index: 48;
+  pointer-events: none;
+}
+.camada-das-janelas > * {
+  pointer-events: auto;
+}
+.camada-das-janelas > .janela-fundo-leve {
+  pointer-events: none;
+}
+
 .janela-fundo {
   position: absolute;
   inset: 0;

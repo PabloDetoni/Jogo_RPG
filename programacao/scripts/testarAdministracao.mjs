@@ -45,6 +45,9 @@ try {
     ['conta comum', doComum],
   ]) {
     conferir(`${nome}: o painel é recusado`, recusado(await cliente.rpc('adm_painel')))
+    // Parte 37 (SQL 009): as funções novas do painel também recusam (sem o 009, elas nem existem: também é recusa)
+    conferir(`${nome}: o resumo do painel novo é recusado`, recusado(await cliente.rpc('adm_painel_resumo')))
+    conferir(`${nome}: as séries do painel novo são recusadas`, recusado(await cliente.rpc('adm_painel_series', { p_periodo: '30' })))
     conferir(`${nome}: buscar jogadores é recusado`, recusado(await cliente.rpc('adm_buscar_jogadores', { p_busca: '', p_limite: 5 })))
     conferir(`${nome}: dar ADM é recusado`, recusado(await cliente.rpc('adm_definir_adm', { p_apelido: comum.apelido, p_adm: true, p_titulo: 'x' })))
     conferir(`${nome}: punir é recusado`, recusado(await cliente.rpc('adm_punir', { p_apelido: alvo.apelido, p_tipo: 'banimento', p_dias: null, p_motivo: MOTIVO })))
@@ -75,6 +78,14 @@ try {
   console.log('3. Painel e jogadores')
   const painel = await doDono.rpc('adm_painel')
   conferir('o painel traz os números', !painel.error && painel.data?.cadastrados > 0 && Array.isArray(painel.data?.partidasPorDia), painel.error?.message ?? { cadastrados: painel.data?.cadastrados, partidas: painel.data?.partidasPorDia?.length })
+  // Parte 37: o painel novo (só depois do SQL 009)
+  const resumo = await doDono.rpc('adm_painel_resumo')
+  if (/does not exist|Could not find the function|PGRST202/i.test(`${resumo.error?.message} ${resumo.error?.code}`)) console.log('  (o SQL 009 ainda não rodou: o painel novo fica para depois)')
+  else {
+    const series = await doDono.rpc('adm_painel_series', { p_periodo: '30' })
+    conferir('o painel novo traz os cartões e a linha do tempo', !resumo.error && resumo.data?.cadastrados > 0 && Array.isArray(resumo.data?.linhaDoTempo), resumo.error?.message ?? resumo.data)
+    conferir('as séries trazem 30 dias de partidas, os resultados e o funil', !series.error && series.data?.partidasPorDia?.length === 30 && typeof series.data?.funil?.criaram === 'number', series.error?.message ?? Object.keys(series.data ?? {}))
+  }
   const busca = (await doDono.rpc('adm_buscar_jogadores', { p_busca: alvo.apelido, p_limite: 5 })).data ?? []
   conferir('a busca acha a TesteC pelo apelido', busca.some((j) => j.apelido === alvo.apelido), busca.map((j) => j.apelido))
   const antes = (await doDono.rpc('adm_jogador', { p_apelido: alvo.apelido })).data

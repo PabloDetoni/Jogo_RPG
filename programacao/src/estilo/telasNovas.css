@@ -774,3 +774,50 @@
   color: #ffe27a;
   font-size: max(1.3cqw, var(--letra-minima, 0px));
 }
+
+/* Parte 35: o lugar da justa no Mapa fica aqui (o justa.css só chega junto com a tela da justa, carregada à parte) */
+/* o lugar da justa no Mapa: o estandarte em pixels, no gramado do Planalto */
+.justa-no-mapa {
+  position: absolute;
+  translate: -50% -50%;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border: 2px solid #3a2a12;
+  border-radius: 50%;
+  background: #e8c27a;
+  box-shadow: 0 0.3cqw 0 rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  z-index: 3;
+}
+.justa-no-mapa svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.justa-no-mapa:hover,
+.justa-no-mapa:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+.justa-no-mapa .placa-da-justa {
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 0.2cqw 0.6cqw;
+  background: #1c2230;
+  border: 2px solid #ffd54a;
+  color: #fff;
+  font-size: max(1cqw, var(--letra-minima, 0px));
+  opacity: 0;
+  pointer-events: none;
+}
+.justa-no-mapa:hover .placa-da-justa,
+.justa-no-mapa:focus-visible .placa-da-justa,
+[data-toque] .justa-no-mapa .placa-da-justa {
+  opacity: 1;
+}

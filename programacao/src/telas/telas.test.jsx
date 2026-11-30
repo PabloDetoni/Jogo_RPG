@@ -7,7 +7,14 @@ import { criarEstadoInicial } from '../estado/estadoDoJogo.js'
 import { preferenciasPadrao } from '../estado/preferencias.js'
 import { novoPersonagem, progressoInicial } from '../estado/progresso.js'
 import { componentesDasJanelas } from '../janelas/index.js'
-import { componentesDasTelas } from './index.js'
+import { componentesDasTelas as telasDoJogo } from './index.js'
+import Minijogo from './partida/Minijogo.jsx'
+import Duelo from './partida/Duelo.jsx'
+import Justa from './partida/Justa.jsx'
+import SalaoGloria from './reino/SalaoGloria.jsx'
+
+// Parte 35: no jogo, estas telas são carregadas à parte (lazy); aqui, os componentes diretos, para desenhar na hora
+const componentesDasTelas = { ...telasDoJogo, fazenda: Minijogo, mina: Minijogo, lago: Minijogo, duelo: Duelo, justa: Justa, salaoGloria: SalaoGloria }
 import HudDaPartida, { AvisosDaPartida } from './partida/HudDaPartida.jsx'
 import Resumo from './partida/Resumo.jsx'
 import ArvoreDeHabilidades from './reino/ArvoreDeHabilidades.jsx'

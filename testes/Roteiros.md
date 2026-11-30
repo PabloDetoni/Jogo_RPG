@@ -1360,3 +1360,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 **PC-07 · O Jogador 2 ataca num notebook (Parte 33)**
 - Fazer: num notebook sem Ctrl direito nem teclado numérico, abra a justa; o Jogador 2 aperta o ponto (.) durante a rodada; na rodada seguinte, a tecla depois do ponto (";" no teclado brasileiro).
 - Deve acontecer: "escolhido ✓" do lado do Jogador 2; no choque, "Atacou" com o ponto e "Defendeu" com a tecla depois dele.
+
+**PC-10 · As janelas por cima de tudo (Parte 42)**
+- Fazer: na Tela inicial, clique em "Como jogar"; depois em "Configurações". No Reino, no Mapa e na partida, abra as Configurações, o "?" (e o "Como funciona" da dica), a pausa (Esc), o mapa grande (Tab), a mochila (I) e a fuga (F). Repita no tema escuro e no celular deitado.
+- Deve acontecer: a janela fica inteira por cima, com o fundo escurecido; nada da tela (o nome do jogo, a frase, "Iniciar jogo", os botões dos cantos, o HUD) aparece por cima da janela.

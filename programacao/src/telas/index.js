@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import ConfirmeEmail from './acesso/ConfirmeEmail.jsx'
 import CriarConta from './acesso/CriarConta.jsx'
 import EscolherApelido from './acesso/EscolherApelido.jsx'
@@ -11,9 +12,6 @@ import SelecaoClasse from './acesso/SelecaoClasse.jsx'
 import TelaInicial from './acesso/TelaInicial.jsx'
 import CutsceneDerrota from './partida/CutsceneDerrota.jsx'
 import Mapa from './partida/Mapa.jsx'
-import Minijogo from './partida/Minijogo.jsx'
-import Duelo from './partida/Duelo.jsx'
-import Justa from './partida/Justa.jsx'
 import Partida from './partida/Partida.jsx'
 import PontoPartida from './partida/PontoPartida.jsx'
 import Preparacao from './partida/Preparacao.jsx'
@@ -24,7 +22,21 @@ import Guilda from './reino/Guilda.jsx'
 import Mercado from './reino/Mercado.jsx'
 import Mochila from './reino/Mochila.jsx'
 import Reino from './reino/Reino.jsx'
-import SalaoGloria from './reino/SalaoGloria.jsx'
+// Parte 35 (desempenho): as telas que ninguém precisa ao abrir o jogo vêm em arquivos à parte, baixados só quando a
+// tela abre (a App mostra a moldura vazia por um instante). A Administração já era assim (PortaDaAdministracao).
+// Os testes das telas usam os componentes diretos (telas.test.jsx).
+export const telasCarregadasAParte = {
+  fazenda: () => import('./partida/Minijogo.jsx'),
+  mina: () => import('./partida/Minijogo.jsx'),
+  lago: () => import('./partida/Minijogo.jsx'),
+  duelo: () => import('./partida/Duelo.jsx'),
+  justa: () => import('./partida/Justa.jsx'),
+  salaoGloria: () => import('./reino/SalaoGloria.jsx'),
+}
+const Minijogo = lazy(telasCarregadasAParte.fazenda)
+const Duelo = lazy(telasCarregadasAParte.duelo)
+const Justa = lazy(telasCarregadasAParte.justa)
+const SalaoGloria = lazy(telasCarregadasAParte.salaoGloria)
 
 // Qual componente desenhar para cada tela de dados/telas.js
 export const componentesDasTelas = {
