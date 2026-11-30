@@ -210,7 +210,8 @@ describe('contas (Fase 2: RF03, RF10, RF11)', () => {
     e = fazer(e, { tipo: 'encerrarPartida', fim: { resultado: 'vitoria', ouroGanho: 50, monstros: 3, segundosAtivos: 12, segundosTotais: 40 } })
     expect(e.pedidosAoBanco).toBe(2)
     expect(e.partidasParaRegistrar).toEqual([
-      { bioma: 'floresta', resultado: 'vitoria', pontuacao: e.ultimoResultado.pontuacaoFinal, ouro: 50, monstros: 3, tempo_ativo: 12, tempo_total: 40 },
+      // Parte 37: o Líder, a região do fim e quem derrubou (o Painel; null quando a partida não diz)
+      { bioma: 'floresta', resultado: 'vitoria', pontuacao: e.ultimoResultado.pontuacaoFinal, ouro: 50, monstros: 3, tempo_ativo: 12, tempo_total: 40, lider: e.ultimoResultado.lider ?? expect.any(String), regiao_fim: null, derrubado_por: null },
     ])
     expect(fazer(e, { tipo: 'partidasRegistradas', quantas: 1 }).partidasParaRegistrar).toEqual([])
   })

@@ -190,6 +190,11 @@ function encerrarPartida(estado, fim = {}) {
       monstros: novo.ultimoResultado.monstros,
       tempo_ativo: novo.ultimoResultado.segundosAtivos,
       tempo_total: novo.ultimoResultado.segundosTotais,
+      // Parte 37 (SQL 009): o Líder, a região onde acabou e quem derrubou (o Painel da Administração). Sem o 009 no
+      // banco, o servico.js grava só os campos de antes
+      lider: partidaAtual.lider ?? null,
+      regiao_fim: fim.regiaoDoFim ?? null,
+      derrubado_por: fim.derrubadoPor ?? null,
     }
     novo = { ...novo, partidasParaRegistrar: [...estado.partidasParaRegistrar, registro] }
   }

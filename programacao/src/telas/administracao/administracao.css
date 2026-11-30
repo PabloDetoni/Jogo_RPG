@@ -500,3 +500,165 @@
   width: 160px;
   height: 160px;
 }
+
+/* ---------- O Painel novo (Parte 37): os gráficos em SVG ----------
+   As cores das séries: a paleta de referência testada para daltonismo (as 4 primeiras), com os tons próprios do escuro.
+   Os textos usam a cor do texto, nunca a da série. */
+.administracao {
+  --grafico-1: #257de0;
+  --grafico-2: #f47230;
+  --grafico-3: #00b894;
+  --grafico-4: #f2a600;
+  --grafico-grade: rgb(0 0 0 / 0.12);
+  --grafico-texto: #4a3b28;
+}
+.moldura[data-tema='escuro'] .administracao {
+  --grafico-1: #338ced;
+  --grafico-2: #e76624;
+  --grafico-3: #00a888;
+  --grafico-4: #d28e05;
+  --grafico-grade: rgb(255 255 255 / 0.14);
+  --grafico-texto: #e6dcc4;
+}
+.painel-novo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+}
+.painel-exemplo,
+.painel-falta-sql {
+  margin: 0;
+  padding: 0.5em 0.8em;
+  border: 2px dashed #b07a10;
+  border-radius: 0.3em;
+  background: rgb(240 180 41 / 0.15);
+}
+.painel-exemplo strong {
+  letter-spacing: 0.08em;
+}
+.painel-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em;
+}
+.painel-periodo .selecionado {
+  outline: 2px solid #f0b429;
+}
+.painel-duas-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
+  gap: 0.8em;
+}
+.painel-grafico {
+  min-width: 0;
+  padding: 0.6em 0.8em;
+  border: 1px solid rgb(176 122 16 / 0.5);
+  border-radius: 0.35em;
+}
+.painel-grafico h3 {
+  margin: 0;
+}
+.painel-explicacao,
+.painel-vazio {
+  margin: 0.2em 0 0.5em;
+  font-size: max(0.85em, var(--letra-minima, 0px));
+  opacity: 0.85;
+}
+.painel-vazio {
+  font-style: italic;
+}
+.painel-svg svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.painel-grade {
+  stroke: var(--grafico-grade);
+  stroke-width: 1;
+}
+.painel-eixo {
+  fill: var(--grafico-texto);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.painel-barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.painel-barras li {
+  display: grid;
+  grid-template-columns: minmax(6em, 10em) 1fr auto;
+  align-items: center;
+  gap: 0.5em;
+}
+.painel-barra-trilho {
+  height: 0.9em;
+  border-radius: 0 4px 4px 0;
+  overflow: hidden;
+}
+.painel-barra-cheia {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+}
+.painel-barra-valor {
+  font-variant-numeric: tabular-nums;
+}
+.painel-dividida-barra {
+  display: flex;
+  gap: 2px;
+  height: 1.4em;
+}
+.painel-dividida-barra span:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.painel-dividida-barra span:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.painel-legenda {
+  list-style: none;
+  margin: 0.5em 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1em;
+  font-size: max(0.85em, var(--letra-minima, 0px));
+}
+.painel-legenda-cor {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.3em;
+  border-radius: 2px;
+  vertical-align: -0.05em;
+}
+.painel-legenda-extra {
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.painel-linha-do-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.painel-linha-do-tempo li {
+  display: grid;
+  grid-template-columns: 1.6em 1fr auto;
+  gap: 0.5em;
+  align-items: baseline;
+}
+.painel-icone {
+  text-align: center;
+}
+.painel-titulo {
+  color: #b07a10;
+  font-size: max(0.85em, var(--letra-minima, 0px));
+}

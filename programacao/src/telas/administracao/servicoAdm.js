@@ -31,7 +31,8 @@ async function chamar(funcao, parametros = {}) {
   if (!supabase) return { ok: false, mensagem: 'Sem o Supabase configurado.' }
   try {
     const { data, error } = await supabase.rpc(funcao, parametros)
-    if (error) return { ok: false, mensagem: traduzir(error) }
+    // (faltaFuncao: a função não está no banco, falta rodar um SQL; a tela avisa sem quebrar)
+    if (error) return { ok: false, mensagem: traduzir(error), faltaFuncao: /does not exist|Could not find the function|PGRST202/i.test(`${error.message} ${error.code}`) }
     if (data && typeof data === 'object' && !Array.isArray(data) && data.ok === false) return { ok: false, mensagem: motivos[data.motivo] ?? data.motivo, dados: data }
     return { ok: true, dados: data }
   } catch (erro) {
@@ -41,6 +42,9 @@ async function chamar(funcao, parametros = {}) {
 
 export const servicoAdm = {
   painel: () => chamar('adm_painel'),
+  // Parte 37 (SQL 009): os cartões e a linha do tempo; as séries dos gráficos no período ('7', '30' ou 'tudo')
+  painelResumo: () => chamar('adm_painel_resumo'),
+  painelSeries: (periodo) => chamar('adm_painel_series', { p_periodo: periodo }),
   registro: (limite = 100) => chamar('adm_registro', { p_limite: limite }),
   equipe: () => chamar('adm_equipe'),
   definirAdm: (apelido, adm, titulo = null) => chamar('adm_definir_adm', { p_apelido: apelido, p_adm: adm, p_titulo: titulo }),
