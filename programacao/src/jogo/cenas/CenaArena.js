@@ -228,6 +228,7 @@ export default class CenaArena extends Phaser.Scene {
     this.colocarNpcsCriados()
     this.regiaoDoLider = this.regiaoEm(this.lider)
     this.prepararExploracao()
+    this.organizarDesenho()
 
     // Todos batem em todos (Líder, aliados e inimigos): ninguém atravessa ninguém
     const podemColidir = (a, b) => this.podemColidir(a.entidade, b.entidade)
@@ -334,7 +335,7 @@ export default class CenaArena extends Phaser.Scene {
           .setDepth(pedra.y)
         this.add.rectangle(pedra.x, pedra.y - pedra.altura / 2 + 7, pedra.largura - 12, 6, 0xffffff, 0.25).setDepth(pedra.y + 1)
       }
-      this.obstaculos.add(this.add.zone(pedra.x, pedra.y, pedra.largura, pedra.altura))
+      this.obstaculos.add(this.add.zone(pedra.x, pedra.y, pedra.largura, pedra.altura).removeFromDisplayList())
     }
   }
 
@@ -1421,7 +1422,7 @@ export default class CenaArena extends Phaser.Scene {
     const nova = { ...pedra, tipo: 'pedra' }
     this.mapa = { ...this.mapa, obstaculos: [...this.mapa.obstaculos, nova] }
     this.add.rectangle(nova.x, nova.y, nova.largura, nova.altura, coresDaArena.pedra).setStrokeStyle(2, coresDaArena.contorno).setDepth(nova.y)
-    this.obstaculos.add(this.add.zone(nova.x, nova.y, nova.largura, nova.altura))
+    this.obstaculos.add(this.add.zone(nova.x, nova.y, nova.largura, nova.altura).removeFromDisplayList())
     this.retangulosDosObstaculos = [...this.mapa.obstaculos, ...(this.boneco ? [this.boneco.retangulo()] : [])]
     this.indiceDasParedes = criarIndice(this.retangulosDosObstaculos)
     this.indiceDasPedras = this.boneco ? criarIndice(this.mapa.obstaculos) : this.indiceDasParedes
@@ -2290,6 +2291,17 @@ export default class CenaArena extends Phaser.Scene {
     const ponto = pontos.reduce((maisLonge, outro) => (distancia(outro) > distancia(maisLonge) ? outro : maisLonge))
     const inimigo = this.criarInimigo(tipo, ponto)
     particulas(this, inimigo.x, inimigo.y, inimigo.cor, 12, 200)
+  }
+
+  // Parte 35 (desempenho): o chão (tudo o que fica abaixo das sombras: os tiles, as manchas, os enfeites, a água, as
+  // cachoeiras; as camadas até camadas.borda) vai para uma camada própria. Os personagens mudam de profundidade a cada
+  // quadro (para ficar na frente ou atrás das árvores), e o Phaser reordenava a lista inteira da cena (mais de 35 mil
+  // objetos na Floresta); agora reordena só o que fica em cima do chão. A ordem do desenho continua a mesma: dentro da
+  // camada, cada peça mantém a profundidade dela, e a camada inteira fica embaixo das sombras.
+  organizarDesenho() {
+    this.camadaDoChao = this.add.layer().setDepth(camadas.borda)
+    const doChao = this.children.list.filter((objeto) => objeto !== this.camadaDoChao && objeto.depth <= camadas.borda)
+    this.camadaDoChao.add(doChao)
   }
 
   definirPausa(pausado) {

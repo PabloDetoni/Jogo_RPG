@@ -31,6 +31,7 @@
     "testar:criacoes": "node scripts/testarCriacoes.mjs",
     "testar:criacoes:banco": "node scripts/testarCriacaoDoBanco.mjs",
     "testar:desempenho": "node scripts/testarDesempenho.mjs",
+    "medir:desempenho": "node scripts/medirDesempenho.mjs",
     "testar:armas": "node scripts/testarArmas.mjs",
     "testar:justa": "node scripts/testarJusta.mjs",
     "converter:arte": "node scripts/converterArte.mjs",

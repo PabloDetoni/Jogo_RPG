@@ -30,3 +30,20 @@ describe('busca de obstáculos por perto (Fase 3)', () => {
     expect(retangulosPerto(indice, { x: 3000, y: 3000 }, 100)).toEqual([])
   })
 })
+
+describe('Parte 35: o caminho reto procura só nos baldes por onde passa', () => {
+  it('a linha livre dá o mesmo resultado que olhar todos os obstáculos (500 caminhos sorteados)', async () => {
+    const { criarIndice, retangulosEntre } = await import('./vizinhanca.js')
+    const { linhaLivre } = await import('./movimento.js')
+    let semente = 7
+    const sorteio = () => ((semente = (semente * 16807) % 2147483647) / 2147483647)
+    const obstaculos = Array.from({ length: 600 }, () => ({ x: sorteio() * 6000, y: sorteio() * 6000, largura: 40 + sorteio() * 200, altura: 40 + sorteio() * 200 }))
+    const indice = criarIndice(obstaculos)
+    for (let i = 0; i < 500; i++) {
+      const a = { x: sorteio() * 6000, y: sorteio() * 6000 }
+      const b = { x: sorteio() * 6000, y: sorteio() * 6000 }
+      const folga = 14
+      expect(linhaLivre(a, b, retangulosEntre(indice, a, b, folga + 2), folga)).toBe(linhaLivre(a, b, obstaculos, folga))
+    }
+  })
+})

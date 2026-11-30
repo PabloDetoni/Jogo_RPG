@@ -22,6 +22,8 @@ export default class Entidade {
     this.raioDoCorpo = raioDoCorpo(tamanho)
     this.corpo = cena.add.zone(x, y, this.raioDoCorpo * 2, this.raioDoCorpo * 2)
     cena.physics.add.existing(this.corpo, estatico)
+    // Parte 35: o corpo é invisível; fora da lista de desenho, ele não entra na ordenação por profundidade de cada quadro
+    this.corpo.removeFromDisplayList()
     this.corpo.entidade = this
 
     this.sombra = cena.add
