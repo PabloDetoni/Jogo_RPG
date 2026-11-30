@@ -1,0 +1,31 @@
+// O MULTIPLAYER EM REDE (Parte 40, protótipo da Fase Extra; o desenho completo em documentacao/Multiplayer.md).
+// Um jogador "Abre a sala" (o anfitrião, que manda no jogo) e os outros "Entram na sala" com o código. A conversa passa
+// pelo Supabase Realtime (Broadcast para as mensagens, Presence para quem está na sala); sem o Supabase, ou com
+// ?rede=local no endereço, pelo BroadcastChannel do navegador (só entre abas do mesmo navegador, para testar).
+// Tempos em ms; distâncias em pixels do mundo.
+export const rede = {
+  // o código da sala: 5 letras, sem as que se confundem (I, O, 0, 1)
+  codigo: { tamanho: 5, letras: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' },
+  maximoDeJogadores: 5, // um por classe
+  // quantas vezes por segundo cada um manda: o anfitrião manda o grupo; o convidado manda o próprio herói. Parado, só
+  // de vez em quando (para o plano grátis do Realtime: ver Multiplayer.md)
+  msEntreEstados: 80, // anfitrião: 12,5 por segundo andando
+  msEntreComandos: 66, // convidado: 15 por segundo andando
+  msParado: 500, // parado: 2 por segundo
+  distanciaQueConta: 1.5, // mudou menos que isto (e a mira menos que 0,05 rad): não precisa mandar
+  // a interpolação: os outros aparecem este tanto no passado, entre os dois últimos estados que chegaram
+  atrasoDaInterpolacao: 150,
+  maximoDeAmostras: 20,
+  extrapolarAte: 120, // sem estado novo, continua andando no mesmo rumo só este tanto e para
+  teletransporteAcima: 160, // a diferença maior que isto: aparece direto no lugar (nasceu, voltou, teletransporte)
+  // o anfitrião confere o passo de cada convidado: no máximo a velocidade dele × o tempo × a folga, mais um pouquinho
+  folgaDoPasso: 1.6,
+  pixelsDeSobra: 10,
+  velocidadeMaxima: 420, // nenhum herói anda mais que isto (px/s), nem com o Tônico ligeiro
+  // sem mensagem do convidado por este tempo, a IA volta a controlar o herói dele; do anfitrião, a partida acaba
+  msSemNoticiaDoConvidado: 4000,
+  msSemNoticiaDoAnfitriao: 6000,
+  msParaCarregar: 20000, // o prazo começa depois disto: a Floresta pode demorar a abrir num computador e não no outro
+  // o que um convidado pode mandar sobre o próprio herói (o resto o anfitrião ignora)
+  limitesDoMembro: { vidaMaxima: [1, 2000], manaMaxima: [0, 2000], velocidade: [60, 260], nivel: [1, 50] },
+}

@@ -111,6 +111,12 @@ export default function Mapa() {
           <Estandarte />
           <span className="placa-da-justa">Justa — 2 jogadores</span>
         </button>
+        {/* Parte 40: o protótipo do multiplayer em rede, só no npm run dev */}
+        {import.meta.env.DEV && (
+          <button type="button" className="botao sala-em-rede-no-mapa" data-lugar="salaEmRede" onClick={() => acoes.irPara('salaEmRede')}>
+            Sala em rede (protótipo)
+          </button>
+        )}
         {lugares
           .filter((lugar) => lugar.clicavel !== false)
           .map((lugar) => (

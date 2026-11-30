@@ -1,0 +1,92 @@
+/* ---------- A sala em rede e o passeio (Parte 40, protótipo) ---------- */
+.sala-em-rede {
+  position: absolute;
+  inset: 9cqw 8cqw 5cqw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  font-size: max(1.15cqw, var(--letra-minima, 0px));
+  overflow-y: auto;
+}
+.sala-explica {
+  margin: 0;
+  max-width: 70ch;
+}
+.sala-escolhas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6cqw;
+}
+.sala-escolhas .painel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  align-items: flex-start;
+}
+.sala-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
+}
+.sala-campo input {
+  font: inherit;
+  font-size: max(1.8cqw, var(--letra-minima, 0px));
+  letter-spacing: 0.2em;
+  width: 10em;
+  padding: 0.2em 0.4em;
+  text-transform: uppercase;
+}
+.sala-codigo strong {
+  font-size: max(3.2cqw, var(--letra-minima, 0px));
+  letter-spacing: 0.25em;
+  padding: 0 0.3em;
+  border: 2px dashed currentColor;
+}
+.sala-membros {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.sala-erro {
+  margin: 0;
+  color: #c0392b;
+  font-weight: bold;
+}
+.sala-aviso {
+  margin: 0;
+  font-style: italic;
+}
+.sala-botoes {
+  display: flex;
+  gap: 1cqw;
+}
+/* o passeio: a barra de cima com a sala e o Sair */
+.passeio-barra {
+  position: absolute;
+  top: 0.8cqw;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+  padding: 0.4cqw 1cqw;
+  background: rgb(16 19 31 / 0.85);
+  border: 2px solid #ffe27a;
+  color: #fff;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+  z-index: 5;
+}
+.passeio-aviso {
+  color: #ffe27a;
+}
+.passeio-dica {
+  position: absolute;
+  bottom: 0.8cqw;
+  left: 50%;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.3cqw 0.8cqw;
+  background: rgb(16 19 31 / 0.7);
+  color: #fff;
+  font-size: max(1cqw, var(--letra-minima, 0px));
+  z-index: 5;
+}

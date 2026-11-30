@@ -1,3 +1,4 @@
+import { ligarRedeNaCena } from '../redeNaCena.js'
 import * as Phaser from 'phaser'
 import { coresDaArena, faixaDeBaixo, faixas, tamanhoDaArena } from '../../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../../dados/arte.js'
@@ -113,6 +114,9 @@ export default class CenaArena extends Phaser.Scene {
       descobertas: partida.descobertas ?? null,
       levar: partida.levar ?? null,
       missao: partida.missao ?? null, // a missão ativa (Fase 4): a partida avisa quando algo conta para ela
+      // Parte 40 (protótipo): o passeio em rede (jogo/redeNaCena.js) e, nele, a Floresta sem os mobs
+      rede: Boolean(partida.rede),
+      semMobs: Boolean(partida.semMobs),
     }
   }
 
@@ -217,11 +221,11 @@ export default class CenaArena extends Phaser.Scene {
 
     this.grupoInicial.forEach((membro, indice) => this.adicionarAoGrupo(membro, indice, this.grupoInicial.length))
     for (const inimigo of this.mapa.inimigosIniciais ?? []) this.criarInimigo(inimigo.tipo, inimigo)
-    if (this.mapa.populacao) this.povoarMundo()
+    if (this.mapa.populacao && !this.partida.semMobs) this.povoarMundo()
     this.boss = null
     // O chefe da Floresta grande é o Ogro (Parte 6d), no lugarDoChefe. O Guardião da Floresta saiu do mapa (fica no
     // código, fora do beta: criarGuardiao, usado pelo roteiro da arte)
-    if (this.mapa.lugarDoChefe) this.criarOgro(this.mapa.lugarDoChefe)
+    if (this.mapa.lugarDoChefe && !this.partida.semMobs) this.criarOgro(this.mapa.lugarDoChefe)
     if (this.mapa.recursos) this.espalharRecursos()
     this.prepararEscudos()
     this.prepararCamera()
@@ -230,6 +234,8 @@ export default class CenaArena extends Phaser.Scene {
     this.regiaoDoLider = this.regiaoEm(this.lider)
     this.prepararExploracao()
     this.organizarDesenho()
+    // Parte 40: o passeio em rede (os heróis dos outros jogadores chegam pela rede)
+    this.rede = this.partida.rede ? ligarRedeNaCena(this) : null
 
     // Todos batem em todos (Líder, aliados e inimigos): ninguém atravessa ninguém
     const podemColidir = (a, b) => this.podemColidir(a.entidade, b.entidade)
@@ -415,6 +421,9 @@ export default class CenaArena extends Phaser.Scene {
     const vaga = membro.lider ? { x: 0, y: 0 } : vagaNaFormacao(indice - 1, Math.max(1, total - 1), raioDaFormacao)
     const lugar = this.lugarLivre(personagem.tamanho, { x: this.inicioDoGrupo.x + vaga.x, y: this.inicioDoGrupo.y + vaga.y })
     const novo = new Personagem(this, membro, lugar.x, lugar.y)
+    // Parte 40: no passeio em rede, o número do herói na sala e se ele vem pela rede (não pensa nem esbarra aqui)
+    novo.idNaRede = membro.idNaRede ?? null
+    novo.pelaRede = Boolean(membro.pelaRede)
     this.corposDoGrupo.add(novo.corpo)
     this.grupo.push(novo)
     if (membro.lider) this.lider = novo
@@ -684,7 +693,7 @@ export default class CenaArena extends Phaser.Scene {
   }
 
   get aliados() {
-    return this.grupo.filter((membro) => !membro.lider)
+    return this.grupo.filter((membro) => !membro.lider && !membro.pelaRede)
   }
 
   // Nível da IA de um aliado: o do nível dele (básica, média ou avançada), ou o forçado na barra de teste.
@@ -754,6 +763,7 @@ export default class CenaArena extends Phaser.Scene {
     for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo && !inimigo.emEspera) inimigo.atualizar(agora)
     this.boneco?.atualizar(agora)
     this.atualizarArcos(agora)
+    this.rede?.antesDeMover(segundos)
     this.moverTodos(agora, segundos)
 
     this.projeteis = this.projeteis.filter((projetil) => {
@@ -1261,7 +1271,7 @@ export default class CenaArena extends Phaser.Scene {
 
   // Quem anda neste quadro: o grupo e os mobs acordados
   andantes() {
-    return [...this.grupo, ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)]
+    return [...this.grupo.filter((membro) => !membro.pelaRede), ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)]
   }
 
   // Os obstáculos na caixa que envolve todos os corpos dados (com folga)
@@ -1328,6 +1338,7 @@ export default class CenaArena extends Phaser.Scene {
   // e quem está deslizando para o ponto livre passa por todos.
   podemColidir(a, b) {
     if (a.deslizando || b.deslizando) return false
+    if (a.pelaRede || b.pelaRede) return false // Parte 40: quem vem pela rede não esbarra em ninguém nesta tela
     // O Líder atravessando um aliado (encurralado, ou na fuga e no retorno): sem colisão entre os dois
     if ((a.lider && this.atravessaveis.has(b)) || (b.lider && this.atravessaveis.has(a))) return false
     const agora = this.agora

@@ -1,5 +1,7 @@
 # Multiplayer no navegador
 
+O desenho do jogo (as mensagens, quem manda em quê, a segurança, as contas do plano grátis e o protótipo da Parte 40) fica em [../Multiplayer.md](../Multiplayer.md).
+
 ## O que dá e o que não dá
 
 - O navegador **não procura computadores na rede local** sozinho, como o Minecraft faz, porque não tem acesso direto à

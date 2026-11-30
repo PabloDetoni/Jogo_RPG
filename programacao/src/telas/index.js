@@ -31,11 +31,15 @@ export const telasCarregadasAParte = {
   lago: () => import('./partida/Minijogo.jsx'),
   duelo: () => import('./partida/Duelo.jsx'),
   justa: () => import('./partida/Justa.jsx'),
+  salaEmRede: () => import('./partida/SalaEmRede.jsx'),
+  passeioEmRede: () => import('./partida/PasseioEmRede.jsx'),
   salaoGloria: () => import('./reino/SalaoGloria.jsx'),
 }
 const Minijogo = lazy(telasCarregadasAParte.fazenda)
 const Duelo = lazy(telasCarregadasAParte.duelo)
 const Justa = lazy(telasCarregadasAParte.justa)
+const SalaEmRede = lazy(telasCarregadasAParte.salaEmRede)
+const PasseioEmRede = lazy(telasCarregadasAParte.passeioEmRede)
 const SalaoGloria = lazy(telasCarregadasAParte.salaoGloria)
 
 // Qual componente desenhar para cada tela de dados/telas.js
@@ -66,6 +70,8 @@ export const componentesDasTelas = {
   lago: Minijogo,
   duelo: Duelo,
   justa: Justa,
+  salaEmRede: SalaEmRede,
+  passeioEmRede: PasseioEmRede,
   pontoPartida: PontoPartida,
   preparacao: Preparacao,
   partida: Partida,
