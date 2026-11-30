@@ -34,6 +34,7 @@
     "medir:desempenho": "node scripts/medirDesempenho.mjs",
     "testar:armas": "node scripts/testarArmas.mjs",
     "testar:justa": "node scripts/testarJusta.mjs",
+    "testar:janelas": "node scripts/testarJanelas.mjs",
     "testar:rede": "node scripts/testarRede.mjs",
     "prints:propostas": "node scripts/printsDasPropostas.mjs",
     "testar:ideias": "node scripts/testarIdeias.mjs",

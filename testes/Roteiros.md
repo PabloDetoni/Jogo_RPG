@@ -1368,3 +1368,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 **PC-09 · Passeio em rede com dois jogadores (Parte 40)**
 - Fazer: `npm run dev`; abra o jogo numa janela normal e numa InPrivate (Ctrl+Shift+N). Nas duas, entre como convidado (escolha classes diferentes ou iguais) e vá em Jogar; no Mapa, "Sala em rede (protótipo)" no canto de baixo. Numa, "Abrir sala"; na outra, digite o código e "Entrar na sala". Na primeira, "Começar o passeio na Floresta"; ande com W A S D nas duas.
 - Deve acontecer: o código de 5 letras aparece; os dois nomes aparecem na lista das duas janelas; os dois entram na Floresta sem mobs, cada um com o seu herói (a barra de cima diz qual); o herói do outro anda suave e para no mesmo lugar; "Sair da sala" no convidado devolve o herói dele para a IA na tela do anfitrião; "Sair da sala" no anfitrião manda o convidado de volta para a sala com o aviso "Quem abriu a sala saiu... sem perder nada". O save não muda.
+
+**PC-10 · As janelas por cima de tudo (Parte 42)**
+- Fazer: na Tela inicial, clique em "Como jogar"; depois em "Configurações". No Reino, no Mapa e na partida, abra as Configurações, o "?" (e o "Como funciona" da dica), a pausa (Esc), o mapa grande (Tab), a mochila (I) e a fuga (F). Repita no tema escuro e no celular deitado.
+- Deve acontecer: a janela fica inteira por cima, com o fundo escurecido; nada da tela (o nome do jogo, a frase, "Iniciar jogo", os botões dos cantos, o HUD) aparece por cima da janela.
