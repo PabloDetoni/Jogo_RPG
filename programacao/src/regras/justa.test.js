@@ -285,3 +285,28 @@ describe('Parte 33: o Jogador 2 ataca e defende (bug do Ctrl direito)', () => {
     expect((await rodadaComTeclas(['ControlRight', 'Slash'])).choque.escolhas[1]).toBe('defender')
   })
 })
+
+describe('Parte 39: N ataca e M defende (o Jogador 2); o ponto e o ";" ficam como alternativa', () => {
+  it('o N e o M são do Jogador 2; o E e o R continuam do Jogador 1; as teclas antigas continuam valendo', async () => {
+    const { oQueATeclaFaz } = await import('./justa.js')
+    expect(oQueATeclaFaz('KeyN')).toEqual({ jogador: 1, escolha: 'atacar' })
+    expect(oQueATeclaFaz('KeyM')).toEqual({ jogador: 1, escolha: 'defender' })
+    expect(oQueATeclaFaz('Period')).toEqual({ jogador: 1, escolha: 'atacar' })
+    expect(oQueATeclaFaz('Slash')).toEqual({ jogador: 1, escolha: 'defender' })
+    expect(oQueATeclaFaz('KeyE')).toEqual({ jogador: 0, escolha: 'atacar' })
+    expect(oQueATeclaFaz('KeyR')).toEqual({ jogador: 0, escolha: 'defender' })
+  })
+
+  it('nenhuma tecla faz duas coisas (as pistas, o atacar e o defender dos dois não se cruzam)', async () => {
+    const { escolhasDaJusta, pistasDaJusta } = await import('../dados/justa.js')
+    const todas = [...pistasDaJusta.flat().map((p) => p.tecla), ...Object.keys(escolhasDaJusta)]
+    expect(new Set(todas).size).toBe(todas.length)
+  })
+
+  it('a tela das teclas mostra o N e o M para o Jogador 2 e o ponto como alternativa', async () => {
+    const { teclasDaJusta } = await import('../dados/justa.js')
+    expect(teclasDaJusta[1]).toMatchObject({ atacar: 'N', defender: 'M' })
+    expect(teclasDaJusta[1].outras).toContain('ponto')
+    expect(teclasDaJusta[0]).toMatchObject({ atacar: 'E', defender: 'R' })
+  })
+})

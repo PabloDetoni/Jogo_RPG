@@ -1,4 +1,4 @@
-// Roteiro da justa para 2 jogadores (Parte 31). Uso: npm run testar:justa
+// Roteiro da justa para 2 jogadores (Parte 31; Parte 39: N e M do Jogador 2 e o visual novo). Uso: npm run testar:justa
 // Liga o Vite e um Edge escondido e confere, no computador e no celular deitado: o estandarte no Mapa abre a justa, as
 // teclas aparecem antes de começar, a contagem, os dois jogadores acertando notas AO MESMO TEMPO (duas teclas juntas;
 // no celular, dois dedos juntos), a última escolha valendo (e escondida até o choque), o choque, a vitória, o empate,
@@ -61,7 +61,7 @@ try {
   await aba.esperarTela('Justa')
   await pausa(500)
   const instrucoes = await aba.avaliar(`document.querySelector('.justa-instrucoes')?.innerText ?? ''`)
-  conferir('antes de começar, as teclas dos dois jogadores aparecem (W A S D, E e R; as setas, o ponto e a tecla depois dele; o Ctrl e o Shift da direita como alternativa)', ['W A S D', 'E', 'R', '← ↑ ↓ →', '. (ponto)', '; ou /', 'Ctrl e o Shift da direita', 'teclado numérico'].every((t) => instrucoes.includes(t)), instrucoes.slice(0, 300))
+  conferir('antes de começar, as teclas dos dois jogadores aparecem (W A S D, E e R; as setas, N e M; o ponto, o ";", o Ctrl e o Shift da direita como alternativa)', ['W A S D', 'Atacar: E', 'Defender: R', '← ↑ ↓ →', 'Atacar: N', 'Defender: M', 'ponto', '; ou /', 'Ctrl e o Shift da direita', 'teclado numérico'].every((t) => instrucoes.includes(t)), instrucoes.slice(0, 400))
   await aba.print('01-instrucoes')
   // (uma função de passo no navegador para os pulos de fase do roteiro)
   await aba.avaliar(`import('/src/regras/justa.js').then((m) => { window.__passo = m.passoDaJusta; window.__regrasDaJusta = m })`)
@@ -77,6 +77,9 @@ try {
     await pausa(80)
     return aba.avaliar(`${J}.estado().jogadores[1].escolha`)
   }
+  // Parte 39: N ataca e M defende (as teclas principais do Jogador 2)
+  const nm = { n: await teclaDeVerdade('KeyN', 'n', 78), m: await teclaDeVerdade('KeyM', 'm', 77) }
+  conferir('teclado de verdade: N faz o Jogador 2 atacar e M, defender', nm.n === 'atacar' && nm.m === 'defender', nm)
   const doJ2 = {
     ponto: await teclaDeVerdade('Period', '.', 190),
     pontoEVirgula: await teclaDeVerdade('Slash', ';', 191),
@@ -88,6 +91,8 @@ try {
   console.log('2. Os dois jogadores ao mesmo tempo no teclado; atacar e defender (vale a última)')
   await aba.avaliar(`(() => { for (const code of ['KeyE', 'KeyR', 'KeyE', 'Slash']) window.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })) })()`)
   await aba.esperar(`${J}.estado().fase === 'ritmo'`, 'as notas', 6000)
+  const rodape = await aba.avaliar(`document.querySelector('.justa-teclas')?.innerText ?? ''`)
+  conferir('o rodapé mostra as teclas: o Jogador 2 ataca com N e defende com M', rodape.includes('atacar N') && rodape.includes('defender M') && rodape.includes('atacar E'), rodape)
   const escondida = await aba.avaliar(`[...document.querySelectorAll('.justa-escolha')].map((e) => e.textContent)`)
   conferir('a escolha fica escondida até o choque (só "escolhido ✓")', escondida.every((t) => t === 'escolhido ✓'), escondida)
   const teclasDasPistas = [['KeyA', 'ArrowLeft'], ['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown'], ['KeyD', 'ArrowRight']]
@@ -106,6 +111,9 @@ try {
   await aba.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Period', bubbles: true }))`)
   await aba.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyE', bubbles: true }))`)
   // (em tempo real, para os sons tocarem como no jogo)
+  await aba.esperar(`${J}.estado().fase === 'investida'`, 'a carga', 20000)
+  await pausa(700)
+  await aba.print('03b-carga')
   await aba.esperar(`${J}.estado().fase === 'choque'`, 'o choque', 20000)
   await pausa(150)
   const choque = await aba.avaliar(`(() => { const e = ${J}.estado(); return { escolhas: e.choque.escolhas, tipo: e.choque.tipo, aviso: document.querySelector('.justa-aviso')?.textContent, reveladas: [...document.querySelectorAll('.justa-escolha')].map((x) => x.textContent) } })()`)
@@ -198,6 +206,19 @@ try {
   const choqueNoToque = await celular.avaliar(`${J}.estado().choque?.escolhas ?? null`)
   conferir('no choque do celular, o ataque do Jogador 2 (o último toque) aparece', choqueNoToque?.[1] === 'atacar', choqueNoToque)
   await celular.print('09-celular-choque')
+  // Parte 39: o desenho novo continua leve no celular: 200 quadros com a CPU 4× mais lenta (o fundo e os cavaleiros
+  // ficam guardados; a cada quadro só o que mexe)
+  await celular.cdp.enviar('Emulation.setCPUThrottlingRate', { rate: 4 })
+  const msPorQuadro = await celular.avaliar(`import('/src/telas/partida/desenhoDaJusta.js').then((m) => {
+    const tela = document.querySelector('.justa-tela')
+    const e = ${J}.estado()
+    m.desenharJusta(tela, e, false)
+    const t0 = performance.now()
+    for (let i = 0; i < 200; i++) m.desenharJusta(tela, { ...e, agora: e.agora + i * 16 }, i % 2 === 0)
+    return (performance.now() - t0) / 200
+  })`)
+  await celular.cdp.enviar('Emulation.setCPUThrottlingRate', { rate: 1 })
+  conferir(`o quadro da justa leva ${msPorQuadro.toFixed(2)} ms com a CPU 4× mais lenta (o limite é 4 ms, um quarto de um quadro de 60 por segundo)`, msPorQuadro < 4, msPorQuadro)
 } catch (erro) {
   console.log(`  ERRO ${erro.message}`)
   estado.falhas++

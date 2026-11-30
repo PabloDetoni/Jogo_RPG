@@ -1360,3 +1360,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 **PC-07 · O Jogador 2 ataca num notebook (Parte 33)**
 - Fazer: num notebook sem Ctrl direito nem teclado numérico, abra a justa; o Jogador 2 aperta o ponto (.) durante a rodada; na rodada seguinte, a tecla depois do ponto (";" no teclado brasileiro).
 - Deve acontecer: "escolhido ✓" do lado do Jogador 2; no choque, "Atacou" com o ponto e "Defendeu" com a tecla depois dele.
+
+**PC-08 · A justa nova: N e M e o visual (Parte 39)**
+- Fazer: `npm run dev`, entre como convidado, Jogar, o estandarte da justa no Planalto. Comece; o Jogador 1 aperta E e o Jogador 2 aperta N numa rodada e M na seguinte; acerte algumas notas.
+- Deve acontecer: as teclas da tela de começo e o rodapé dizem "atacar N · defender M" para o Jogador 2; o número de força de cada um, grande e em pixel, em cima do cavaleiro, pula a cada acerto (branco no perfeito); na carga sobe poeira; no choque a tela treme, saem faíscas, a lança parte (ataque contra ataque) ou o escudo racha e solta pedaços (defesa quebrada) e o dano sobe em vermelho; quem perde cai do cavalo. O ponto e o ";" continuam funcionando. No tema escuro, a noite com estrelas, lua e as tochas do camarote.
