@@ -4,6 +4,14 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
+- **Agora (01/12/2026): Partes 42 a 46** (`mensagens-claude/2026-11-30-para-o-claude-code-partes-42-a-46.md`). Os SQL 007 a 010 já rodaram. Relatório no fim: `mensagens-claude/2026-12-01-relatorio-partes-42-a-46.md`.
+  - **Plano:**
+    - **42:** a camada única de janelas (todas as janelas acima da tela, com portal para as que abrem de dentro das telas), `testar:janelas`; `cherry-pick` de `ede7aa5`, `ac514fe`, `0fc64c4`, `da5502c`, `756f6a5` e `9cd4fd3` + a correção num ramo saído do `main`; os roteiros; push e conferência do site; depois `merge` do `main` no `extra`.
+    - **43:** React Router (precisa instalar: o pedido do grupo autoriza) com `/dev/...`, guarda pelo banco (`meu_papel`/`eh_adm`), "Página não permitida" e `replace` para `/`; o Ateliê em tela inteira; `testar:rotas`.
+    - **44:** a escolha do tipo de partida (3 cartões) antes da Caravana.
+    - **45:** a partida online no `extra`: a lista de salas pela Edge Function (o hash do IP), o pedido de entrada, o aceitar e o recusar, as classes bloqueadas, o combate com o anfitrião mandando em tudo e o save de cada um.
+    - **46:** a correção da 42 nas 3 propostas.
+
 - **Agora (01/12/2026, manhã): FASE EXTRA, Partes 34 a 41 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-noite-fase-extra.md` e o adendo da base humanoide), no ramo local **`extra`** (saído do `entrega`, `8c3c5f9`), um commit por parte. **Nada de push nem de publicar:** o site continua na Parte 33. Relatório: `mensagens-claude/2026-11-30-relatorio-fase-extra-noite.md`. Página do grupo: https://claude.ai/artifact/Sae3yUTk5qsDKbGEf1qHjq
   - **Feito:**
     - 34 aprendizados e skills (`0fc64c4`);
