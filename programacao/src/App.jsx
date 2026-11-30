@@ -56,7 +56,10 @@ function Jogo() {
     <>
       {/* Caixa 16:9 que cabe na janela; o tema muda as cores dela */}
       <div className={`moldura ${arteDaInterface.classes}`} style={arteDaInterface.estilo} data-tema={estado.preferencias.tema} data-toque={toque ? 'sim' : undefined}>
-        <TelaAtual key={estado.tela} />
+        {/* Parte 35: as telas carregadas à parte (telas/index.js) mostram a moldura vazia por um instante */}
+        <Suspense fallback={null}>
+          <TelaAtual key={estado.tela} />
+        </Suspense>
         {estado.janelas.map((id) => {
           const JanelaAberta = componentesDasJanelas[id]
           return <JanelaAberta key={id} />
