@@ -1774,7 +1774,11 @@ export default class CenaArena extends Phaser.Scene {
       tremerTela(this, 90, 0.004)
       tocarEfeito('dano')
     }
-    if (vida <= 0) this.desmaiar(membro)
+    if (vida <= 0) {
+      // Parte 37 (o Painel da Administração): quem derrubou por último (o tipo do mob, ou do dono do tiro)
+      this.derrubadoPor = atacante?.tipo ?? atacante?.dono?.tipo ?? this.derrubadoPor ?? null
+      this.desmaiar(membro)
+    }
     return 'acertou'
   }
 
@@ -1888,6 +1892,9 @@ export default class CenaArena extends Phaser.Scene {
       resultado,
       motivo,
       houveDesmaio: this.houveDesmaio,
+      // Parte 37: onde a partida acabou (a região do Líder) e o mob que derrubou alguém por último (o Painel)
+      regiaoDoFim: this.regiaoDoLider?.id ?? null,
+      derrubadoPor: this.derrubadoPor ?? null,
       perdidos: [...this.perdidos],
       caidosNoFim: this.grupo.filter((membro) => membro.caido).map(lugar),
       lider: lugar(this.lider),

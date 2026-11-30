@@ -245,6 +245,23 @@ export function criarServicoDeConta(cliente, { origem = '', endereco = null, cha
         const conta = sessao.session?.user?.id
         if (!conta) return { ok: false, codigo: 'semSessao', mensagem: mensagemDoErro('semSessao') }
         const { error } = await cliente.from('partidas').insert({ conta, ...partida })
+        // Parte 37: sem o SQL 009, o banco não conhece as colunas novas (lider, regiao_fim, derrubado_por): grava sem elas
+        if (error && /lider|regiao_fim|derrubado_por|PGRST204|column/i.test(`${error.message} ${error.code}`)) {
+          const { lider, regiao_fim, derrubado_por, ...deAntes } = partida // eslint-disable-line no-unused-vars
+          const deNovo = await cliente.from('partidas').insert({ conta, ...deAntes })
+          return deNovo.error ? falhou(deNovo.error) : { ok: true }
+        }
+        return error ? falhou(error) : { ok: true }
+      }),
+
+    // Parte 37: uma compra no Mercado ou na Forja, para a economia do Painel da Administração (SQL 009). Sem o 009, a
+    // tabela não existe e o pedido falha em silêncio: a compra no jogo não depende disto
+    registrarCompra: (compra) =>
+      tentar(async () => {
+        const { data: sessao } = await cliente.auth.getSession()
+        const conta = sessao.session?.user?.id
+        if (!conta) return { ok: false, codigo: 'semSessao', mensagem: mensagemDoErro('semSessao') }
+        const { error } = await cliente.from('compras').insert({ conta, ...compra })
         return error ? falhou(error) : { ok: true }
       }),
 
