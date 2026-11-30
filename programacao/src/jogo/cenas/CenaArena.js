@@ -7,6 +7,7 @@ import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
 import { criacoesNoJogo } from '../../dados/criacoesNoJogo.js'
 import DesenhoDaCriacao from '../desenhoDaCriacao.js'
+import DesenhoPorPartes, { cabeNoCorpoDosHerois } from '../desenhoPorPartes.js'
 import { miraDoToque, pontoNaDirecao } from '../../regras/toque.js'
 import {
   segundosDaAjuda,
@@ -449,9 +450,17 @@ export default class CenaArena extends Phaser.Scene {
     const textura = `criado:${entidade.tipo}`
     if (!this.textures.exists(textura)) return
     entidade.desenhoEmCodigo?.destruir()
-    entidade.desenhoEmCodigo = new DesenhoDaCriacao(this, entidade, { textura, corpo: ficha.corpo, tamanho: ficha.tamanho })
+    entidade.desenhoEmCodigo = this.desenhoDoCorpo(entidade, textura, ficha)
     entidade.visual.add(entidade.desenhoEmCodigo.grafico)
     entidade.quadrado.setVisible(false)
+  }
+
+  // Parte 36: o humanoide desenhado em 32 × 32 (na base humanoide do Pablo) mexe como os heróis, recortado em partes;
+  // os outros corpos (e o humanoide de outro tamanho) continuam a imagem inteira mexida pelo corpo
+  desenhoDoCorpo(entidade, textura, ficha) {
+    const quadro = this.textures.get(textura).get()
+    if (ficha.corpo === 'humanoide' && cabeNoCorpoDosHerois(quadro)) return new DesenhoPorPartes(this, entidade, { textura })
+    return new DesenhoDaCriacao(this, entidade, { textura, corpo: ficha.corpo, tamanho: ficha.tamanho })
   }
 
   // Os NPCs criados pela equipe (Parte 21): parados em volta do início do bioma, com o nome e a fala, que aparece quando
