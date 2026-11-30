@@ -29,8 +29,8 @@ entre as fases. Se a sessão acabar no meio, o Pablo manda "Continue o modo cont
 
 ## Fim de cada fase
 
-Skill `publicar` → skill `relatorio-de-fase` → seguir direto para a próxima fase.
-O Pablo testa no site em paralelo. Se ele mandar um problema: parar, corrigir, publicar a correção e continuar.
+**Fase Extra (desde 30/11):** commit local no ramo `extra` (nada de push nem de publicar; só sobe com o "pode subir" do Pablo para uma parte) → skill `relatorio-de-fase` → seguir direto para a próxima parte. O Pablo testa no próprio computador (`npm run dev`); o relatório diz como abrir cada coisa nova e marca cada parte como "pronta para subir" ou "precisa do Pablo ver".
+(Antes da Fase Extra: skill `publicar` → relatório → próxima fase; o Pablo testava no site.)
 
 ## Parar e esperar o Pablo só quando
 
