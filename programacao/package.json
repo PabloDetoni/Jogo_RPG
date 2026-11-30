@@ -34,6 +34,7 @@
     "medir:desempenho": "node scripts/medirDesempenho.mjs",
     "testar:armas": "node scripts/testarArmas.mjs",
     "testar:justa": "node scripts/testarJusta.mjs",
+    "testar:janelas": "node scripts/testarJanelas.mjs",
     "converter:arte": "node scripts/converterArte.mjs",
     "pendencias": "node scripts/pendencias.mjs",
     "balanceamento": "node scripts/gerarBalanceamento.js",

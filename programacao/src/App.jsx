@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { aplicarPreferencias, prepararAudio, tocarMusica } from './audio/gerenciador.js'
 import Avisos from './componentes/Avisos.jsx'
+import { ContextoDaCamada } from './componentes/camadaDasJanelas.js'
 import ControleDaTelaCheia from './componentes/ControleDaTelaCheia.jsx'
 import GireOCelular from './componentes/GireOCelular.jsx'
 import { useToque } from './componentes/useToque.js'
@@ -51,20 +52,26 @@ function Jogo() {
   useEffect(() => tocarMusica(musicaDaTela(estado.tela, { resultado: estado.ultimoResultado?.resultado })), [estado.tela]) // eslint-disable-line react-hooks/exhaustive-deps
   // As imagens grandes do Reino e do Mapa chegam antes de a tela abrir (componentes/cenario/preCarregar.js)
   useEffect(() => preCarregarCenario(estado.tela), [estado.tela])
+  // Parte 42: a camada das janelas, acima de tudo o que as telas desenham (componentes/camadaDasJanelas.js)
+  const [camada, setCamada] = useState(null)
 
   return (
     <>
       {/* Caixa 16:9 que cabe na janela; o tema muda as cores dela */}
       <div className={`moldura ${arteDaInterface.classes}`} style={arteDaInterface.estilo} data-tema={estado.preferencias.tema} data-toque={toque ? 'sim' : undefined}>
         {/* Parte 35: as telas carregadas à parte (telas/index.js) mostram a moldura vazia por um instante */}
-        <Suspense fallback={null}>
-          <TelaAtual key={estado.tela} />
-        </Suspense>
-        {estado.janelas.map((id) => {
-          const JanelaAberta = componentesDasJanelas[id]
-          return <JanelaAberta key={id} />
-        })}
-        <Avisos />
+        <ContextoDaCamada.Provider value={camada}>
+          <Suspense fallback={null}>
+            <TelaAtual key={estado.tela} />
+          </Suspense>
+          <Avisos />
+          <div className="camada-das-janelas" ref={setCamada}>
+            {estado.janelas.map((id) => {
+              const JanelaAberta = componentesDasJanelas[id]
+              return <JanelaAberta key={id} />
+            })}
+          </div>
+        </ContextoDaCamada.Provider>
         <ControleDaTelaCheia />
         {/* Parte 15: a equipe no modo dev sabe que está num teste (nada vai para a nuvem nem para o ranking) */}
         {estado.modoDev && (

@@ -22,6 +22,7 @@ import { useToque } from '../../componentes/useToque.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { deveLigarModoLeve, modoLeveAtivo } from '../../regras/toque.js'
 import ControlesDeToque from './ControlesDeToque.jsx'
+import NaCamadaDasJanelas from '../../componentes/NaCamadaDasJanelas.jsx'
 import { ferramentasDeDevLigadas } from '../../regras/administracao.js'
 
 const pos = posicoes.partida
@@ -287,21 +288,32 @@ export default function Partida() {
       />
       <AvisosDaPartida situacao={situacao} mensagens={mensagens} />
       {/* Na pausa, o mapa inteiro com a névoa do que não foi descoberto (Parte 5); no toque, também pelo botão Mapa */}
-      {pausado && situacao?.minimapa && <MapaInteiro bioma={bioma} minimapa={situacao.minimapa} />}
-      {mapaAberto && situacao?.minimapa && <MapaGrande bioma={bioma} minimapa={situacao.minimapa} aoFechar={acoes.fecharJanela} />}
+      {/* Parte 42: o mapa da pausa, o mapa grande e a mochila vão para a camada das janelas (acima do HUD e da pausa) */}
+      {pausado && situacao?.minimapa && (
+        <NaCamadaDasJanelas>
+          <MapaInteiro bioma={bioma} minimapa={situacao.minimapa} />
+        </NaCamadaDasJanelas>
+      )}
+      {mapaAberto && situacao?.minimapa && (
+        <NaCamadaDasJanelas>
+          <MapaGrande bioma={bioma} minimapa={situacao.minimapa} aoFechar={acoes.fecharJanela} />
+        </NaCamadaDasJanelas>
+      )}
       <BarraDeTeste ponte={ponte} situacao={situacao} />
       {toque && (
         <ControlesDeToque ponte={ponte} situacao={situacao} mudo={estado.preferencias.mudo} comandos={comandos} ativo={janelas.length === 0 && carregado} />
       )}
       {mochilaAberta && (
-        <MochilaNaPartida
-          mochila={situacao?.mochila}
-          grade={gradeDaMochila}
-          toque={toque}
-          aoUsar={usarItem}
-          aoFechar={acoes.fecharJanela}
-          aoSoltarNoChao={({ id, quantidade }) => ponte.avisar('comando', { tipo: 'descartarItem', id, quantidade })}
-        />
+        <NaCamadaDasJanelas>
+          <MochilaNaPartida
+            mochila={situacao?.mochila}
+            grade={gradeDaMochila}
+            toque={toque}
+            aoUsar={usarItem}
+            aoFechar={acoes.fecharJanela}
+            aoSoltarNoChao={({ id, quantidade }) => ponte.avisar('comando', { tipo: 'descartarItem', id, quantidade })}
+          />
+        </NaCamadaDasJanelas>
       )}
       {!carregado && (
         <CarregandoAPartida
