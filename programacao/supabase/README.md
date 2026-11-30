@@ -13,6 +13,7 @@ Todo o SQL do jogo fica nesta pasta, em arquivos numerados. Cada um é rodado **
 | `007_biblioteca_da_administracao.sql` | a biblioteca da Administração (listar e apagar as imagens e os sons) | Parte 15 · falta rodar (o Claude do chat roda) |
 | `008_mobs_e_npcs_criados.sql` | o mob e o NPC aprovados chegam ao jogo de todos | Parte 21 · falta rodar (o Claude do chat roda) |
 | `009_painel_adm.sql` | o Painel da Administração (Parte 37, Fase Extra): a partida guarda o Líder, a região do fim e quem derrubou; a tabela das compras; `adm_painel_resumo` e `adm_painel_series` | Parte 37 (30/11) · **falta rodar** (o Claude do chat roda); sem ele, o painel avisa e o jogo grava como antes |
+| `010_banco_de_ideias.sql` | o Banco de Ideias da Administração (Parte 38, Fase Extra): as ideias da equipe (tipo, descrição, ataques, estado), os esboços do Ateliê, os arquivos (imagem e som no Storage, `ideias/`), os comentários e o histórico; as funções `adm_ideia*` conferem a equipe e registram em `registro_adm` | Parte 38 (30/11) · **falta rodar** (o Claude do chat roda); sem ele, a aba Ideias avisa (no `npm run dev`, vale o modo EXEMPLO, só no navegador) |
 
 ## Rodar o 006 (Parte 15; o Claude do chat roda)
 

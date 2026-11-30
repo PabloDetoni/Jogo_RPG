@@ -1,3 +1,4 @@
+import AbaIdeias from './AbaIdeias.jsx'
 import { useState } from 'react'
 import Botao from '../../componentes/Botao.jsx'
 import Tela from '../../componentes/Tela.jsx'
@@ -20,6 +21,8 @@ const abas = [
   { id: 'equipe', nome: 'Equipe', Componente: AbaEquipe },
   { id: 'balanceamento', nome: 'Balanceamento', Componente: AbaBalanceamento },
   { id: 'criacao', nome: 'Criação', Componente: AbaCriacao },
+  // Parte 38: o Banco de Ideias da equipe (SQL 010)
+  { id: 'ideias', nome: 'Ideias', Componente: AbaIdeias },
   { id: 'pendencias', nome: 'Pendências', Componente: AbaPendencias },
   { id: 'imagens', nome: 'Imagens e sons', Componente: AbaImagensESons },
   { id: 'testes', nome: 'Testes', Componente: AbaTestes },
@@ -55,7 +58,7 @@ export default function Administracao() {
           </div>
         </div>
         <div className="administracao-conteudo">
-          <Atual papel={papel} abrirJogador={abrirJogador} jogadorEscolhido={jogadorEscolhido} />
+          <Atual papel={papel} abrirJogador={abrirJogador} jogadorEscolhido={jogadorEscolhido} abrirAba={setAba} />
         </div>
       </div>
       <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>

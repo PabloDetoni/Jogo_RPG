@@ -4,15 +4,19 @@ import { comportamentosDeMob, comportamentosDeNpc, corposDaCriacao, efeitosDaLis
 import { ErroComTentar } from './AbaPainel.jsx'
 import { dataCurta, useAcao, useCarregar } from './ajudantes.js'
 import Mensagem from './Mensagem.jsx'
+import { arquivoDoPng, tomarRascunho } from './rascunhoDaCriacao.js'
 import { servicoAdm } from './servicoAdm.js'
+import { servicoIdeias } from './servicoIdeias.js'
 
 const vazia = { tipo: 'item', nome: '', descricao: '', campos: { peso: '1', preco: '10', raridade: 'comum' }, efeito: { id: 'nenhum' } }
 
 // Criação (Parte 15): item, equipamento, mob, personagem/NPC e som. O desenho é feito no Ateliê Pixel RPG (embutido
 // aqui) e exportado em PNG, que se envia no campo da imagem. Vai para Pendências.
 export function AbaCriacao() {
-  const [c, setC] = useState(vazia)
-  const [imagem, setImagem] = useState(null) // File
+  // Parte 38: a ideia aprovada no Banco de Ideias ("Mandar para criações") chega preenchida (uma vez, ao abrir)
+  const [rascunho] = useState(tomarRascunho)
+  const [c, setC] = useState(() => (rascunho ? { ...vazia, tipo: rascunho.tipo, nome: rascunho.nome, descricao: rascunho.descricao } : vazia))
+  const [imagem, setImagem] = useState(() => (rascunho?.png ? arquivoDoPng(rascunho.png, rascunho.nome) : null)) // File
   const [som, setSom] = useState(null)
   const [mostrarAtelie, setMostrarAtelie] = useState(true)
   const acao = useAcao()
@@ -36,6 +40,7 @@ export function AbaCriacao() {
       }
       return servicoAdm.criar({ ...c, nome: c.nome.trim(), descricao: c.descricao.trim(), precisaProgramacao: validacao.precisaProgramacao, imagem: caminhoDaImagem, som: caminhoDoSom })
     }, 'Enviado para Pendências.')
+    if (resposta.ok && rascunho?.ideia) servicoIdeias.ligarCriacao(rascunho.ideia, Number(resposta.dados?.id ?? 0) || 0)
     if (resposta.ok) {
       setC(vazia)
       setImagem(null)

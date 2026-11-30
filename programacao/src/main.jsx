@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './estilo/identidade.css'
@@ -30,10 +30,22 @@ if (import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' 
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
+// Parte 38.1: /?atelie=<id da ideia> abre o Ateliê em página própria (só para a equipe; a página confere e manda os
+// outros para a Tela inicial), sem o jogo. Carregada à parte.
+const idDoAtelie = typeof window !== 'undefined' ? Number(new URLSearchParams(window.location.search).get('atelie')) || null : null
+const PaginaDoAtelie = idDoAtelie ? lazy(() => import('./telas/administracao/PaginaDoAtelie.jsx')) : null
+if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('atelie') && !idDoAtelie) window.history.replaceState(null, '', '/')
+
 fontePronta.then(() =>
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <App />
+      {PaginaDoAtelie ? (
+        <Suspense fallback={null}>
+          <PaginaDoAtelie idDaIdeia={idDoAtelie} />
+        </Suspense>
+      ) : (
+        <App />
+      )}
     </StrictMode>,
   ),
 )
