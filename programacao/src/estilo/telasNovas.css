@@ -821,14 +821,6 @@
 [data-toque] .justa-no-mapa .placa-da-justa {
   opacity: 1;
 }
-/* Parte 40: o botão do protótipo da sala em rede no Mapa (só no npm run dev; aqui, e não no rede.css carregado à parte) */
-.sala-em-rede-no-mapa {
-  position: absolute;
-  right: 1.2cqw;
-  bottom: 1.2cqw;
-  z-index: 3;
-  font-size: max(1cqw, var(--letra-minima, 0px));
-}
 
 /* ---------- A escolha do tipo de partida (Parte 44): três cartões grandes ---------- */
 .tipos-de-partida {

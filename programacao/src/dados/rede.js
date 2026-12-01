@@ -25,6 +25,11 @@ export const rede = {
   // sem mensagem do convidado por este tempo, a IA volta a controlar o herói dele; do anfitrião, a partida acaba
   msSemNoticiaDoConvidado: 4000,
   msSemNoticiaDoAnfitriao: 6000,
+  // Parte 45: os mobs que vão no estado (só os perto de algum jogador; o plano grátis conta os bytes e as mensagens) e
+  // quanto tempo o convidado espera sem ver um mob antes de tirá-lo da tela (ele ficou longe de todos)
+  mobsNoEstado: 30,
+  raioDosMobs: 520,
+  msSemVerOMob: 2500,
   msParaCarregar: 20000, // o prazo começa depois disto: a Floresta pode demorar a abrir num computador e não no outro
   // o que um convidado pode mandar sobre o próprio herói (o resto o anfitrião ignora)
   limitesDoMembro: { vidaMaxima: [1, 2000], manaMaxima: [0, 2000], velocidade: [60, 260], nivel: [1, 50] },

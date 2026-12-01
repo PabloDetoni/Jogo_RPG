@@ -96,6 +96,9 @@ Tudo o que já foi testado: os testes automáticos de cada parte (o Claude roda 
 | Parte 41 (3 propostas de tela inicial, só no dev) | 30/11 | 1.224 passando | ok | `prints:propostas` 11/11 (as opções de sempre nas 3; claro, escuro e celular sem nada cortado) | o Pablo escolher | `e60d4c5` |
 | Fim da noite da Fase Extra (conferência geral) | 30/11 | 1.224 passando | ok (pacote principal 229 KB comprimido) | Floresta 109/109 (na 1ª vez, 108/109: o FPS do pior cenário deu 44 com o notebook lento; a medida lado a lado Parte 35 × agora não mostrou piora, 41 × 55 FPS com todos os mobs, e a 2ª vez deu 60 FPS), celular 203/203, Reino 88/88, botões 62/62 | — | — |
 | Parte 42 (subida das Partes 34 a 37 aprovadas pelo Pablo; a camada única de janelas: o "Como jogar" por baixo do nome do jogo) | 01/12 | 1.196 passando | ok | `testar:janelas` 46/46 (novo: cada janela em cada tela, claro, escuro e celular, pelo `elementFromPoint`), Floresta 109/109, armas 17/17, celular 203/203, desempenho 7/7, Reino 88/88, botões 58/58, Administração 67/67 (com o SQL 009) | o Pablo ver o "Como jogar" | `main` |
+| Parte 43 (rotas /dev com React Router, guarda no banco, Ateliê em tela inteira) | 01/12 | 1.232 passando (6 da guarda) | ok | `testar:rotas` 23/23 (novo), `testar:administracao` 78/78, `testar:ideias` 14/14 | o Pablo ver | `0c64cd3` (extra) |
+| Parte 44 (a escolha do tipo de partida) | 01/12 | 1.241 passando | ok | celular 205/205, Reino 88/88, Floresta 109/109, janelas 64/64 | o Pablo ver | `80a65bf` (extra) |
+| Parte 45 (a partida online com combate) | 01/12 | 1.240 passando (partidaOnline 5, rede 17) | ok | `testar:rede` 17/17 (3 navegadores: lista da rede, pedir, recusar, aceitar, classe bloqueada, combate, convidado caindo, fim com o save no banco, anfitrião caindo; banda ~1,1 KB/s no anfitrião), Floresta 109/109, desempenho 7/7 | o Pablo testar com 2 janelas | extra |
 
 ## 2. Problemas achados na parte 5c e o que foi feito
 

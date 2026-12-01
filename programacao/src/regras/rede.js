@@ -26,7 +26,7 @@ export function codigoValido(codigo, config = padrao) {
 }
 
 // ---------- As mensagens: tudo o que chega é conferido (o tipo, quem manda, os números) ----------
-export const TIPOS_DE_MENSAGEM = ['ola', 'sala', 'eu', 'grupo', 'tchau']
+export const TIPOS_DE_MENSAGEM = ['ola', 'sala', 'eu', 'grupo', 'tchau', 'pedido', 'resposta', 'acao', 'fim']
 const numero = (v) => typeof v === 'number' && Number.isFinite(v)
 const texto = (v, maximo) => typeof v === 'string' && v.length > 0 && v.length <= maximo
 const classesValidas = new Set(classes.map((c) => c.id))
@@ -49,36 +49,73 @@ export function limitarMembro(membro, config = padrao) {
 }
 
 // A mensagem limpa, ou null se ela não for do jeito certo (aí ela é ignorada)
+// Parte 45: as mensagens da partida online. pedido (o convidado pede para entrar com uma classe e o herói dele),
+// resposta (o anfitrião aceita ou recusa), acao (o convidado atacou ou usou uma habilidade), grupo (o estado da partida:
+// os heróis, os mobs perto dos jogadores e os que morreram) e fim (a parte de cada jogador).
 export function lerMensagem(m, config = padrao) {
   if (!m || typeof m !== 'object' || !TIPOS_DE_MENSAGEM.includes(m.tipo) || !texto(m.de, 64)) return null
   const base = { tipo: m.tipo, de: m.de }
   if (m.tipo === 'tchau') return base
-  if (m.tipo === 'ola') {
+  if (m.tipo === 'ola' || m.tipo === 'pedido') {
     const membro = limitarMembro(m.membro, config)
-    return membro && texto(m.nome, 24) ? { ...base, nome: m.nome, membro } : null
+    if (!membro || !texto(m.nome, 24)) return null
+    if (m.tipo === 'ola') return { ...base, nome: m.nome, membro }
+    return classesValidas.has(m.classe) ? { ...base, nome: m.nome, classe: m.classe, membro } : null
+  }
+  if (m.tipo === 'resposta') {
+    if (!texto(m.para, 64)) return null
+    return { ...base, para: m.para, aceito: m.aceito === true, motivo: texto(m.motivo, 120) ? m.motivo : null }
   }
   if (m.tipo === 'sala') {
     if (!['esperando', 'jogando'].includes(m.estado) || !Array.isArray(m.membros) || m.membros.length > config.maximoDeJogadores) return null
-    const membros = m.membros.filter((j) => j && texto(j.id, 64) && texto(j.nome, 24)).map((j) => ({ id: j.id, nome: j.nome, classe: classesValidas.has(j.classe) ? j.classe : null, indice: Number.isInteger(j.indice) ? j.indice : null }))
+    const membros = m.membros
+      .filter((j) => j && texto(j.id, 64) && texto(j.nome, 24))
+      .map((j) => ({ id: j.id, nome: j.nome, classe: classesValidas.has(j.classe) ? j.classe : null, indice: Number.isInteger(j.indice) ? j.indice : null, papel: j.papel === 'anfitriao' ? 'anfitriao' : 'convidado' }))
     let grupo = null
     if (m.estado === 'jogando') {
       if (!Array.isArray(m.grupo) || m.grupo.length === 0 || m.grupo.length > config.maximoDeJogadores) return null
       grupo = m.grupo.map((g) => {
         const limpo = limitarMembro(g, config)
-        return limpo && { ...limpo, dono: texto(g.dono, 64) ? g.dono : 'anfitriao', lider: Boolean(g.lider) }
+        return limpo && { ...limpo, dono: texto(g.dono, 64) ? g.dono : 'anfitriao', lider: Boolean(g.lider), controlado: g.controlado !== false }
       })
       if (grupo.some((g) => !g)) return null
     }
-    return { ...base, estado: m.estado, membros, grupo, versao: numero(m.versao) ? m.versao : 0 }
+    const classesDaSala = Array.isArray(m.classes) ? m.classes.filter((c) => classesValidas.has(c)) : []
+    return { ...base, estado: m.estado, membros, grupo, classes: classesDaSala, bioma: texto(m.bioma, 24) ? m.bioma : 'floresta', versao: numero(m.versao) ? m.versao : 0 }
   }
   if (m.tipo === 'eu') {
     if (!Number.isInteger(m.i) || m.i < 0 || m.i >= config.maximoDeJogadores || !numero(m.x) || !numero(m.y) || !numero(m.mira)) return null
     return { ...base, i: m.i, x: m.x, y: m.y, mira: m.mira, andando: Boolean(m.andando) }
   }
-  // grupo: [indice, x, y, mira, fração da vida, caído (0 ou 1), andando (0 ou 1)] de cada herói
+  if (m.tipo === 'acao') {
+    if (!Number.isInteger(m.i) || m.i < 0 || m.i >= config.maximoDeJogadores || !['ataque', 'habilidade'].includes(m.qual) || !numero(m.angulo)) return null
+    const ponto = m.ponto && numero(m.ponto.x) && numero(m.ponto.y) ? { x: m.ponto.x, y: m.ponto.y } : null
+    if (m.qual === 'habilidade' && !(Number.isInteger(m.indice) && m.indice >= 0 && m.indice < 3)) return null
+    return { ...base, i: m.i, qual: m.qual, angulo: m.angulo, ponto, indice: m.qual === 'habilidade' ? m.indice : null }
+  }
+  if (m.tipo === 'fim') {
+    if (!m.partes || typeof m.partes !== 'object' || !texto(m.como, 24)) return null
+    const partes = {}
+    for (const [id, p] of Object.entries(m.partes).slice(0, config.maximoDeJogadores)) {
+      if (!texto(id, 64) || !p || typeof p !== 'object') continue
+      const xpPorClasse = {}
+      for (const [classe, xp] of Object.entries(p.xpPorClasse ?? {})) if (classesValidas.has(classe) && numero(xp)) xpPorClasse[classe] = Math.max(0, Math.floor(xp))
+      partes[id] = { ouro: numero(p.ouro) ? Math.max(0, Math.floor(p.ouro)) : 0, monstros: numero(p.monstros) ? Math.max(0, Math.floor(p.monstros)) : 0, xpPorClasse }
+    }
+    return { ...base, partes, resultado: texto(m.resultado, 24) ? m.resultado : null, como: m.como, motivo: texto(m.motivo, 160) ? m.motivo : null }
+  }
+  // grupo: [indice, x, y, mira, fração da vida, caído (0 ou 1), andando (0 ou 1)] de cada herói; o: [id, tipo, região,
+  // x, y, fração da vida] de cada mob perto dos jogadores; mortos: os ids dos mobs que morreram
   if (!Array.isArray(m.m) || m.m.length > config.maximoDeJogadores) return null
   const herois = m.m.filter((h) => Array.isArray(h) && h.length === 7 && h.every(numero) && Number.isInteger(h[0]) && h[0] >= 0 && h[0] < config.maximoDeJogadores)
-  return { ...base, m: herois.map(([i, x, y, mira, vida, caido, andando]) => ({ i, x, y, mira, vida: Math.min(1, Math.max(0, vida)), caido: caido === 1, andando: andando === 1 })) }
+  const mobs = (Array.isArray(m.o) ? m.o.slice(0, config.mobsNoEstado) : []).filter((o) => Array.isArray(o) && o.length === 6 && Number.isInteger(o[0]) && texto(o[1], 24) && typeof o[2] === 'string' && o[2].length <= 24 && [o[3], o[4], o[5]].every(numero))
+  const mortos = (Array.isArray(m.mortos) ? m.mortos.slice(0, 100) : []).filter(Number.isInteger)
+  return {
+    ...base,
+    m: herois.map(([i, x, y, mira, vida, caido, andando]) => ({ i, x, y, mira, vida: Math.min(1, Math.max(0, vida)), caido: caido === 1, andando: andando === 1 })),
+    o: mobs.map(([id, tipo, regiao, x, y, vida]) => ({ id, tipo, regiao, x, y, vida: Math.min(1, Math.max(0, vida)) })),
+    mortos,
+  }
 }
 
 // ---------- A sala: quem controla qual herói ----------

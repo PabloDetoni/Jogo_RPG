@@ -438,6 +438,14 @@ function atualizarSemConquistas(estado, acao) {
       return navegar(pedirEnvioAoBanco(pedirSalvamento({ ...estado, partidaAtual, controleDaPartida: controleInicialDaPartida() })), 'partida')
     }
 
+    // Parte 45: a partida online começa para todos juntos (o anfitrião mandou "começou"): sem Caravana nem mochila
+    // levada; o Líder é o herói de quem joga (um personagem do próprio save). Não vale para o ranking (encerrarPartida).
+    case 'comecarPartidaOnline': {
+      if (!estado.progresso.personagens.some((p) => p.classe === acao.lider) || !(estado.tipoJogador === 'conta' && estado.conta?.id)) return estado
+      const partidaAtual = { bioma: acao.bioma ?? 'floresta', pontoPartida: 'inicio', levar: {}, lider: acao.lider, tipo: 'online', online: true, iniciadaEm: acao.agora, custoDaCaravana: 0 }
+      return navegar(pedirSalvamento({ ...estado, partidaAtual, controleDaPartida: controleInicialDaPartida() }), 'partida')
+    }
+
     // "Voltar ao Reino" da pausa: não tem atalho, passa pela contagem de 15 s do Q, que roda na partida (RF44, RF45).
     case 'iniciarRetorno':
       return comPedido({ ...estado, janelas: [] }, 'comecarRetorno')

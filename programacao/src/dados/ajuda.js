@@ -29,8 +29,6 @@ export const dicasDasTelas = {
   tipoDePartida: 'Escolha como jogar: só com os seus personagens, com os contratados da Guilda ou online, com outros jogadores (só com conta).',
   partidaOnline: 'Abra uma partida para os amigos entrarem, ou procure as partidas abertas na sua rede. A partida online não vale para o ranking.',
   justa: 'Justa para 2 jogadores no mesmo teclado: acerte as notas na linha para somar força e escolha atacar ou defender antes do choque.',
-  salaEmRede: 'Protótipo do multiplayer em rede: um abre a sala e passa o código; os outros entram com ele, cada um no seu computador.',
-  passeioEmRede: 'Passeio em rede: cada um anda com o seu herói (W A S D ou as setas). Nada do passeio muda o save.',
   pontoPartida: 'A Caravana: comece no início de graça ou pague para começar mais à frente. Mais longe é mais caro, mais difícil e a fuga custa mais.',
   preparacao: 'Escolha o Líder e o que levar na mochila. Depois, Começar partida.',
   partida: 'WASD ou as setas andam, o mouse mira e o clique ataca. Tab abre o mapa; a tecla das aspas ou I, a mochila. Q volta ao Reino; F foge.',
@@ -126,14 +124,5 @@ export const ajudaDasTelas = {
     'Abrir partida: você é o anfitrião e o Líder do grupo. Os amigos pedem para entrar e você aceita ou recusa; dá para tirar alguém antes de começar.',
     'Procurar partidas: a lista das partidas abertas na mesma rede (a mesma internet de casa). Escolha uma classe que ninguém da sala escolheu e peça para entrar. Também dá para entrar pelo código de 5 letras.',
     'Cada um ganha no próprio save o XP do seu herói e a sua parte do ouro. A partida online não vale para o ranking.',
-  ],
-  salaEmRede: [
-    'O protótipo do multiplayer em rede (Parte 40, só no npm run dev). Um jogador "Abre a sala": ele é o anfitrião e manda no jogo. O jogo mostra um código de 5 letras.',
-    'Os outros, cada um no seu computador (ou numa janela anônima), "Entram na sala" com o código. Com todos na lista, o anfitrião começa o passeio.',
-    'No passeio, todos andam juntos pela Floresta (ainda sem monstros), cada um com o seu herói. O passeio não dá nem tira nada do save.',
-  ],
-  passeioEmRede: [
-    'Ande com W A S D ou as setas. Os heróis dos outros jogadores aparecem andando suave (um pouquinho no passado, entre os dois últimos lugares que chegaram).',
-    'Se um convidado sair, a IA volta a controlar o herói dele. Se quem abriu a sala sair, o passeio acaba para todos, sem perder nada.',
   ],
 }

@@ -11,6 +11,8 @@ import { carregamentoInicial, demorouDemais, progressoDoCarregamento } from '../
 import CarregandoAPartida from './CarregandoAPartida.jsx'
 import { musicaDaTela } from '../../regras/som.js'
 import { montarGrupoDaPartida } from '../../regras/grupoDaPartida.js'
+import { sessaoDeRede } from '../../rede/sessao.js'
+import { grupoParaACena } from '../../regras/rede.js'
 import { comContratadosNoTipo } from '../../regras/tipoDePartida.js'
 import BarraDeTeste from './BarraDeTeste.jsx'
 import HudDaPartida, { AvisosDaPartida } from './HudDaPartida.jsx'
@@ -44,7 +46,13 @@ export default function Partida() {
   const lider = estado.partidaAtual?.lider ?? null
   // (Parte 44: na partida normal, os contratados da Guilda ficam no Reino)
   const comContratados = comContratadosNoTipo(estado.partidaAtual?.tipo)
-  const grupo = useMemo(() => montarGrupoDaPartida(estado.progresso, lider, { comContratados }), [estado.progresso, lider, comContratados])
+  // Parte 45: na partida online, o grupo é o da sala (cada um com o seu herói; os do anfitrião sem dono, com a IA)
+  const online = Boolean(estado.partidaAtual?.online)
+  const [sala] = useState(() => (online ? sessaoDeRede.situacao : null))
+  const grupo = useMemo(
+    () => (sala?.grupo ? grupoParaACena(sala.grupo, sala.meuIndice, sala.papel) : montarGrupoDaPartida(estado.progresso, lider, { comContratados })),
+    [estado.progresso, lider, comContratados, sala],
+  )
   // O mapa (bioma) e onde o grupo nasce (ponto de partida), escolhidos antes de começar
   const bioma = estado.partidaAtual?.bioma ?? 'floresta'
   const pontoPartida = estado.partidaAtual?.pontoPartida ?? 'inicio'
@@ -54,7 +62,20 @@ export default function Partida() {
   const levar = estado.partidaAtual?.levar ?? null
   // A missão ativa do começo da partida: a partida avisa no HUD quando algo conta para ela (Fase 4, TASK-078)
   const missao = estado.progresso.missaoAtiva
-  const partida = useMemo(() => ({ bioma, pontoPartida, descobertas, levar, missao }), [bioma, pontoPartida, descobertas, levar, missao])
+  const convidado = sala?.papel === 'convidado'
+  const partida = useMemo(() => ({ bioma, pontoPartida, descobertas, levar, missao, ...(sala?.grupo ? { rede: true, semMobs: convidado, espelho: convidado } : {}) }), [bioma, pontoPartida, descobertas, levar, missao, sala, convidado])
+  // no fim (ou saindo da tela), a partida online fecha a sala (um instante depois: no npm run dev, o React desmonta e
+  // monta de novo de propósito, e aí a tela continua)
+  const montada = useRef(false)
+  useEffect(() => {
+    montada.current = true
+    return () => {
+      montada.current = false
+      setTimeout(() => {
+        if (!montada.current && online) sessaoDeRede.terminarPartida()
+      }, 0)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => ponte.ouvir('situacao', setSituacao), [ponte])
 

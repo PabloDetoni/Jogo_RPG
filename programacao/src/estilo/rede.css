@@ -90,3 +90,59 @@
   font-size: max(1cqw, var(--letra-minima, 0px));
   z-index: 5;
 }
+/* ---------- A partida online (Parte 45): o aviso do ranking, a lista das partidas da rede, as classes e os pedidos ---------- */
+.sala-ranking {
+  margin: 0;
+  padding: 0.4em 0.8em;
+  border-left: 0.4cqw solid #c0392b;
+  background: rgb(0 0 0 / 0.06);
+}
+.sala-procurar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.6cqw;
+}
+.sala-procurar .painel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+}
+.sala-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+}
+.sala-lista .botao {
+  width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+.sala-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6cqw;
+}
+.sala-pedidos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  padding: 0.6cqw;
+  border: 0.2cqw dashed #c8902f;
+}
+.sala-pedido {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  flex-wrap: wrap;
+}
+.sala-pedido span {
+  flex: 1 1 auto;
+}
+.sala-membros .botao-pequeno {
+  margin-left: 0.8em;
+  padding: 0.1em 0.6em;
+  font-size: 0.85em;
+}

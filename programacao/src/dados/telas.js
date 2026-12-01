@@ -38,9 +38,6 @@ export const telas = {
   duelo: { nome: 'Duelo', grupo: 'Mapa e partida', pai: 'mapa' },
   // Parte 31: a justa para 2 jogadores no mesmo aparelho (o extra "Multiplayer local"; não gasta rodada do dia)
   justa: { nome: 'Justa', grupo: 'Mapa e partida', pai: 'mapa' },
-  // Parte 40 (protótipo, só no npm run dev): a sala em rede (abrir com código, entrar) e o passeio juntos na Floresta
-  salaEmRede: { nome: 'Sala em rede', grupo: 'Mapa e partida', pai: 'mapa' },
-  passeioEmRede: { nome: 'Passeio em rede', grupo: 'Mapa e partida', pai: 'salaEmRede', soConfiguracoes: true },
   // Parte 45: a partida online (abrir partida, procurar as da sua rede, pedir para entrar)
   partidaOnline: { nome: 'Partida online', grupo: 'Mapa e partida', pai: 'tipoDePartida' },
   // A Caravana (RF56, Parte 7) ocupa a tela do antigo Ponto de partida (RF32)

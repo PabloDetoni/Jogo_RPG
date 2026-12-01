@@ -79,3 +79,9 @@ conseguem entrar no jogo).
 - O jogo usa só a chave **publicável**. A chave secreta (secret / service_role) não entra no código, no `.env.local` nem na Vercel.
 - Toda tabela tem RLS ligado. Escrever no save ou na sessão só pelas funções, que conferem `auth.uid()`.
 - O convidado nunca grava nada no banco (RF01).
+
+## Edge Functions
+
+| Função | Para quê | Situação |
+|---|---|---|
+| `functions/rede-local` | a "mesma rede" da partida online (Parte 45): devolve um resumo do endereço de internet (HMAC com a chave de serviço do próprio Supabase, trocado todo dia), nunca o IP; só para quem está logado | publicada em 01/12 (pelo Claude Code, pela conexão do Supabase) |

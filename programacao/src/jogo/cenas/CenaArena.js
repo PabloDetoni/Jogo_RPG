@@ -117,6 +117,8 @@ export default class CenaArena extends Phaser.Scene {
       // Parte 40 (protótipo): o passeio em rede (jogo/redeNaCena.js) e, nele, a Floresta sem os mobs
       rede: Boolean(partida.rede),
       semMobs: Boolean(partida.semMobs),
+      // Parte 45: na tela do convidado, a partida é um espelho (os mobs, a vida e o fim vêm do anfitrião)
+      espelho: Boolean(partida.espelho),
     }
   }
 
@@ -226,7 +228,7 @@ export default class CenaArena extends Phaser.Scene {
     // O chefe da Floresta grande é o Ogro (Parte 6d), no lugarDoChefe. O Guardião da Floresta saiu do mapa (fica no
     // código, fora do beta: criarGuardiao, usado pelo roteiro da arte)
     if (this.mapa.lugarDoChefe && !this.partida.semMobs) this.criarOgro(this.mapa.lugarDoChefe)
-    if (this.mapa.recursos) this.espalharRecursos()
+    if (this.mapa.recursos && !this.partida.espelho) this.espalharRecursos()
     this.prepararEscudos()
     this.prepararCamera()
     this.prepararNoite()
@@ -437,6 +439,8 @@ export default class CenaArena extends Phaser.Scene {
   }
 
   adicionarInimigo(inimigo) {
+    // Parte 45: cada mob do anfitrião tem um número na rede (o convidado o reconhece no estado)
+    if (!this.partida.espelho) inimigo.idNaRede = this.proximoIdDeMob = (this.proximoIdDeMob ?? 0) + 1
     this.corposDosInimigos.add(inimigo.corpo)
     this.inimigos.push(inimigo)
     return inimigo
@@ -633,6 +637,7 @@ export default class CenaArena extends Phaser.Scene {
   // Tecla E (RF35, TASK-064): pega o item mais perto, se couber na mochila (regras/mochila.js). O que não couber fica no
   // chão como estava (ajustes de 14/10): o natural continua natural; o dropado, com o tempo que tinha.
   coletar(agora) {
+    if (this.partida.espelho) return // Parte 45: na tela do convidado, os itens do chão são do anfitrião
     const noChao = this.itemPerto()
     if (!noChao || this.lider.caido) return
     const { item } = noChao
@@ -760,7 +765,7 @@ export default class CenaArena extends Phaser.Scene {
     pensarAliados(this, agora)
     this.trazerAliadosDeVolta(agora, ms)
     this.acordarOuDormir()
-    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo && !inimigo.emEspera) inimigo.atualizar(agora)
+    for (const inimigo of [...this.inimigos]) if (!inimigo.dormindo && !inimigo.emEspera && !inimigo.pelaRede) inimigo.atualizar(agora)
     this.boneco?.atualizar(agora)
     this.atualizarArcos(agora)
     this.rede?.antesDeMover(segundos)
@@ -849,7 +854,7 @@ export default class CenaArena extends Phaser.Scene {
     return {
       nevoa: codificarNevoa(this.exploracao.nevoa.bits),
       lider: ponto(this.lider),
-      aliados: this.aliados.map(ponto),
+      aliados: (this.rede ? this.grupo.filter((membro) => !membro.lider) : this.aliados).map(ponto),
       vista: { x: Math.round(vista.x), y: Math.round(vista.y), largura: Math.round(vista.width), altura: Math.round(vista.height) },
     }
   }
@@ -928,8 +933,12 @@ export default class CenaArena extends Phaser.Scene {
   acordarOuDormir() {
     if (!this.mapa.comCamera) return
     const lider = this.lider
+    // Parte 45: na partida online, os mobs acordam perto de qualquer jogador (no espelho do convidado, não pensam)
+    const jogadores = this.rede ? this.grupo.filter((membro) => membro.lider || membro.pelaRede) : [lider]
+    const maisPerto = (inimigo) => Math.min(...jogadores.map((j) => Math.hypot(inimigo.x - j.x, inimigo.y - j.y)))
     for (const inimigo of this.inimigos) {
-      const longe = Math.hypot(inimigo.x - lider.x, inimigo.y - lider.y) > mundo.raioAtivo
+      if (inimigo.pelaRede) continue
+      const longe = maisPerto(inimigo) > mundo.raioAtivo
       const dormir = longe && !inimigo.perseguindo
       if (dormir && !inimigo.dormindo) {
         inimigo.parar()
@@ -940,10 +949,10 @@ export default class CenaArena extends Phaser.Scene {
     }
     // Parte 26: o teto de mobs ativos. Dos acordados, só os mais perto do grupo pensam e andam; os outros esperam parados
     // (o corpo sai da física: nenhuma conta de colisão com eles) e entram quando os da frente caem. O chefe nunca espera.
-    const acordados = this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo)
+    const acordados = this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.pelaRede)
     const teto = mundo.desempenho.mobsAtivos
     if (acordados.length > teto) {
-      const distancia = (inimigo) => (inimigo.x - lider.x) ** 2 + (inimigo.y - lider.y) ** 2
+      const distancia = (inimigo) => maisPerto(inimigo)
       acordados.sort((a, b) => (a === this.boss ? -1 : b === this.boss ? 1 : distancia(a) - distancia(b)))
     }
     acordados.forEach((inimigo, n) => {
@@ -1271,7 +1280,7 @@ export default class CenaArena extends Phaser.Scene {
 
   // Quem anda neste quadro: o grupo e os mobs acordados
   andantes() {
-    return [...this.grupo.filter((membro) => !membro.pelaRede), ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera)]
+    return [...this.grupo.filter((membro) => !membro.pelaRede), ...this.inimigos.filter((inimigo) => !inimigo.morto && !inimigo.dormindo && !inimigo.emEspera && !inimigo.pelaRede)]
   }
 
   // Os obstáculos na caixa que envolve todos os corpos dados (com folga)
@@ -1606,6 +1615,11 @@ export default class CenaArena extends Phaser.Scene {
   // (no boneco de treino, não: dá para treinar e pausar).
   acertar(alvo, dano, origem, forcaDoEmpurrao, autor = null) {
     if (alvo.morto) return
+    // Parte 45: na tela do convidado, o golpe no mob só pisca; a vida dele vem do anfitrião
+    if (this.partida.espelho && alvo instanceof Inimigo) {
+      alvo.piscar()
+      return
+    }
     const agora = this.agora
     const fortalecido =
       (autor?.fortalecido ? dano * (1 + combateDeTeste.habilidades.sacerdote.bonusDeDano) : dano) * multiplicadorAtivo(autor?.efeitos, 'dano', agora) // Fúria e Bênção (Fase 4)
@@ -1695,6 +1709,7 @@ export default class CenaArena extends Phaser.Scene {
   }
 
   matarInimigo(inimigo) {
+    this.rede?.mobMorreu(inimigo)
     this.navegador.esquecer(inimigo)
     inimigo.morrer()
     this.inimigos = this.inimigos.filter((outro) => outro !== inimigo)
@@ -1821,6 +1836,7 @@ export default class CenaArena extends Phaser.Scene {
 
   // A cada quadro, para cada caído: os 30 s, a ajuda de 5 s (área limpa) e a Pedra de Retorno
   atualizarDesmaios(agora, ms) {
+    if (this.partida.espelho) return // Parte 45: quem cai e quem levanta vem do anfitrião
     for (const caido of this.grupo.filter((membro) => membro.caido)) {
       const segundos = segundosRestantes(caido.caidoDesde, agora, prazoParaLevantar)
       if (segundos === 0) {
@@ -1885,6 +1901,7 @@ export default class CenaArena extends Phaser.Scene {
   // Todos caídos → Derrota; Líder caído há 30 s → Retorno forçado (regras/desmaio.js).
   // Vale também durante a fuga: se todos caem antes dos 5 s, é Derrota (RF46).
   verificarFim() {
+    if (this.partida.espelho) return // Parte 45: o fim do convidado vem do anfitrião
     const fim = fimPorDesmaio(this.grupo, this.agora, prazoParaLevantar)
     if (fim) this.terminar({ como: fim.como, motivo: fim.motivo })
   }
@@ -1898,7 +1915,7 @@ export default class CenaArena extends Phaser.Scene {
     for (const membro of this.grupo) membro.corpo.body?.setVelocity(0, 0)
     for (const inimigo of this.inimigos) inimigo.corpo.body?.setVelocity(0, 0)
     const lugar = (membro) => ({ classe: membro.classe, x: Math.round(membro.x), y: Math.round(membro.y), noDominioDeBoss: this.noDominioDeBoss(membro) })
-    this.ponte.avisar('fimDaPartida', {
+    const fimDaPartida = {
       como,
       resultado,
       motivo,
@@ -1935,7 +1952,23 @@ export default class CenaArena extends Phaser.Scene {
       },
       segundosAtivos: Math.floor(this.msAtivos / 1000),
       segundosTotais: Math.floor(this.agora / 1000),
-    })
+    }
+    // Parte 45: na partida online, o anfitrião manda a parte de cada um e fica com a dele
+    this.ponte.avisar('fimDaPartida', this.rede ? this.rede.aoTerminar(fimDaPartida) : fimDaPartida)
+  }
+
+  // Parte 45: o convidado saiu da partida online; o herói dele (do save dele) sai junto
+  removerDoGrupo(membro) {
+    this.navegador.esquecer?.(membro)
+    membro.destruir()
+    this.grupo = this.grupo.filter((outro) => outro !== membro)
+  }
+
+  // Parte 45: o mob longe de todos os jogadores sai da tela do convidado (o anfitrião não manda mais ele)
+  removerMobDaRede(inimigo) {
+    this.navegador.esquecer?.(inimigo)
+    inimigo.destruir()
+    this.inimigos = this.inimigos.filter((outro) => outro !== inimigo)
   }
 
   // ---------- Em combate, retorno com Q e fuga com F (TASK-040, TASK-041) ----------
@@ -2363,7 +2396,8 @@ export default class CenaArena extends Phaser.Scene {
       cargaDoArco: lider.puxando ? cargaAtual(lider, agora) : null, // o arco do Arqueiro puxando (ajustes de 14/10)
       recargaDaEsquiva: fracaoDaRecarga(agora, this.ultimaEsquiva, esquiva.recargaMs),
       habilidades: lider.habilidades.map((_, indice) => recargaDe(lider, indice)),
-      aliados: this.aliados.map((aliado) => ({
+      // (Parte 45: na partida online, o HUD mostra também os heróis dos outros jogadores)
+      aliados: (this.rede ? this.grupo.filter((membro) => !membro.lider) : this.aliados).map((aliado) => ({
         classe: aliado.classe,
         vida: aliado.vida,
         vidaMaxima: aliado.vidaMaxima,
