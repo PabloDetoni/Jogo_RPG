@@ -26,6 +26,8 @@ export const dicasDasTelas = {
   mina: 'Minijogo: clique 3 vezes em cada pedra para quebrar.',
   lago: 'Minijogo: quando a boia afundar, clique rápido.',
   duelo: 'Duelo para 2 jogadores no mesmo teclado: Jogador 1 com A, D, W, S e F; Jogador 2 com as setas e L. Melhor de 3.',
+  tipoDePartida: 'Escolha como jogar: só com os seus personagens, com os contratados da Guilda ou online, com outros jogadores (só com conta).',
+  partidaOnline: 'Abra uma partida para os amigos entrarem, ou procure as partidas abertas na sua rede. A partida online não vale para o ranking.',
   justa: 'Justa para 2 jogadores no mesmo teclado: acerte as notas na linha para somar força e escolha atacar ou defender antes do choque.',
   salaEmRede: 'Protótipo do multiplayer em rede: um abre a sala e passa o código; os outros entram com ele, cada um no seu computador.',
   passeioEmRede: 'Passeio em rede: cada um anda com o seu herói (W A S D ou as setas). Nada do passeio muda o save.',
@@ -114,6 +116,16 @@ export const ajudaDasTelas = {
     'Atacar ou defender: aperte quantas vezes quiser durante a rodada; vale a última, e ela fica escondida até o choque. Sem escolher, você defende.',
     'No choque: ataque contra ataque, os dois levam a força do outro; defesa contra defesa, nada; ataque contra defesa, o ataque com mais força quebra a defesa e tira a diferença (com menos ou a mesma força, a defesa segura). A cada rodada as notas caem mais rápido. Quem zerar a vida do outro vence.',
     'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',
+  ],
+  tipoDePartida: [
+    'Partida normal: você e os seus personagens; os aliados lutam com a IA. Os contratados da Guilda ficam no Reino e o contrato não gasta.',
+    'Partida com NPCs: o mesmo, com os contratados da Guilda junto (cada contrato temporário gasta uma partida). Sem ninguém contratado, o cartão fica cinza.',
+    'Partida online: com outros jogadores, cada um no seu computador. Só com conta e logado; não vale para o ranking.',
+  ],
+  partidaOnline: [
+    'Abrir partida: você é o anfitrião e o Líder do grupo. Os amigos pedem para entrar e você aceita ou recusa; dá para tirar alguém antes de começar.',
+    'Procurar partidas: a lista das partidas abertas na mesma rede (a mesma internet de casa). Escolha uma classe que ninguém da sala escolheu e peça para entrar. Também dá para entrar pelo código de 5 letras.',
+    'Cada um ganha no próprio save o XP do seu herói e a sua parte do ouro. A partida online não vale para o ranking.',
   ],
   salaEmRede: [
     'O protótipo do multiplayer em rede (Parte 40, só no npm run dev). Um jogador "Abre a sala": ele é o anfitrião e manda no jogo. O jogo mostra um código de 5 letras.',

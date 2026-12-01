@@ -57,7 +57,8 @@ export function membroDeTeste(classe, lider = false) {
 // Todos os personagens permanentes e os contratados temporários vão juntos (RF34), com o Líder
 // escolhido na Preparação em primeiro. Sem ninguém (tela aberta pelo painel de desenvolvimento),
 // entra um membro de teste para a arena funcionar.
-export function montarGrupoDaPartida(progresso, lider) {
+// Parte 44: na "Partida normal" (comContratados: false), os contratados da Guilda ficam no Reino.
+export function montarGrupoDaPartida(progresso, lider, { comContratados = true } = {}) {
   const permanentes = progresso.personagens.map((personagem) => ({
     classe: personagem.classe,
     atributos: { ...atributosIniciaisDaClasse(personagem.classe), ...personagem.atributos },
@@ -67,7 +68,7 @@ export function montarGrupoDaPartida(progresso, lider) {
     xp: personagem.xp ?? 0,
     temporario: false,
   }))
-  const temporarios = progresso.contratosTemporarios
+  const temporarios = (comContratados ? progresso.contratosTemporarios : [])
     .filter((contrato) => !permanentes.some((personagem) => personagem.classe === contrato.classe))
     .map((contrato) => ({
       classe: contrato.classe,
@@ -115,6 +116,6 @@ export function trocarClasseDoLider(grupo, novaClasse) {
 
 // Capacidade da mochila da partida com o grupo que vai (a Força de todos, RF33): a mesma conta que a partida faz ao
 // começar, para a Preparação mostrar e limitar o que vai junto
-export function capacidadeDaPartida(progresso, lider) {
-  return capacidadeDaMochila(montarGrupoDaPartida(progresso, lider).map((membro) => membro.forca ?? 0))
+export function capacidadeDaPartida(progresso, lider, opcoes) {
+  return capacidadeDaMochila(montarGrupoDaPartida(progresso, lider, opcoes).map((membro) => membro.forca ?? 0))
 }

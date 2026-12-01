@@ -41,8 +41,12 @@ export const telas = {
   // Parte 40 (protótipo, só no npm run dev): a sala em rede (abrir com código, entrar) e o passeio juntos na Floresta
   salaEmRede: { nome: 'Sala em rede', grupo: 'Mapa e partida', pai: 'mapa' },
   passeioEmRede: { nome: 'Passeio em rede', grupo: 'Mapa e partida', pai: 'salaEmRede', soConfiguracoes: true },
+  // Parte 45: a partida online (abrir partida, procurar as da sua rede, pedir para entrar)
+  partidaOnline: { nome: 'Partida online', grupo: 'Mapa e partida', pai: 'tipoDePartida' },
   // A Caravana (RF56, Parte 7) ocupa a tela do antigo Ponto de partida (RF32)
-  pontoPartida: { nome: 'Caravana', grupo: 'Mapa e partida', pai: 'mapa' },
+  // Parte 44: a escolha do tipo de partida (normal, com NPCs, online), entre o Mapa e a Caravana
+  tipoDePartida: { nome: 'Tipo de partida', grupo: 'Mapa e partida', pai: 'mapa' },
+  pontoPartida: { nome: 'Caravana', grupo: 'Mapa e partida', pai: 'tipoDePartida' },
   preparacao: { nome: 'Preparação', grupo: 'Mapa e partida', pai: 'mapa' },
   partida: { nome: 'Partida', grupo: 'Mapa e partida', raiz: true, soConfiguracoes: true, naPartida: true },
   cutsceneDerrota: { nome: 'Cutscene de derrota', grupo: 'Mapa e partida', raiz: true, soConfiguracoes: true, naPartida: true },

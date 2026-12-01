@@ -16,7 +16,7 @@ import SalaEmRede from './partida/SalaEmRede.jsx'
 import SalaoGloria from './reino/SalaoGloria.jsx'
 
 // Parte 35: no jogo, estas telas são carregadas à parte (lazy); aqui, os componentes diretos, para desenhar na hora
-const componentesDasTelas = { ...telasDoJogo, fazenda: Minijogo, mina: Minijogo, lago: Minijogo, duelo: Duelo, justa: Justa, salaEmRede: SalaEmRede, passeioEmRede: PasseioEmRede, salaoGloria: SalaoGloria }
+const componentesDasTelas = { ...telasDoJogo, fazenda: Minijogo, mina: Minijogo, lago: Minijogo, duelo: Duelo, justa: Justa, salaEmRede: SalaEmRede, partidaOnline: SalaEmRede, passeioEmRede: PasseioEmRede, salaoGloria: SalaoGloria }
 import HudDaPartida, { AvisosDaPartida } from './partida/HudDaPartida.jsx'
 import Resumo from './partida/Resumo.jsx'
 import ArvoreDeHabilidades from './reino/ArvoreDeHabilidades.jsx'

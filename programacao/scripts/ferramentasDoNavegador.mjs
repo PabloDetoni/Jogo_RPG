@@ -238,7 +238,19 @@ function criarAba(cdp, nome, pastaDosPrints) {
       await aba.clicar(parada, false)
       await aba.esperarTela('Preparação')
     },
-    esperarTela: (titulo, ms = 10000) => aba.esperar(`document.querySelector('.tela .titulo')?.textContent === ${JSON.stringify(titulo)}`, `a tela ${titulo}`, ms),
+    async esperarTela(titulo, ms = 10000) {
+      // Parte 44: entre o Mapa e a Caravana vem a escolha do tipo de partida. Os roteiros que esperam a Caravana passam
+      // por ela como antes da Parte 44: com os contratados ("com NPCs") quando há algum, senão a partida normal
+      if (titulo === 'Caravana') {
+        await aba.esperar(`['Caravana', 'Tipo de partida'].includes(document.querySelector('.tela .titulo')?.textContent)`, 'a Caravana ou o tipo de partida', ms)
+        await aba.avaliar(`(() => {
+          if (document.querySelector('.tela .titulo')?.textContent !== 'Tipo de partida') return
+          const comNpcs = document.querySelector('[data-tipo="comNpcs"] button')
+          ;(comNpcs && !comNpcs.disabled ? comNpcs : document.querySelector('[data-tipo="normal"] button'))?.click()
+        })()`)
+      }
+      return aba.esperar(`document.querySelector('.tela .titulo')?.textContent === ${JSON.stringify(titulo)}`, `a tela ${titulo}`, ms)
+    },
     async clicar(texto, exato = true) {
       const achou = await aba.avaliar(`(() => {
         const botoes = [...document.querySelectorAll('button')].filter(b => !b.disabled)

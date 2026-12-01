@@ -261,6 +261,7 @@ export default function ProvedorDoJogo({ children }) {
       devVirarEquipe: () => despachar({ tipo: 'devVirarEquipe' }),
       escolherClasseInicial: (classe) => despachar({ tipo: 'escolherClasseInicial', classe }),
       escolherBioma: (bioma) => despachar({ tipo: 'escolherBioma', bioma }),
+      escolherTipoDePartida: (qual) => despachar({ tipo: 'escolherTipoDePartida', qual }),
       escolherPontoPartida: (pontoPartida) => despachar({ tipo: 'escolherPontoPartida', pontoPartida }),
       escolherLider: (classe) => despachar({ tipo: 'escolherLider', classe }),
       comecarPartida: () => despachar({ tipo: 'comecarPartida', agora: new Date().toISOString() }),

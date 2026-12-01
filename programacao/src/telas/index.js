@@ -14,6 +14,7 @@ import CutsceneDerrota from './partida/CutsceneDerrota.jsx'
 import Mapa from './partida/Mapa.jsx'
 import Partida from './partida/Partida.jsx'
 import PontoPartida from './partida/PontoPartida.jsx'
+import TipoDePartida from './partida/TipoDePartida.jsx'
 import Preparacao from './partida/Preparacao.jsx'
 import Resumo from './partida/Resumo.jsx'
 import ArvoresHabilidades from './reino/ArvoresHabilidades.jsx'
@@ -32,6 +33,7 @@ export const telasCarregadasAParte = {
   duelo: () => import('./partida/Duelo.jsx'),
   justa: () => import('./partida/Justa.jsx'),
   salaEmRede: () => import('./partida/SalaEmRede.jsx'),
+  partidaOnline: () => import('./partida/SalaEmRede.jsx'),
   passeioEmRede: () => import('./partida/PasseioEmRede.jsx'),
   salaoGloria: () => import('./reino/SalaoGloria.jsx'),
 }
@@ -39,6 +41,7 @@ const Minijogo = lazy(telasCarregadasAParte.fazenda)
 const Duelo = lazy(telasCarregadasAParte.duelo)
 const Justa = lazy(telasCarregadasAParte.justa)
 const SalaEmRede = lazy(telasCarregadasAParte.salaEmRede)
+const PartidaOnline = lazy(telasCarregadasAParte.partidaOnline)
 const PasseioEmRede = lazy(telasCarregadasAParte.passeioEmRede)
 const SalaoGloria = lazy(telasCarregadasAParte.salaoGloria)
 
@@ -71,7 +74,9 @@ export const componentesDasTelas = {
   duelo: Duelo,
   justa: Justa,
   salaEmRede: SalaEmRede,
+  partidaOnline: PartidaOnline,
   passeioEmRede: PasseioEmRede,
+  tipoDePartida: TipoDePartida,
   pontoPartida: PontoPartida,
   preparacao: Preparacao,
   partida: Partida,

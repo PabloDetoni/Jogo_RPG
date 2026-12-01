@@ -11,6 +11,7 @@ import { carregamentoInicial, demorouDemais, progressoDoCarregamento } from '../
 import CarregandoAPartida from './CarregandoAPartida.jsx'
 import { musicaDaTela } from '../../regras/som.js'
 import { montarGrupoDaPartida } from '../../regras/grupoDaPartida.js'
+import { comContratadosNoTipo } from '../../regras/tipoDePartida.js'
 import BarraDeTeste from './BarraDeTeste.jsx'
 import HudDaPartida, { AvisosDaPartida } from './HudDaPartida.jsx'
 import { MapaGrande, MapaInteiro } from './Minimapa.jsx'
@@ -41,7 +42,9 @@ export default function Partida() {
 
   // O progresso não muda durante a partida (RF12), então o grupo é montado uma vez só
   const lider = estado.partidaAtual?.lider ?? null
-  const grupo = useMemo(() => montarGrupoDaPartida(estado.progresso, lider), [estado.progresso, lider])
+  // (Parte 44: na partida normal, os contratados da Guilda ficam no Reino)
+  const comContratados = comContratadosNoTipo(estado.partidaAtual?.tipo)
+  const grupo = useMemo(() => montarGrupoDaPartida(estado.progresso, lider, { comContratados }), [estado.progresso, lider, comContratados])
   // O mapa (bioma) e onde o grupo nasce (ponto de partida), escolhidos antes de começar
   const bioma = estado.partidaAtual?.bioma ?? 'floresta'
   const pontoPartida = estado.partidaAtual?.pontoPartida ?? 'inicio'

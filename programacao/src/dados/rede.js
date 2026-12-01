@@ -29,3 +29,7 @@ export const rede = {
   // o que um convidado pode mandar sobre o próprio herói (o resto o anfitrião ignora)
   limitesDoMembro: { vidaMaxima: [1, 2000], manaMaxima: [0, 2000], velocidade: [60, 260], nivel: [1, 50] },
 }
+
+// Parte 44: o cartão "Partida online" da escolha do tipo de partida. No ramo extra (Parte 45) ela existe; no main, só
+// depois do "pode subir" do Pablo (até lá, o cartão fica cinza com "Em breve").
+export const partidaOnline = { ligada: true }

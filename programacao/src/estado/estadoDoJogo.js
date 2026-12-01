@@ -1,4 +1,5 @@
 import { distanciaAteABorda } from '../dados/balanceamento.js'
+import { comContratadosNoTipo, tiposDePartida } from '../regras/tipoDePartida.js'
 import { motivosDoFim, resultados } from '../dados/resultados.js'
 import { montarFimDaPartida } from '../regras/fimDaPartida.js'
 import { aplicarFimNoProgresso } from '../regras/ganhosDaPartida.js'
@@ -150,6 +151,7 @@ function encerrarPartida(estado, fim = {}) {
       bossDerrotado: (fim.bonusDeBoss ?? 0) > 0,
       grandeVitoria: contas.resultado === 'grandeVitoria',
       custoDaCaravana: partidaAtual.custoDaCaravana ?? 0,
+      usouContratados: comContratadosNoTipo(partidaAtual.tipo),
     })
     novo = { ...novo, progresso: aplicado.progresso }
     personagens = aplicado.personagens
@@ -181,7 +183,8 @@ function encerrarPartida(estado, fim = {}) {
   }
 
   // Conta: a partida vai para o histórico e o ranking (TASK-100); o convidado nunca grava no banco
-  if (partidaAtual && estado.perfilLocal === 'conta' && !estado.modoDev) {
+  // (Parte 45: a partida online não vale para o ranking)
+  if (partidaAtual && estado.perfilLocal === 'conta' && !estado.modoDev && !partidaAtual.online) {
     const registro = {
       bioma,
       resultado: contas.resultado,
@@ -386,8 +389,17 @@ function atualizarSemConquistas(estado, acao) {
       const direto = acao.bioma === 'arena'
       return navegar(
         { ...estado, escolhasDaPartida: { ...estado.escolhasDaPartida, bioma: acao.bioma, pontoPartida: 'inicio' } },
-        direto ? 'preparacao' : 'pontoPartida',
+        direto ? 'preparacao' : 'tipoDePartida',
       )
+    }
+
+    // Parte 44: a escolha do tipo de partida, depois do bioma: normal (só os seus personagens) ou com NPCs (com os
+    // contratados) seguem para a Caravana; online (só com conta) abre a partida online (Parte 45)
+    case 'escolherTipoDePartida': {
+      if (!tiposDePartida.includes(acao.qual)) return estado
+      if (acao.qual === 'online' && !(estado.tipoJogador === 'conta' && estado.conta?.id)) return estado
+      const escolhasDaPartida = { ...estado.escolhasDaPartida, tipo: acao.qual }
+      return navegar({ ...estado, escolhasDaPartida }, acao.qual === 'online' ? 'partidaOnline' : 'pontoPartida')
     }
 
     case 'escolherPontoPartida':
@@ -408,7 +420,7 @@ function atualizarSemConquistas(estado, acao) {
       const { progresso, escolhasDaPartida } = estado
       const levar = escolhasDaPartida.levar ?? {}
       if (acao.quantidade < 0) return { ...estado, escolhasDaPartida: { ...escolhasDaPartida, levar: deixarNoReino(levar, acao.id, -acao.quantidade) } }
-      const resultado = levarNaPartida(levar, progresso.mochila, acao.id, acao.quantidade, capacidadeDaPartida(progresso, progresso.lider))
+      const resultado = levarNaPartida(levar, progresso.mochila, acao.id, acao.quantidade, capacidadeDaPartida(progresso, progresso.lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida.tipo) }))
       return resultado.ok ? { ...estado, escolhasDaPartida: { ...escolhasDaPartida, levar: resultado.levar } } : estado
     }
 
@@ -421,7 +433,7 @@ function atualizarSemConquistas(estado, acao) {
       if (!personagens.some((p) => p.classe === lider)) return estado
       const custoDaViagem = custoDaCaravana(mapasDaCaravana[estado.escolhasDaPartida.bioma], estado.escolhasDaPartida.pontoPartida)
       if (custoDaViagem > ouro) return estado
-      const levar = ajustarLevar(estado.escolhasDaPartida.levar, mochila, capacidadeDaPartida(estado.progresso, lider))
+      const levar = ajustarLevar(estado.escolhasDaPartida.levar, mochila, capacidadeDaPartida(estado.progresso, lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida.tipo) }))
       const partidaAtual = { ...estado.escolhasDaPartida, levar, lider, iniciadaEm: acao.agora, custoDaCaravana: custoDaViagem }
       return navegar(pedirEnvioAoBanco(pedirSalvamento({ ...estado, partidaAtual, controleDaPartida: controleInicialDaPartida() })), 'partida')
     }
