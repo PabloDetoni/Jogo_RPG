@@ -1,6 +1,6 @@
 # Relatório das Partes 42 a 46
 
-Para o Pablo e o Claude do chat (30/11 a 01/12/2026).
+Para o Pablo e o Claude do chat (30/11 a 01/12/2026). Página do grupo, com os prints (privada; compartilhe pelo botão Share): https://claude.ai/artifact/YVJGnRsKTN9Tc3LWWn9A6M
 
 ## O que subiu para o site (só a Parte 42)
 

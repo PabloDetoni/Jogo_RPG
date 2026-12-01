@@ -4,7 +4,7 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
-- **Agora (01/12/2026): Partes 42 a 46 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-partes-42-a-46.md`). Relatório: `mensagens-claude/2026-12-01-relatorio-partes-42-a-46.md`.
+- **Agora (01/12/2026): Partes 42 a 46 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-partes-42-a-46.md`). Relatório: `mensagens-claude/2026-12-01-relatorio-partes-42-a-46.md`. Página do grupo: https://claude.ai/artifact/YVJGnRsKTN9Tc3LWWn9A6M
   - **No site (`main`, `852fa42`):** as Partes 34 a 37 e a 42 (a camada única de janelas; `testar:janelas`). Conferido: `conferir:site` 11/11, celular publicado 174/174.
   - **No `extra` (sem push):**
     - 43 as rotas `/dev` com React Router e a guarda no banco (`testar:rotas` 23/23);
