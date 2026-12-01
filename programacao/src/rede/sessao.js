@@ -289,7 +289,7 @@ function receber(bruto) {
         atualizarSala()
       }
     } else if (m.tipo === 'tchau') saiu(m.de)
-    else if (m.tipo === 'eu' || m.tipo === 'acao') for (const ouvir of ouvintesDoJogo) ouvir(m)
+    else if (['eu', 'acao', 'sairComParte', 'pegar'].includes(m.tipo)) for (const ouvir of ouvintesDoJogo) ouvir(m)
     return
   }
   // o convidado: só vale o que vem do anfitrião (o primeiro que responde como anfitrião fica sendo ele)
@@ -312,7 +312,7 @@ function receber(bruto) {
     }
     if (m.estado === 'jogando' && situacao.fase === 'esperando' && eu && eu.indice !== null && eu.indice >= 0) mudar({ fase: 'jogando', membros: m.membros, grupo: m.grupo, meuIndice: eu.indice, bioma: m.bioma })
   } else if (m.tipo === 'tchau') anfitriaoSaiu()
-  else if (m.tipo === 'grupo' || m.tipo === 'fim') for (const ouvir of ouvintesDoJogo) ouvir(m)
+  else if (['grupo', 'fim', 'parte', 'saiu', 'pegou'].includes(m.tipo)) for (const ouvir of ouvintesDoJogo) ouvir(m)
 }
 
 function mudouAPresenca(estado) {

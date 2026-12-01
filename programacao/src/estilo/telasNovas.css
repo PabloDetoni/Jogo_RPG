@@ -855,6 +855,18 @@
 .cartao-tipo-titulo {
   font-size: max(2cqw, var(--letra-minima, 0px));
 }
+/* Parte 47: a etiqueta "Beta" da partida online */
+.cartao-tipo-etiqueta {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  background: #e8590c;
+  color: #fff;
+  font-size: max(0.55em, var(--letra-minima, 0px));
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
 .cartao-tipo-de-partida .botao {
   margin-top: auto;
 }

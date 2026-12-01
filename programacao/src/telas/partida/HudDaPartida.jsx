@@ -141,7 +141,7 @@ export function AvisosDaPartida({ situacao, mensagens }) {
           {situacao.retorno.interrompido ? `Em combate: o retorno espera (${situacao.retorno.segundos} s)` : `Voltando ao Reino em ${situacao.retorno.segundos} s`} · Q cancela
         </div>
       )}
-      {situacao?.caido && <div className="faixa-da-partida faixa-alerta">O Líder desmaiou: {situacao.segundosParaLevantar} s para ser levantado</div>}
+      {situacao?.caido && !situacao.online && <div className="faixa-da-partida faixa-alerta">O Líder desmaiou: {situacao.segundosParaLevantar} s para ser levantado</div>}
       {mensagens.slice(-3).map((mensagem) => (
         <div key={mensagem.id} className={`mensagem-da-partida mensagem-${mensagem.tipo}`}>
           {mensagem.texto}

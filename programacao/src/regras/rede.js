@@ -26,7 +26,10 @@ export function codigoValido(codigo, config = padrao) {
 }
 
 // ---------- As mensagens: tudo o que chega é conferido (o tipo, quem manda, os números) ----------
-export const TIPOS_DE_MENSAGEM = ['ola', 'sala', 'eu', 'grupo', 'tchau', 'pedido', 'resposta', 'acao', 'fim']
+export const TIPOS_DE_MENSAGEM = ['ola', 'sala', 'eu', 'grupo', 'tchau', 'pedido', 'resposta', 'acao', 'fim', 'sairComParte', 'parte', 'saiu', 'pegar', 'pegou']
+// Parte 47: os golpes dos mobs que o convidado repete na tela dele (só a animação: o dano vem do anfitrião)
+export const GOLPES_DOS_MOBS = ['avisar', 'darBote', 'mirar', 'atirar', 'comecarAtaque', 'atacar']
+const COMO_SAI = ['retornoNormal', 'fuga', 'liderNaoLevantado']
 const numero = (v) => typeof v === 'number' && Number.isFinite(v)
 const texto = (v, maximo) => typeof v === 'string' && v.length > 0 && v.length <= maximo
 const classesValidas = new Set(classes.map((c) => c.id))
@@ -93,6 +96,27 @@ export function lerMensagem(m, config = padrao) {
     if (m.qual === 'habilidade' && !(Number.isInteger(m.indice) && m.indice >= 0 && m.indice < 3)) return null
     return { ...base, i: m.i, qual: m.qual, angulo: m.angulo, ponto, indice: m.qual === 'habilidade' ? m.indice : null }
   }
+  const indice = (v) => Number.isInteger(v) && v >= 0 && v < config.maximoDeJogadores
+  const xpLimpo = (bruto) => {
+    const xpPorClasse = {}
+    for (const [classe, xp] of Object.entries(bruto && typeof bruto === 'object' ? bruto : {})) if (classesValidas.has(classe) && numero(xp)) xpPorClasse[classe] = Math.max(0, Math.floor(xp))
+    return xpPorClasse
+  }
+  const inteiro = (v) => (numero(v) ? Math.max(0, Math.floor(v)) : 0)
+  // Parte 47: sair com a minha parte (o convidado pede; o anfitrião responde com a parte), o aviso de quem saiu e pegar
+  // um item do chão (o convidado pede com o quanto cabe na mochila; o anfitrião confere e responde)
+  if (m.tipo === 'sairComParte') return indice(m.i) && COMO_SAI.includes(m.como) ? { ...base, i: m.i, como: m.como } : null
+  if (m.tipo === 'parte') {
+    if (!texto(m.para, 64)) return null
+    return { ...base, para: m.para, ouro: inteiro(m.ouro), monstros: inteiro(m.monstros), xpPorClasse: xpLimpo(m.xpPorClasse) }
+  }
+  if (m.tipo === 'saiu') return texto(m.nome, 24) && indice(m.i) ? { ...base, nome: m.nome, i: m.i } : null
+  if (m.tipo === 'pegar') return indice(m.i) && Number.isInteger(m.item) && numero(m.cabe) ? { ...base, i: m.i, item: m.item, cabe: inteiro(m.cabe) } : null
+  if (m.tipo === 'pegou') {
+    if (!texto(m.para, 64) || !Number.isInteger(m.item)) return null
+    const ok = m.ok === true && texto(m.id, 40) && numero(m.quantidade) && m.quantidade > 0
+    return { ...base, para: m.para, item: m.item, ok, id: ok ? m.id : null, quantidade: ok ? Math.floor(m.quantidade) : 0, conta: m.conta === true, motivo: texto(m.motivo, 80) ? m.motivo : null }
+  }
   if (m.tipo === 'fim') {
     if (!m.partes || typeof m.partes !== 'object' || !texto(m.como, 24)) return null
     const partes = {}
@@ -105,16 +129,35 @@ export function lerMensagem(m, config = padrao) {
     return { ...base, partes, resultado: texto(m.resultado, 24) ? m.resultado : null, como: m.como, motivo: texto(m.motivo, 160) ? m.motivo : null }
   }
   // grupo: [indice, x, y, mira, fração da vida, caído (0 ou 1), andando (0 ou 1)] de cada herói; o: [id, tipo, região,
-  // x, y, fração da vida] de cada mob perto dos jogadores; mortos: os ids dos mobs que morreram
+  // x, y, fração da vida, atacando (0 ou 1; Parte 47)] de cada mob perto dos jogadores; mortos: os ids dos mobs que
+  // morreram. Parte 47: fora (os heróis que saíram da partida: levados pela Pedra ou que saíram com a parte), g (os
+  // golpes dos mobs desde o último estado: [id do mob, golpe, índice do herói alvo ou -1, tipo do ataque]), p (o resumo
+  // da partida: [ouro do grupo, jogadores, { classe: XP }], de tempos em tempos) e c (os itens do chão perto dos
+  // convidados: [id, item, x, y, quantidade], só quando mudam; sem c, os itens ficam como estavam)
   if (!Array.isArray(m.m) || m.m.length > config.maximoDeJogadores) return null
-  const herois = m.m.filter((h) => Array.isArray(h) && h.length === 7 && h.every(numero) && Number.isInteger(h[0]) && h[0] >= 0 && h[0] < config.maximoDeJogadores)
-  const mobs = (Array.isArray(m.o) ? m.o.slice(0, config.mobsNoEstado) : []).filter((o) => Array.isArray(o) && o.length === 6 && Number.isInteger(o[0]) && texto(o[1], 24) && typeof o[2] === 'string' && o[2].length <= 24 && [o[3], o[4], o[5]].every(numero))
+  const herois = m.m.filter((h) => Array.isArray(h) && h.length === 7 && h.every(numero) && indice(h[0]))
+  const mobs = (Array.isArray(m.o) ? m.o.slice(0, config.mobsNoEstado) : []).filter((o) => Array.isArray(o) && (o.length === 6 || o.length === 7) && Number.isInteger(o[0]) && texto(o[1], 24) && typeof o[2] === 'string' && o[2].length <= 24 && [o[3], o[4], o[5]].every(numero))
   const mortos = (Array.isArray(m.mortos) ? m.mortos.slice(0, 100) : []).filter(Number.isInteger)
+  const fora = (Array.isArray(m.fora) ? m.fora.slice(0, config.maximoDeJogadores) : []).filter(indice)
+  const golpes = (Array.isArray(m.g) ? m.g.slice(0, 40) : [])
+    .filter((g) => Array.isArray(g) && Number.isInteger(g[0]) && GOLPES_DOS_MOBS.includes(g[1]) && Number.isInteger(g[2]))
+    .map(([id, golpe, alvo, tipo]) => ({ id, golpe, alvo: indice(alvo) ? alvo : null, tipo: texto(tipo, 24) ? tipo : null }))
+  const resumo = Array.isArray(m.p) && numero(m.p[0]) && numero(m.p[1]) ? { ouro: inteiro(m.p[0]), jogadores: Math.max(1, inteiro(m.p[1])), xpPorClasse: xpLimpo(m.p[2]) } : null
+  const itens = Array.isArray(m.c)
+    ? m.c
+        .slice(0, config.itensNoEstado)
+        .filter((c) => Array.isArray(c) && c.length === 5 && Number.isInteger(c[0]) && texto(c[1], 40) && numero(c[2]) && numero(c[3]) && numero(c[4]) && c[4] > 0)
+        .map(([id, item, x, y, quantidade]) => ({ id, item, x, y, quantidade: Math.floor(quantidade) }))
+    : null
   return {
     ...base,
     m: herois.map(([i, x, y, mira, vida, caido, andando]) => ({ i, x, y, mira, vida: Math.min(1, Math.max(0, vida)), caido: caido === 1, andando: andando === 1 })),
-    o: mobs.map(([id, tipo, regiao, x, y, vida]) => ({ id, tipo, regiao, x, y, vida: Math.min(1, Math.max(0, vida)) })),
+    o: mobs.map(([id, tipo, regiao, x, y, vida, atacando]) => ({ id, tipo, regiao, x, y, vida: Math.min(1, Math.max(0, vida)), atacando: atacando === 1 })),
     mortos,
+    fora,
+    golpes,
+    resumo,
+    itens,
   }
 }
 
@@ -218,4 +261,14 @@ export function precisaMandar(ultimo, agora, atual, intervalo, config = padrao) 
   const andou = Math.hypot(atual.x - ultimo.x, atual.y - ultimo.y) > config.distanciaQueConta
   const virou = Math.abs(anguloEntre(ultimo.mira ?? 0, atual.mira ?? 0, 1) - (ultimo.mira ?? 0)) > 0.05
   return andou || virou || Boolean(atual.andando) !== Boolean(ultimo.andando)
+}
+
+// Parte 47: quantas mensagens por segundo o projeto conta no pico (todos andando em combate). No Broadcast do Supabase,
+// cada envio conta 1 + 1 por quem recebe (os outros jogadores); o plano grátis aceita 100 por segundo. O anfitrião manda
+// o estado e cada convidado manda o próprio herói, no máximo nos intervalos de dados/rede.js.
+export function mensagensPorSegundoNoPico(jogadores, config = padrao) {
+  const porEnvio = jogadores // 1 enviada + (jogadores - 1) recebidas
+  const doAnfitriao = 1000 / config.msEntreEstados
+  const dosConvidados = (jogadores - 1) * (1000 / config.msEntreComandos)
+  return Math.round((doAnfitriao + dosConvidados) * porEnvio)
 }

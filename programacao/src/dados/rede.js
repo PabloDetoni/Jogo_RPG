@@ -6,11 +6,15 @@
 export const rede = {
   // o código da sala: 5 letras, sem as que se confundem (I, O, 0, 1)
   codigo: { tamanho: 5, letras: 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' },
-  maximoDeJogadores: 5, // um por classe
+  maximoDeJogadores: 5, // heróis no grupo da partida (um por classe)
+  // Parte 47: jogadores numa sala (o anfitrião e os convidados). O plano grátis do Realtime aceita 100 mensagens por
+  // segundo no projeto, e cada envio conta 1 + 1 por quem recebe: com 5 jogadores andando em combate seriam ~250 por
+  // segundo; com 3, no máximo ~90 (a conta em documentacao/Multiplayer.md). Os outros heróis do grupo ficam com a IA.
+  jogadoresNaSala: 3,
   // quantas vezes por segundo cada um manda: o anfitrião manda o grupo; o convidado manda o próprio herói. Parado, só
   // de vez em quando (para o plano grátis do Realtime: ver Multiplayer.md)
-  msEntreEstados: 80, // anfitrião: 12,5 por segundo andando
-  msEntreComandos: 66, // convidado: 15 por segundo andando
+  msEntreEstados: 100, // anfitrião: 10 por segundo andando (Parte 47: era 12,5; ver jogadoresNaSala)
+  msEntreComandos: 100, // convidado: 10 por segundo andando (Parte 47: era 15)
   msParado: 500, // parado: 2 por segundo
   distanciaQueConta: 1.5, // mudou menos que isto (e a mira menos que 0,05 rad): não precisa mandar
   // a interpolação: os outros aparecem este tanto no passado, entre os dois últimos estados que chegaram
@@ -31,6 +35,15 @@ export const rede = {
   raioDosMobs: 520,
   msSemVerOMob: 2500,
   msParaCarregar: 20000, // o prazo começa depois disto: a Floresta pode demorar a abrir num computador e não no outro
+  // Parte 47: os itens do chão perto dos convidados (vão no estado só quando mudam, ou de tempos em tempos), quanto o
+  // convidado pode estar longe do item para o anfitrião deixar pegar (o raio de pegar do jogo, com a folga da rede), o
+  // resumo do ouro e do XP da partida (para a prévia do "Sair com a minha parte") e quanto o convidado espera a parte
+  itensNoEstado: 40,
+  raioDosItens: 520,
+  folgaParaPegar: 60,
+  msEntreResumos: 1000,
+  msEntreItens: 2000,
+  msEsperandoAParte: 6000,
   // o que um convidado pode mandar sobre o próprio herói (o resto o anfitrião ignora)
   limitesDoMembro: { vidaMaxima: [1, 2000], manaMaxima: [0, 2000], velocidade: [60, 260], nivel: [1, 50] },
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { rede } from '../dados/rede.js'
 import { sorteador } from './justa.js'
-import { codigoValido, gerarCodigo, grupoParaACena, guardarNaTrilha, lerMensagem, limitarMembro, lugarNaTrilha, montarGrupoDaSala, normalizarCodigo, passoPlausivel, precisaMandar } from './rede.js'
+import { codigoValido, gerarCodigo, grupoParaACena, guardarNaTrilha, lerMensagem, limitarMembro, lugarNaTrilha, montarGrupoDaSala, normalizarCodigo, passoPlausivel, precisaMandar, mensagensPorSegundoNoPico } from './rede.js'
 
 const membro = (classe, extra = {}) => ({ classe, nivel: 3, vidaMaxima: 120, manaMaxima: 80, velocidade: 150, ...extra })
 
@@ -132,7 +132,7 @@ describe('o passo do convidado: o anfitrião confere', () => {
     expect(passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 10, y: 0, t: 66 }, 150)).toEqual({ ok: true, x: 10, y: 0 })
     const teletransporte = passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 900, y: 0, t: 66 }, 150)
     expect(teletransporte.ok).toBe(false)
-    expect(teletransporte.x).toBeCloseTo((150 * rede.folgaDoPasso * 66) / 1000 + rede.pixelsDeSobra)
+    expect(teletransporte.x).toBeCloseTo((150 * rede.folgaDoPasso * Math.max(66, rede.msEntreComandos)) / 1000 + rede.pixelsDeSobra)
   })
   it('a velocidade de trapaça não passa do teto, mesmo com o herói dizendo que é rápido', () => {
     const r = passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 5000, y: 0, t: 1000 }, 99999)
@@ -149,5 +149,13 @@ describe('mandar só quando vale a pena', () => {
     expect(precisaMandar(ultimo, 30, { x: 20, y: 0, mira: 0, andando: true }, 66)).toBe(false)
     expect(precisaMandar(ultimo, 70, { x: 20, y: 0, mira: 0, andando: true }, 66)).toBe(true)
     expect(precisaMandar(ultimo, 70, { x: 0, y: 0, mira: 1, andando: false }, 66)).toBe(true)
+  })
+})
+
+describe('a banda no plano grátis (Parte 47)', () => {
+  it('com 3 jogadores o pico cabe nas 100 mensagens por segundo do plano grátis; com 5, não', () => {
+    expect(mensagensPorSegundoNoPico(3)).toBeLessThanOrEqual(100)
+    expect(mensagensPorSegundoNoPico(5)).toBeGreaterThan(100)
+    expect(mensagensPorSegundoNoPico(rede.jogadoresNaSala)).toBeLessThanOrEqual(100)
   })
 })

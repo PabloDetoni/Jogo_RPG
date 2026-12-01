@@ -117,7 +117,7 @@ export default function PartidaOnline() {
                 {situacao.salas.map((s) => (
                   <li key={s.codigo}>
                     <button type="button" className={`botao${salaEscolhida?.codigo === s.codigo ? ' selecionado' : ''}`} aria-pressed={salaEscolhida?.codigo === s.codigo} data-sala={s.codigo} onClick={() => setSalaEscolhida(s)}>
-                      <b>{s.anfitriao}</b> · Floresta · {s.jogadores}/{rede.maximoDeJogadores} jogadores · {s.classes.map(nomeDaClasse).join(', ')}
+                      <b>{s.anfitriao}</b> · Floresta · {s.jogadores}/{rede.jogadoresNaSala} jogadores · {s.classes.map(nomeDaClasse).join(', ')}
                     </button>
                   </li>
                 ))}

@@ -4,6 +4,11 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
+- **Agora (01/12/2026, tarde): Parte 47 FEITA** (`mensagens-claude/2026-12-01-para-o-claude-code-parte-47.md`), no `extra`, sem push. Relatório: `mensagens-claude/2026-12-01-relatorio-parte-47.md`. Página do grupo: https://claude.ai/artifact/Lb8i9NpK4E5v4kRwhuobYA
+  - **Feito:** desmaiar na partida online (a contagem, "Assistir" com Tab e setas, a Pedra de Retorno com "Assistir até o fim", "Sair com a minha parte" com a prévia e a taxa de perdido, o Retorno forçado de quem sai, o aviso para os outros; o anfitrião desmaiado assiste e, saindo, acaba para todos); os golpes dos mobs animados no convidado; os itens do chão para quem entrou; o celular online; a sala com no máximo 3 jogadores (o plano grátis do Realtime); o Q e a fuga do convidado com a parte dele; a pausa online que não congela; o cartão "Beta".
+  - **Esperando o Pablo:** testar no `npm run dev` (o relatório diz como, com 2 navegadores) e dizer "pode subir" para 38, 43, 44, 45 e 47.
+  - **Próximo passo:** com o "pode subir", juntar o `extra` no `main` (as Partes 38, 43, 44, 45 e 47; a 46 e a 41 só com a escolha da tela inicial), rodar todos os roteiros, push e conferir o site. Entrega: 03/12, 23h59.
+
 - **Agora (01/12/2026): Partes 42 a 46 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-partes-42-a-46.md`). Relatório: `mensagens-claude/2026-12-01-relatorio-partes-42-a-46.md`. Página do grupo: https://claude.ai/artifact/YVJGnRsKTN9Tc3LWWn9A6M
   - **No site (`main`, `852fa42`):** as Partes 34 a 37 e a 42 (a camada única de janelas; `testar:janelas`). Conferido: `conferir:site` 11/11, celular publicado 174/174.
   - **No `extra` (sem push):**

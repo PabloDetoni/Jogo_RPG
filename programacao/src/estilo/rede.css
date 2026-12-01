@@ -146,3 +146,55 @@
   padding: 0.1em 0.6em;
   font-size: 0.85em;
 }
+/* ---------- Parte 47: quem desmaiou na partida online (a contagem, assistir e sair com a parte) ---------- */
+.desmaio-online {
+  position: absolute;
+  top: 6cqw;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6cqw;
+  max-width: 60cqw;
+  padding: 0.8cqw 1.4cqw;
+  background: rgb(16 19 31 / 0.85);
+  border: 2px solid #9fd8ff;
+  color: #fff;
+  text-align: center;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  z-index: 30;
+}
+.desmaio-contagem {
+  font-size: max(2.4cqw, var(--letra-minima, 0px));
+  color: #ffd0d0;
+}
+.desmaio-assistindo b {
+  color: #ffe27a;
+}
+.desmaio-botoes,
+.botoes-da-janela {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8cqw;
+}
+.desmaio-online small {
+  color: #ffe27a;
+}
+.sair-com-a-parte,
+.pedra-de-retorno {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8cqw;
+  max-width: 46cqw;
+}
+.sair-com-a-parte p,
+.pedra-de-retorno p {
+  margin: 0;
+}
+.aviso-forte {
+  padding: 0.4em 0.8em;
+  border-left: 0.4cqw solid #c0392b;
+  background: rgb(192 57 43 / 0.12);
+}

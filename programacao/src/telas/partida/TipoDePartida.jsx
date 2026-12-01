@@ -20,7 +20,14 @@ export default function TipoDePartida() {
       <div className="tipos-de-partida" role="list">
         {cartoes.map((c) => (
           <div key={c.id} role="listitem" className={`cartao-tipo-de-partida cartao-${c.id}${c.ok ? '' : ' cartao-cinza'}`} data-tipo={c.id}>
-            <strong className="cartao-tipo-titulo">{c.nome}</strong>
+            <strong className="cartao-tipo-titulo">
+              {c.nome}
+              {c.etiqueta && (
+                <span className="cartao-tipo-etiqueta" data-etiqueta={c.etiqueta}>
+                  {c.etiqueta}
+                </span>
+              )}
+            </strong>
             <p>{c.descricao}</p>
             {c.contratados?.length > 0 && <p className="cartao-tipo-nota">Contratados: {c.contratados.map(nomeDaClasse).join(', ')}</p>}
             {c.aviso && <p className="cartao-tipo-nota">{c.aviso}</p>}

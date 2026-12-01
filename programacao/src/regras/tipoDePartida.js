@@ -26,7 +26,8 @@ export function cartoesDoTipoDePartida(estado, { online = true } = {}) {
     {
       id: 'online',
       nome: 'Partida online',
-      descricao: 'Com outros jogadores, cada um no seu computador. Não vale para o ranking.',
+      etiqueta: 'Beta', // Parte 47: a etiqueta no cartão (a partida online ainda está sendo testada)
+      descricao: 'Com até 2 amigos, cada um no seu computador. Não vale para o ranking.',
       botao: 'Jogar online',
       ok: online && comConta,
       motivo: !online ? 'Em breve' : 'Crie uma conta para jogar online',
