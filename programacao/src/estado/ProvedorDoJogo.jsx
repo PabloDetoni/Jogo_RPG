@@ -188,6 +188,8 @@ export default function ProvedorDoJogo({ children }) {
 
     return {
       irPara: (destino) => despachar({ tipo: 'irPara', destino }),
+      // Parte 43: as páginas da equipe (/dev) dizem ao jogo que a tela é a da Administração (o título, o "?", a dica)
+      paginaDaEquipe: () => despachar({ tipo: 'paginaDaEquipe' }),
       voltar: () => despachar({ tipo: 'voltar' }),
       abrirJanela: (janela) => despachar({ tipo: 'abrirJanela', janela }),
       fecharJanela: () => despachar({ tipo: 'fecharJanela' }),

@@ -12,9 +12,13 @@ const nomeDoTipo = (id) => tiposDeIdeia.find((t) => t.id === id)?.nome ?? id
 const nomeDoEstado = (id) => estadosDaIdeia.find((e) => e.id === id)?.nome ?? id
 const vazia = { tipo: 'mob', titulo: '', descricao: '', ataques: [] }
 
-export default function AbaIdeias({ papel, abrirAba }) {
-  const [aberta, setAberta] = useState(null) // o id da ideia aberta, 'nova' ou null (a lista)
-  if (aberta) return <FichaDaIdeia id={aberta === 'nova' ? null : aberta} papel={papel} aoVoltar={() => setAberta(null)} aoAbrir={setAberta} abrirAba={abrirAba} />
+// Parte 43: a ideia aberta vem do endereço (/dev/ideias/<id>; aoAbrirIdeia muda o endereço, com o histórico do
+// navegador); o "Abrir no Ateliê" muda a página para /dev/atelie/<id>, na mesma aba (aoAbrirAtelie)
+export default function AbaIdeias({ papel, abrirAba, idDaIdeia = null, aoAbrirIdeia = null, aoAbrirAtelie = null }) {
+  const [abertaLocal, setAbertaLocal] = useState(null) // o id da ideia aberta, 'nova' ou null (a lista)
+  const aberta = aoAbrirIdeia ? idDaIdeia : abertaLocal
+  const setAberta = aoAbrirIdeia ?? setAbertaLocal
+  if (aberta) return <FichaDaIdeia id={aberta === 'nova' ? null : aberta} papel={papel} aoVoltar={() => setAberta(null)} aoAbrir={setAberta} abrirAba={abrirAba} aoAbrirAtelie={aoAbrirAtelie} />
   return <ListaDeIdeias aoAbrir={setAberta} />
 }
 
@@ -22,7 +26,7 @@ function FaixaDeExemplo() {
   if (!servicoIdeias.emExemplo()) return null
   return (
     <p className="painel-exemplo" role="note">
-      <strong>EXEMPLO</strong> · o banco ainda não tem o SQL 010 (supabase/010_banco_de_ideias.sql): no npm run dev, as ideias ficam só neste navegador.
+      <strong>EXEMPLO</strong> · só no npm run dev (sem o SQL 010 no banco ou sem uma conta de verdade da equipe): as ideias ficam só neste navegador.
     </p>
   )
 }
@@ -114,7 +118,7 @@ function FichaDaIdeia(props) {
   return <FichaCarregada key={`${id}-${ficha.dados?.ideia?.atualizada_em ?? ''}-${ficha.dados?.historico?.length ?? 0}`} {...props} dadosDaFicha={ficha.dados} recarregar={ficha.carregar} />
 }
 
-function FichaCarregada({ id, papel, aoVoltar, aoAbrir, abrirAba, dadosDaFicha, recarregar }) {
+function FichaCarregada({ id, papel, aoVoltar, aoAbrir, abrirAba, aoAbrirAtelie, dadosDaFicha, recarregar }) {
   const { ideia, desenhos = [], arquivos = [], comentarios = [], historico = [] } = dadosDaFicha ?? {}
   const [dados, setDados] = useState(() => ({ tipo: ideia?.tipo ?? 'mob', titulo: ideia?.titulo ?? '', descricao: ideia?.descricao ?? '', ataques: ideia?.ataques ?? [] }))
   const [comentario, setComentario] = useState('')
@@ -128,7 +132,7 @@ function FichaCarregada({ id, papel, aoVoltar, aoAbrir, abrirAba, dadosDaFicha, 
     else if (r.ok) ficha.carregar()
   }
   const depois = (r) => r.ok && ficha.carregar()
-  const abrirNoAtelie = () => window.open(`/?atelie=${id}`, '_blank', 'noopener')
+  const abrirNoAtelie = () => (aoAbrirAtelie ? aoAbrirAtelie(id) : window.location.assign(`/dev/atelie/${id}`))
   const podeMandar = ideia?.estado === 'aprovada' && tipoDaCriacao[ideia?.tipo]
   function mandarParaCriacoes() {
     deixarRascunho({ ideia: id, tipo: tipoDaCriacao[ideia.tipo], nome: ideia.titulo.slice(0, 40), descricao: (ideia.descricao || ideia.titulo).slice(0, 600), png: desenhos[0]?.png ?? null })
@@ -227,7 +231,7 @@ function FichaCarregada({ id, papel, aoVoltar, aoAbrir, abrirAba, dadosDaFicha, 
               Abra o Ateliê numa página própria, escolha uma base ({basesDoAtelie.map((b) => b.id).join(', ')}), desenhe e salve o desenho nesta ideia.
             </p>
             <button type="button" className="botao botao-principal" onClick={abrirNoAtelie}>
-              Abrir no Ateliê (página própria)
+              Abrir no Ateliê
             </button>
             {desenhos.length === 0 ? (
               <p className="painel-vazio">Nenhum desenho ainda.</p>

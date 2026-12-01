@@ -1372,3 +1372,7 @@ Os PB-08 e PB-09 (o duelo) ficaram só para o código guardado: o duelo não tem
 **PC-10 · As janelas por cima de tudo (Parte 42)**
 - Fazer: na Tela inicial, clique em "Como jogar"; depois em "Configurações". No Reino, no Mapa e na partida, abra as Configurações, o "?" (e o "Como funciona" da dica), a pausa (Esc), o mapa grande (Tab), a mochila (I) e a fuga (F). Repita no tema escuro e no celular deitado.
 - Deve acontecer: a janela fica inteira por cima, com o fundo escurecido; nada da tela (o nome do jogo, a frase, "Iniciar jogo", os botões dos cantos, o HUD) aparece por cima da janela.
+
+**PC-11 · As páginas da equipe com endereço (Parte 43)**
+- Fazer: entre com a conta da equipe e "Entrar como dev"; no Reino, "⚙ Administração". Troque de aba, abra uma ideia e "Abrir no Ateliê". Use o Voltar do navegador, aperte F5 e cole `/dev/registro` na barra. Mexa no desenho do Ateliê e clique em "Voltar ao jogo". Depois, como convidado (ou numa janela InPrivate), abra `/dev`.
+- Deve acontecer: a Administração é a página `/dev`, cada aba tem o seu endereço (`/dev/ideias`, `/dev/equipe`...), a ideia é `/dev/ideias/<número>` e o Ateliê ocupa a tela toda em `/dev/atelie/<número>`, com "← Voltar para a Administração" e "Voltar ao jogo". O Voltar do navegador volta para a página anterior; o F5 e o endereço colado continuam na mesma página. Com o desenho mexido, sair pergunta antes. Quem não é da equipe vê "Página não permitida" por 2 segundos e volta para o jogo; o ADM em "Jogar normalmente" vê "Entre como dev para abrir esta página". `/admin` volta para o jogo.

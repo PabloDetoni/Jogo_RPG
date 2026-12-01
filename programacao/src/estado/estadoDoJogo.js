@@ -250,6 +250,11 @@ function atualizarSemConquistas(estado, acao) {
     case 'irPara':
       return navegar(estado, acao.destino)
 
+    // Parte 43: numa página da equipe (/dev, já conferida pela guarda das rotas e pelo banco), a tela do jogo vira a da
+    // Administração, para o título, o "?" e a dica serem dela. De volta em "/", o jogo sai dela (telas/index.js).
+    case 'paginaDaEquipe':
+      return { ...estado, tela: 'administracao', janelas: [], dicaReaberta: null }
+
     case 'voltar':
       if (estado.anteriores.length === 0) return estado
       return navegar(estado, estado.anteriores.at(-1))

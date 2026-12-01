@@ -1,7 +1,7 @@
 // Roteiro do Banco de Ideias e do Ateliê em página própria (Parte 38). Uso: npm run testar:ideias
 // 1. No npm run dev, com os dados de EXEMPLO (sem o SQL 010 no banco): o convidado "vira equipe" (só a tela, pelo painel
 //    DEV), entra como dev, abre a aba Ideias e: cria uma ideia de chefe com um ataque, comenta, muda o estado, manda uma
-//    imagem e um som de referência, abre o Ateliê em página própria (/?atelie=<id>), salva lá um desenho a partir da
+//    imagem e um som de referência, abre o Ateliê em tela inteira (Parte 43: /dev/atelie/<id>), salva lá um desenho a partir da
 //    base do urso, confere a miniatura e o filtro da lista e "Manda para criações" (a Criação vem preenchida).
 // 2. Se o SQL 010 já rodou: o mesmo caminho pelas funções do banco, com uma conta da equipe do .env.local
 //    (EQUIPE_UENER_* ou EQUIPE_LUCAS_*), e no fim apaga a ideia que o teste criou.
@@ -119,25 +119,31 @@ try {
   conferir('a imagem e o som de referência ficam na ideia', true)
   await aba.print('01-ficha-da-ideia')
 
-  console.log('2. O Ateliê em página própria')
-  const atelie = await navegador.novaAba('atelie')
-  await atelie.cdp.enviar('Page.navigate', { url: `${vite.site}?atelie=${id}` })
-  await atelie.esperar(`!!document.querySelector('.atelie-barra')`, 'a página do Ateliê', 15000)
-  const barra = await atelie.avaliar(`document.querySelector('.atelie-barra').innerText`)
-  conferir('a página própria abre o Ateliê da ideia, com as bases e o "Salvar o desenho na ideia"', barra.includes('A Árvore Raivosa') && barra.includes('Baixar a base') && barra.includes('Salvar o desenho na ideia') && (await atelie.avaliar(`!!document.querySelector('iframe.atelie-moldura')`)), barra.slice(0, 160))
-  await escolherNoSelect(atelie, '.atelie-barra select', 'urso')
-  const linkDaBase = await atelie.avaliar(`document.querySelector('.atelie-barra a[download]').getAttribute('href')`)
-  const baseBaixa = await atelie.avaliar(`fetch(${JSON.stringify(linkDaBase)}).then((r) => r.json()).then((j) => j.document.width)`)
+  console.log('2. O Ateliê em tela inteira (Parte 43: a rota /dev/atelie/<ideia>, na mesma aba)')
+  conferir('a ficha da ideia tem endereço próprio (/dev/ideias/<id>)', (await aba.avaliar('location.pathname')) === `/dev/ideias/${id}`, await aba.avaliar('location.pathname'))
+  await aba.clicar('Abrir no Ateliê')
+  await aba.esperar(`location.pathname === '/dev/atelie/${id}' && !!document.querySelector('.atelie-barra')`, 'a página do Ateliê', 15000)
+  const barra = await aba.avaliar(`document.querySelector('.atelie-barra').innerText`)
+  conferir('"Abrir no Ateliê" muda a página (mesma aba): o Ateliê da ideia em tela inteira, com as bases, o "Salvar o desenho na ideia" e os dois Voltar', barra.includes('A Árvore Raivosa') && barra.includes('Baixar a base') && barra.includes('Salvar o desenho na ideia') && barra.includes('Voltar para a Administração') && barra.includes('Voltar ao jogo') && (await aba.avaliar(`!!document.querySelector('iframe.atelie-moldura')`)), barra.slice(0, 200))
+  const ocupa = await aba.avaliar(`(() => { const r = document.querySelector('.atelie-pagina').getBoundingClientRect(); return r.width >= innerWidth - 1 && r.height >= innerHeight - 1 })()`)
+  conferir('o Ateliê ocupa a página toda', ocupa)
+  await escolherNoSelect(aba, '.atelie-barra select', 'urso')
+  const linkDaBase = await aba.avaliar(`document.querySelector('.atelie-barra a[download]').getAttribute('href')`)
+  const baseBaixa = await aba.avaliar(`fetch(${JSON.stringify(linkDaBase)}).then((r) => r.json()).then((j) => j.document.width)`)
   conferir('a base do urso está no jogo para baixar (32 × 32)', linkDaBase.endsWith('base-urso.atelie.json') && baseBaixa === 32, linkDaBase)
-  await escolherArquivo(atelie, '[data-campo=desenho-da-ideia]', baseDoUrso)
-  await atelie.esperar(`document.querySelector('.atelie-bom')`, 'o desenho salvo', 8000)
-  await atelie.print('02-atelie-em-pagina-propria')
-  await atelie.fechar()
-  // sem ser da equipe e fora do dev, a página manda para a Tela inicial (aqui, a ideia que não existe no exemplo)
+  await escolherArquivo(aba, '[data-campo=desenho-da-ideia]', baseDoUrso)
+  await aba.esperar(`document.querySelector('.atelie-bom')`, 'o desenho salvo', 8000)
+  await aba.print('02-atelie-em-tela-inteira')
+  // o Voltar do navegador volta para a ficha da ideia
+  await aba.avaliar('history.back()')
+  await aba.esperar(`location.pathname === '/dev/ideias/${id}' && !!document.querySelector('[data-ideia-aberta]')`, 'a ficha de volta', 8000)
+  conferir('o Voltar do navegador volta do Ateliê para a ficha da ideia', true)
+  // numa aba nova, sem ser da equipe, o endereço do Ateliê não abre: "Página não permitida" e volta para o jogo
   const estranha = await navegador.novaAba('estranha')
-  await estranha.cdp.enviar('Page.navigate', { url: `${vite.site}?atelie=999999` })
-  await pausa(2500)
-  conferir('uma ideia que não existe (sem ser da equipe) não abre o Ateliê: volta para a Tela inicial', !(await estranha.avaliar(`!!document.querySelector('.atelie-barra')`)) || (await estranha.avaliar(`document.body.innerText.includes('não encontrada')`)))
+  await estranha.cdp.enviar('Page.navigate', { url: `${vite.site}dev/atelie/${id}` })
+  await estranha.esperar(`document.body.innerText.includes('Página não permitida')`, 'o aviso', 8000)
+  await estranha.esperar(`location.pathname === '/'`, 'a volta para o jogo', 6000)
+  conferir('sem ser da equipe, /dev/atelie/<id> mostra "Página não permitida" e volta para o jogo', !(await estranha.avaliar(`!!document.querySelector('.atelie-barra')`)))
   await estranha.fechar()
 
   console.log('3. A lista, o filtro, a miniatura e "Mandar para criações"')

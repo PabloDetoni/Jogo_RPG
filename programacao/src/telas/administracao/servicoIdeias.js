@@ -1,4 +1,5 @@
 import { supabase } from '../../conta/cliente.js'
+import { semSessaoNoDev } from './exemploNoDev.js'
 import { servicoAdm } from './servicoAdm.js'
 
 // O Banco de Ideias da equipe (Parte 38, SQL 010). Como o servicoAdm, nunca lança erro: devolve { ok, dados } ou
@@ -115,9 +116,10 @@ const local = {
   },
 }
 
-// O modo EXEMPLO liga sozinho no npm run dev quando o banco não tem o 010
+// O modo EXEMPLO liga sozinho no npm run dev quando o banco não tem o 010 ou não há sessão de verdade (exemploNoDev.js)
 let exemplo = false
 async function tentar(funcao, parametros, noExemplo) {
+  if (!exemplo && (await semSessaoNoDev())) exemplo = true
   if (exemplo) return { ...noExemplo(), exemplo: true }
   const r = await rpc(funcao, parametros)
   if (r.falta && import.meta.env.DEV) {
