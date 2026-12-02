@@ -87,6 +87,9 @@ function juntarDescobertas(progresso, descobertas) {
   const nevoaAntes = mesmoMapa ? antes.nevoa : ''
   const tamanho = Math.max(nevoaAntes.length, nevoaNova.length) * 4
   const regioesAntes = progresso.regioesDescobertas?.[bioma] ?? []
+  const rastroAntes = mesmoMapa ? (antes.rastro ?? '') : ''
+  const rastroNovo = descobertas.rastro ?? ''
+  const rastroJunto = rastroAntes || rastroNovo ? juntarNevoas(rastroAntes, rastroNovo, Math.max(rastroAntes.length, rastroNovo.length) * 4) : null
   return {
     mapasDescobertos: {
       ...progresso.mapasDescobertos,
@@ -94,6 +97,8 @@ function juntarDescobertas(progresso, descobertas) {
         ...(descobertas.mapa ? { mapa: descobertas.mapa } : {}),
         nevoa: juntarNevoas(nevoaAntes, nevoaNova, tamanho),
         areas: [...new Set([...antes.areas, ...(descobertas.areas ?? [])])],
+        // Parte 49: o rastro do caminho, somado como a névoa (outra versão do mapa: só o novo)
+        ...(rastroJunto ? { rastro: rastroJunto } : {}),
       },
     },
     regioesDescobertas: {

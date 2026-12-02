@@ -509,7 +509,8 @@ export const mundo = {
   coleta: { alcance: 80, msDoItemDropado: 30000, msPiscando: 5000, msDoPisca: 150 },
   // Minimapa (RF40): o mapa é dividido em células de "celula" px; o grupo revela tudo a até "raioRevelado" px do Líder
   // janela (Parte 5): o pedaço do mapa em volta do Líder que o minimapa do HUD mostra (o mapa inteiro fica na pausa)
-  minimapa: { celula: 200, raioRevelado: 450, janela: { largura: 3600, altura: 1800 } },
+  // celulaDoRastro (Parte 49): o caminho que o grupo já fez, numa grade mais grossa (salvo como a névoa, sem pesar o save)
+  minimapa: { celula: 200, raioRevelado: 450, janela: { largura: 3600, altura: 1800 }, celulaDoRastro: 400 },
   // XP da primeira descoberta de cada área (RF40), pela dificuldade da região; dividido como o dos monstros (RF50)
   xpPorArea: { segura: 0, neutra: 10, facil: 30, media: 50, dificil: 80, boss: 120 },
   // Aliado longe ou preso: fora da tela e a mais de "distancia" px do Líder (ou travado) por "ms", reaparece fora da

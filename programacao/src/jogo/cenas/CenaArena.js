@@ -51,7 +51,7 @@ import { capacidadeDaMochila, descartarDaMochilaDaPartida, guardarNaMochila, ite
 import { espalharMobs, fichaDoMob, pontosEmVolta } from '../../regras/mobs.js'
 import { fichaNaVisao, zoomDaVisao } from '../../regras/visao.js'
 import { levaEm, lugaresNaLeva, lugaresNoAcampamento, raioExterno } from '../../regras/acampamento.js'
-import { areaEm, codificarNevoa, criarNevoa, criarSorteio, decodificarNevoa, inicioDoPontoDePartida, regiaoEm, revelarEmVolta } from '../../regras/mundo.js'
+import { areaEm, codificarNevoa, criarNevoa, criarSorteio, decodificarNevoa, inicioDoPontoDePartida, marcarCelula, regiaoEm, revelarEmVolta } from '../../regras/mundo.js'
 import { idsDosNiveisDaIA, nivelDaIA, nivelParaTestar } from '../../regras/nivelDaIA.js'
 import { acompanharTravamento, desfazerSobreposicoes, escorregar, linhaLivre, manobraParaDestravar, pontoLivreMaisProximo, separacao, tirarDasParedes } from '../../regras/movimento.js'
 import { multiplicadorQueVale, saltoMaximoComDev } from '../../regras/opcoesDeDev.js'
@@ -843,6 +843,8 @@ export default class CenaArena extends Phaser.Scene {
       // A névoa salva só vale para o mesmo desenho do mapa (Parte 5: a Floresta grande é outra grade); as áreas ficam
       nevoa: criarNevoa(this.mapa.tamanho, celula, salvas?.mapa === this.mapa.versaoDoMapa ? decodificarNevoa(salvas?.nevoa, total) : null),
       conhecidas: new Set(salvas?.areas ?? []),
+      // Parte 49: o rastro do caminho (a grade grossa), salvo como a névoa
+      rastro: criarNevoa(this.mapa.tamanho, mundo.minimapa.celulaDoRastro, salvas?.mapa === this.mapa.versaoDoMapa && salvas?.rastro ? decodificarNevoa(salvas.rastro, Math.ceil(this.mapa.tamanho.largura / mundo.minimapa.celulaDoRastro) * Math.ceil(this.mapa.tamanho.altura / mundo.minimapa.celulaDoRastro)) : null),
       novas: [],
       xp: 0,
       regioes: new Set(),
@@ -855,9 +857,16 @@ export default class CenaArena extends Phaser.Scene {
   explorar() {
     const exploracao = this.exploracao
     if (!exploracao) return
+    // (Parte 47: o herói levado pela Pedra não descobre mais nada)
+    if (this.lider.perdidoNaRede) return
     revelarEmVolta(exploracao.nevoa, this.lider, mundo.minimapa.raioRevelado)
+    marcarCelula(exploracao.rastro, this.lider)
     const regiao = this.regiaoDoLider
-    if (regiao && regiao.pontoDePartida !== 'inicio') exploracao.regioes.add(regiao.pontoDePartida)
+    // (Parte 49: também as zonas neutras, pelo id: as paradas da Caravana só liberam onde o grupo já esteve)
+    if (regiao && regiao.pontoDePartida !== 'inicio') {
+      if (regiao.pontoDePartida) exploracao.regioes.add(regiao.pontoDePartida)
+      exploracao.regioes.add(regiao.id)
+    }
     const area = areaEm(this.mapa.areas, this.lider)
     if (area && !this.eventosDaMissao.areasVisitadas.includes(area.id)) {
       this.contarParaAMissao(() => this.eventosDaMissao.areasVisitadas.push(area.id))
@@ -881,6 +890,7 @@ export default class CenaArena extends Phaser.Scene {
     const ponto = (entidade) => ({ x: Math.round(entidade.x), y: Math.round(entidade.y) })
     return {
       nevoa: codificarNevoa(this.exploracao.nevoa.bits),
+      rastro: codificarNevoa(this.exploracao.rastro.bits),
       lider: ponto(this.lider),
       aliados: (this.rede ? this.grupo.filter((membro) => !membro.lider) : this.aliados).map(ponto),
       vista: { x: Math.round(vista.x), y: Math.round(vista.y), largura: Math.round(vista.width), altura: Math.round(vista.height) },
@@ -2064,6 +2074,7 @@ export default class CenaArena extends Phaser.Scene {
         bioma: this.mapa.id,
         mapa: this.mapa.versaoDoMapa ?? null,
         nevoa: codificarNevoa(this.exploracao.nevoa.bits),
+        rastro: codificarNevoa(this.exploracao.rastro.bits),
         areas: [...this.exploracao.conhecidas],
         areasNovas: [...this.exploracao.novas],
         regioes: [...this.exploracao.regioes],

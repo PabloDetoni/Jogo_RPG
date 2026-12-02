@@ -184,6 +184,19 @@ describe('mapa descoberto no save (Fase 3)', () => {
     expect(lido.mapasDescobertos).toEqual({ floresta: { nevoa: '0fa3', areas: ['clareiraDasFlores'] } })
   })
 
+  it('Parte 49: a névoa da Floresta grande (~6.800 caracteres), o rastro e as zonas neutras ficam no save', () => {
+    const nevoa = 'f'.repeat(6789)
+    const lido = normalizarProgresso({
+      ...progressoInicial(),
+      mapasDescobertos: { floresta: { mapa: 'recorte-1', nevoa, areas: [], rastro: '0f0f' } },
+      regioesDescobertas: { floresta: ['facil', 'neutraDaEntrada', 'neutraDaCurva1', 'inventada'] },
+    })
+    expect(lido.mapasDescobertos.floresta.nevoa).toHaveLength(6789)
+    expect(lido.mapasDescobertos.floresta.rastro).toBe('0f0f')
+    expect(lido.regioesDescobertas.floresta).toEqual(['facil', 'neutraDaEntrada', 'neutraDaCurva1'])
+    expect(normalizarProgresso({ ...progressoInicial(), mapasDescobertos: { floresta: { nevoa: 'ff', areas: [], rastro: 'NÃO' } } }).mapasDescobertos.floresta).toEqual({ nevoa: 'ff', areas: [] })
+  })
+
   it('save antigo, sem o campo: começa vazio', () => {
     const { mapasDescobertos, ...semCampo } = progressoInicial()
     expect(mapasDescobertos).toEqual({})

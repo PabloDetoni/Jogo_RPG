@@ -18,6 +18,7 @@ import { juntarItens } from '../regras/mochila.js'
 import { ehObjeto, inteiroEntre, inteiroNaoNegativo } from './validacao.js'
 import { normalizarMinijogosDoDia } from '../regras/rodadasDoDia.js'
 import { npcs } from '../dados/npcs.js'
+import { floresta } from '../dados/mundo/floresta.js'
 
 // Progresso do jogador: é tudo o que fica salvo (no navegador para o convidado; no Supabase
 // para a conta, na etapa 8). As etapas seguintes preenchem os campos que hoje começam vazios.
@@ -128,7 +129,9 @@ function normalizarMissao(missao) {
 
 const classesValidas = new Set(classes.map((classe) => classe.id))
 const biomasValidos = biomas.map((bioma) => bioma.id)
-const regioesValidas = new Set(pontosDePartida.filter((ponto) => !ponto.sempreLiberado).map((ponto) => ponto.id))
+// (Parte 49: também os ids das regiões da Floresta, com as zonas neutras, onde ficam as paradas da Caravana; antes, a
+// leitura do save jogava fora tudo o que não era um dos pontos de partida antigos)
+const regioesValidas = new Set([...pontosDePartida.filter((ponto) => !ponto.sempreLiberado).map((ponto) => ponto.id), ...floresta.regioes.map((regiao) => regiao.id)])
 
 // Confere um progresso que veio de fora (do navegador) e devolve um progresso válido:
 // campos que faltam ganham o valor inicial e valores errados são corrigidos ou descartados.
@@ -182,17 +185,20 @@ export function normalizarProgresso(dados) {
     if (validas.length > 0) regioesDescobertas[bioma] = validas
   }
 
-  // Mapa descoberto de cada bioma: névoa em hexadecimal (até 4096 caracteres) e ids das áreas
+  // Mapa descoberto de cada bioma: névoa em hexadecimal e ids das áreas. Parte 49: até 16.384 caracteres (a Floresta
+  // recortada da Parte 23 precisa de ~6.800; o limite antigo, 4.096, apagava o mapa descoberto ao abrir o jogo) e o
+  // rastro do caminho (a grade mais grossa, até 4.096)
   const mapasDescobertos = {}
   const mapasSalvos = ehObjeto(dados.mapasDescobertos) ? dados.mapasDescobertos : {}
   for (const bioma of biomasValidos) {
     const mapa = ehObjeto(mapasSalvos[bioma]) ? mapasSalvos[bioma] : null
     if (!mapa) continue
-    const nevoa = typeof mapa.nevoa === 'string' && /^[0-9a-f]{0,4096}$/.test(mapa.nevoa) ? mapa.nevoa : ''
+    const nevoa = typeof mapa.nevoa === 'string' && /^[0-9a-f]{0,16384}$/.test(mapa.nevoa) ? mapa.nevoa : ''
+    const rastro = typeof mapa.rastro === 'string' && /^[0-9a-f]{1,4096}$/.test(mapa.rastro) ? mapa.rastro : null
     const areas = [...new Set((Array.isArray(mapa.areas) ? mapa.areas : []).filter((area) => typeof area === 'string' && area.length > 0 && area.length <= 40))].slice(0, 200)
     // mapa (Parte 5): a versão do desenho do mapa de quando a névoa foi salva (outra versão = névoa descartada)
     const versao = typeof mapa.mapa === 'string' && mapa.mapa.length <= 30 ? mapa.mapa : null
-    if (nevoa || areas.length > 0) mapasDescobertos[bioma] = versao ? { mapa: versao, nevoa, areas } : { nevoa, areas }
+    if (nevoa || areas.length > 0 || rastro) mapasDescobertos[bioma] = { ...(versao ? { mapa: versao } : {}), nevoa, areas, ...(rastro ? { rastro } : {}) }
   }
 
   const estatisticas = ehObjeto(dados.estatisticas) ? dados.estatisticas : {}

@@ -84,6 +84,11 @@ describe('mapa descoberto no fim da partida (Fase 3, RF40)', () => {
     expect(depois.mapasDescobertos.floresta.areas).toEqual(['clareiraDasFlores'])
     expect(depois.regioesDescobertas.floresta).toEqual(['facil'])
   })
+  it('Parte 49: o rastro do caminho soma ao de antes, como a névoa', () => {
+    const antes = { ...progresso, mapasDescobertos: { floresta: { nevoa: '0f', areas: [], rastro: '00f0' } }, regioesDescobertas: {} }
+    const { progresso: depois } = aplicarFimNoProgresso(antes, { descobertas: { ...descobertas, rastro: '000f' } })
+    expect(depois.mapasDescobertos.floresta.rastro).toBe('00ff')
+  })
 })
 
 describe('itens da mochila da partida (TASK-064, RF50)', () => {

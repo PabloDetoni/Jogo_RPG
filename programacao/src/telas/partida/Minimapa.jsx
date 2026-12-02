@@ -70,6 +70,22 @@ function desenhar(tela, { celula, colunas, linhas, cores, mapa: mapaComPapel }, 
       desenho.fillRect(Math.floor(px(c * celula)), Math.floor(py(l * celula)), Math.ceil(celula * ex) + 1, Math.ceil(celula * ey) + 1)
     }
   }
+  // Parte 49: o caminho que o grupo já fez, em pontinhos claros (a grade grossa do rastro)
+  if (minimapa.rastro && mapaComPapel?.tamanho) {
+    const passo = mundo.minimapa.celulaDoRastro
+    const colunasDoRastro = Math.ceil(mapaComPapel.tamanho.largura / passo)
+    const linhasDoRastro = Math.ceil(mapaComPapel.tamanho.altura / passo)
+    const rastro = decodificarNevoa(minimapa.rastro, colunasDoRastro * linhasDoRastro)
+    const lado = Math.max(1.5, Math.min(4, passo * ex * 0.35))
+    desenho.fillStyle = coresDoMinimapa.rastro
+    for (let i = 0; i < rastro.length; i++) {
+      if (!rastro[i]) continue
+      const x = ((i % colunasDoRastro) + 0.5) * passo
+      const y = (Math.floor(i / colunasDoRastro) + 0.5) * passo
+      if (x < janela.x || y < janela.y || x > janela.x + janela.largura || y > janela.y + janela.altura) continue
+      desenho.fillRect(px(x) - lado / 2, py(y) - lado / 2, lado, lado)
+    }
+  }
   const { vista } = minimapa
   desenho.strokeStyle = coresDoMinimapa.vista
   desenho.lineWidth = 1

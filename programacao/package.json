@@ -42,7 +42,9 @@
     "converter:arte": "node scripts/converterArte.mjs",
     "pendencias": "node scripts/pendencias.mjs",
     "balanceamento": "node scripts/gerarBalanceamento.js",
-    "simular": "node scripts/simular.js"
+    "simular": "node scripts/simular.js",
+    "testar:rede:publicado": "node scripts/testarRedePublicado.mjs",
+    "testar:caravana": "node scripts/testarCaravana.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.117.3",

@@ -20,5 +20,6 @@ export const coresDoMinimapa = {
   montanha: '#8d8f9c',
   lider: '#ffffff',
   aliado: '#9fd8ff',
+  rastro: 'rgba(255, 244, 214, 0.85)', // Parte 49: o caminho que o grupo já fez (pontinhos claros)
   vista: 'rgba(255, 255, 255, 0.55)', // o pedaço que aparece na tela
 }

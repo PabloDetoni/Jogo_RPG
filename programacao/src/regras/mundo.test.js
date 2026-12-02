@@ -10,6 +10,7 @@ import {
   inicioDoPontoDePartida,
   juntarNevoas,
   regiaoEm,
+  marcarCelula,
   revelarEmVolta,
 } from './mundo.js'
 
@@ -139,5 +140,16 @@ describe('névoa do minimapa (RF40)', () => {
     const a = criarSorteio(1)
     const b = criarSorteio(1)
     expect([a(), a(), a()]).toEqual([b(), b(), b()])
+  })
+})
+
+describe('o rastro do caminho (Parte 49)', () => {
+  it('marca só a célula onde o grupo está, uma vez; fora do mapa, nada', () => {
+    const rastro = criarNevoa({ largura: 1000, altura: 800 }, 400)
+    expect(marcarCelula(rastro, { x: 450, y: 100 })).toBe(true)
+    expect(marcarCelula(rastro, { x: 500, y: 200 })).toBe(false)
+    expect(rastro.bits[1]).toBe(1)
+    expect(marcarCelula(rastro, { x: -5, y: 100 })).toBe(false)
+    expect(rastro.bits.reduce((a, b) => a + b, 0)).toBe(1)
   })
 })

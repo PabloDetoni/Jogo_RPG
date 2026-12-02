@@ -129,6 +129,17 @@ export function criarNevoa({ largura, altura }, celula, revelada = null) {
   return { colunas, linhas, celula, bits }
 }
 
+// Parte 49: marca a célula onde o ponto está (o rastro do caminho). Devolve true se ela era nova.
+export function marcarCelula(grade, ponto) {
+  const c = Math.floor(ponto.x / grade.celula)
+  const l = Math.floor(ponto.y / grade.celula)
+  if (c < 0 || l < 0 || c >= grade.colunas || l >= grade.linhas) return false
+  const indice = l * grade.colunas + c
+  if (grade.bits[indice]) return false
+  grade.bits[indice] = 1
+  return true
+}
+
 // Revela as células cujo centro está a até "raio" do ponto. Devolve quantas eram novas.
 export function revelarEmVolta(nevoa, ponto, raio) {
   const { colunas, linhas, celula, bits } = nevoa
