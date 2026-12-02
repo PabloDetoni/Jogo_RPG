@@ -128,7 +128,19 @@ As regras ficam em `regras/painel.js`, com testes.
 
 ## Testes
 
-TESTES
+| Teste | Resultado |
+|---|---|
+| Unitários | 1.256 passando (novos: o save da névoa grande, o rastro, as zonas neutras, o botão de tela cheia, as frases e os alertas do Painel) |
+| Lint e build | ok |
+| Antes do push da 48 | Floresta 109, Reino 88, armas 17, celular 205, janelas 64, rotas 23, Administração 78, justa 22, rede 35 |
+| Parte 49 | `testar:caravana` 28/28 (com o dono jogando normalmente), Floresta 109/109 |
+| Partes 50 e 51 | `testar:celular` 280/280 (com o dedo em cada lista e o botão de tela cheia), Administração 78/78 |
+| No site, depois do push | `conferir:site` 11/11, `testar:celular:publicado` 183/183, `testar:rede:publicado` ONLINE |
+
+**O que os testes acharam e eu corrigi:**
+- a grade da Forja com uma fileira só no celular;
+- o painel do meio da Forja segurava o dedo (não deixava a tela rolar);
+- o botão de tela cheia encostando no "Falar com Gunnar".
 
 ## Decisões minhas
 
@@ -139,8 +151,13 @@ TESTES
 
 ## Para o grupo
 
-A página com os prints: PAGINA
+A página com os prints: https://claude.ai/artifact/7e8po6JiTJaBe1Xs43VG7X (privada; compartilhe pelo botão Share).
 
 ## Commits no `main` (com push)
 
-COMMITS
+- `d7e4f9c`: o fim da Fase Extra (as regras novas no `CLAUDE.md` e nas skills);
+- `5efd305`: a Parte 48 (o merge do `extra`);
+- `04b9085`: a Parte 49;
+- `55a407c`: as Partes 50 e 51;
+- `bc0231d`: **um erro meu, corrigido.** No commit das Partes 50 e 51 entraram por engano dois arquivos temporários da raiz (`zi0gRODb` e `zikFxLfv`, zips de 13,9 MB criados às 09h20 por algum programa). Tirei os dois do git; eles continuam no seu disco, e você pode apagar se não forem seus. Também entraram as artes novas do Claude do chat em `documentacao/arte-chatgpt/` (já autorizadas) e uma linha nova no `.gitignore` (`*.zip`), que não foi minha;
+- o último commit, com o relatório e o registro.

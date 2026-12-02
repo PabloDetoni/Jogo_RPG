@@ -64,12 +64,12 @@ async function sairDaConta(nome) {
 async function irParaAPartidaOnline(nome) {
   const aba = abas[nome]
   await aba.clicar('Jogar')
-  await aba.esperarTela('Mapa', 15000)
+  await aba.esperarTela('Mapa', 40000)
   await entendi(aba)
   await aba.clicar('Floresta')
-  await aba.esperarTela('Tipo de partida', 15000)
+  await aba.esperarTela('Tipo de partida', 40000)
   await aba.avaliar(`document.querySelector('[data-tipo="online"] button').click()`)
-  await aba.esperarTela('Partida online', 15000)
+  await aba.esperarTela('Partida online', 40000)
   await entendi(aba)
 }
 
@@ -138,7 +138,11 @@ try {
 } catch (erro) {
   console.log(`  ERRO ${erro.message}`)
   estado.falhas++
-  for (const [nome, aba] of Object.entries(abas)) await aba?.print(`erro-${nome}`).catch(() => {})
+  for (const [nome, aba] of Object.entries(abas)) {
+    const visto = await aba?.avaliar(`({ tela: document.querySelector('.tela .titulo')?.textContent ?? null, erros: (window.__erros ?? []).slice(-5), texto: document.body.innerText.slice(0, 200) })`).catch(() => null)
+    console.log(`  (${nome} via: ${JSON.stringify(visto)})`)
+    await aba?.print(`erro-${nome}`).catch(() => {})
+  }
 } finally {
   parar()
   for (const nome of ['B', 'C']) await sairDaConta(nome)

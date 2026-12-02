@@ -3,6 +3,7 @@ import { aplicarPreferencias, prepararAudio, tocarMusica } from './audio/gerenci
 import Avisos from './componentes/Avisos.jsx'
 import { ContextoDaCamada } from './componentes/camadaDasJanelas.js'
 import ControleDaTelaCheia from './componentes/ControleDaTelaCheia.jsx'
+import AbrindoATela from './componentes/AbrindoATela.jsx'
 import GireOCelular from './componentes/GireOCelular.jsx'
 import { useToque } from './componentes/useToque.js'
 import { preCarregarCenario } from './componentes/cenario/preCarregar.js'
@@ -65,7 +66,7 @@ export function Jogo() {
     <>
       <Moldura>
         {/* Parte 35: as telas carregadas à parte (telas/index.js) mostram a moldura vazia por um instante */}
-        <Suspense fallback={null}>
+        <Suspense fallback={<AbrindoATela />}>
           <TelaAtual key={estado.tela} />
         </Suspense>
       </Moldura>
