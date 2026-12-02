@@ -4,8 +4,35 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
-- **Agora (30/11/2026, noite): FASE EXTRA, Partes 34 a 41** (`mensagens-claude/2026-11-30-para-o-claude-code-noite-fase-extra.md`), no ramo local **`extra`** (saído do `entrega`, `8c3c5f9`). **Nada de push nem de publicar** (o site fica na Parte 33, a da entrega); um commit local por parte. Relatório no fim: `mensagens-claude/2026-11-30-relatorio-fase-extra-noite.md`.
-  - **Plano:** 34 pesquisa e skills (`documentacao/aprendizados/`, skills `desempenho-phaser` e `pixel-art-do-jogo`); 35 medir (desempenho, pacote, tempo da tela inicial), achar os gargalos com perfil e corrigir sem mudar o jogo, telas pesadas carregadas à parte; 36 NPCs com o corpo dos heróis e rosto liso com um detalhe (arquivos do Ateliê em `documentacao/arte-npcs/`); 37 aba Painel com cartões e gráficos SVG (SQL 009, dados de exemplo só no dev); 38 Ateliê em página própria e o Banco de Ideias (SQL 010, bases em `documentacao/bases-do-atelie/`, `testar:ideias`); 39 justa mais bonita e N/M do Jogador 2; 40 `documentacao/Multiplayer.md` e o protótipo com o Supabase Realtime (`testar:rede`, SQL 011 se precisar); 41 três propostas de tela inicial em `/?tela-inicial=1|2|3`.
+- **Agora (01/12/2026, tarde): Parte 47 FEITA** (`mensagens-claude/2026-12-01-para-o-claude-code-parte-47.md`), no `extra`, sem push. Relatório: `mensagens-claude/2026-12-01-relatorio-parte-47.md`. Página do grupo: https://claude.ai/artifact/Lb8i9NpK4E5v4kRwhuobYA
+  - **Feito:** desmaiar na partida online (a contagem, "Assistir" com Tab e setas, a Pedra de Retorno com "Assistir até o fim", "Sair com a minha parte" com a prévia e a taxa de perdido, o Retorno forçado de quem sai, o aviso para os outros; o anfitrião desmaiado assiste e, saindo, acaba para todos); os golpes dos mobs animados no convidado; os itens do chão para quem entrou; o celular online; a sala com no máximo 3 jogadores (o plano grátis do Realtime); o Q e a fuga do convidado com a parte dele; a pausa online que não congela; o cartão "Beta".
+  - **Esperando o Pablo:** testar no `npm run dev` (o relatório diz como, com 2 navegadores) e dizer "pode subir" para 38, 43, 44, 45 e 47.
+  - **Próximo passo:** com o "pode subir", juntar o `extra` no `main` (as Partes 38, 43, 44, 45 e 47; a 46 e a 41 só com a escolha da tela inicial), rodar todos os roteiros, push e conferir o site. Entrega: 03/12, 23h59.
+
+- **Agora (01/12/2026): Partes 42 a 46 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-partes-42-a-46.md`). Relatório: `mensagens-claude/2026-12-01-relatorio-partes-42-a-46.md`. Página do grupo: https://claude.ai/artifact/YVJGnRsKTN9Tc3LWWn9A6M
+  - **No site (`main`, `852fa42`):** as Partes 34 a 37 e a 42 (a camada única de janelas; `testar:janelas`). Conferido: `conferir:site` 11/11, celular publicado 174/174.
+  - **No `extra` (sem push):**
+    - 43 as rotas `/dev` com React Router e a guarda no banco (`testar:rotas` 23/23);
+    - 44 a escolha do tipo de partida;
+    - 45 a partida online com combate (`testar:rede` 17/17, com 3 navegadores; a Edge Function `rede-local` já publicada);
+    - 46 as 3 telas iniciais consertadas (`testar:janelas` 64/64).
+  - **Esperando o Pablo:** testar 43 a 45 no `npm run dev` (o relatório diz como); dizer "pode subir" (a 43 com a 38); escolher a tela inicial; corrigir `EQUIPE_UENER_SENHA` no `.env.local`.
+  - **Próximo passo:** com cada "pode subir", `cherry-pick` ou merge da parte no `main`, os roteiros e a conferência do site. A entrega é até 03/12, às 23h59, e o `main` fica sempre estável.
+
+- **Agora (01/12/2026, manhã): FASE EXTRA, Partes 34 a 41 FEITAS** (`mensagens-claude/2026-11-30-para-o-claude-code-noite-fase-extra.md` e o adendo da base humanoide), no ramo local **`extra`** (saído do `entrega`, `8c3c5f9`), um commit por parte. **Nada de push nem de publicar:** o site continua na Parte 33. Relatório: `mensagens-claude/2026-11-30-relatorio-fase-extra-noite.md`. Página do grupo: https://claude.ai/artifact/Sae3yUTk5qsDKbGEf1qHjq
+  - **Feito:**
+    - 34 aprendizados e skills (`0fc64c4`);
+    - 35 otimização medida (`da5502c`: 36 mil → 4,4 mil peças por quadro; todos os mobs 30 → 38 FPS);
+    - 36 NPCs na base humanoide (`756f6a5`);
+    - 37 Painel visual, SQL 009 (`9cd4fd3`);
+    - 38 o Ateliê numa página própria e o Banco de Ideias, SQL 010 (`157e33b`);
+    - 39 a justa mais bonita e N/M do Jogador 2 (`c8b4202`);
+    - 40 multiplayer em rede, protótipo só no dev (`64108ac`; `documentacao/Multiplayer.md`, `testar:rede` 12/12);
+    - 41 três propostas de tela inicial em `/?tela-inicial=1|2|3` (`e60d4c5`).
+  - **Testes no fim:** 1.224 unitários, lint e build ok, Floresta 109, celular 203, Reino 88, botões 62. Na 1ª vez, a Floresta deu 108/109 com o notebook na bateria; medi a Parte 35 e a versão de agora, uma logo depois da outra, sem piora, e a 2ª vez passou.
+  - **Pronta para subir:** 34 e 35. **Precisa do Pablo ver:** 36 a 40. **O Pablo escolhe:** 41.
+  - **Esperando:** o Claude do chat rodar os SQL 007, 008, **009** e **010**; o Pablo testar no `npm run dev` (o relatório, seção 5, diz como abrir cada coisa) e dizer "pode subir" por parte.
+  - **Próximo passo:** com cada "pode subir", juntar a parte no `entrega` e no `main` (skill `publicar`), rodar tudo e conferir o site. Depois do 009 e do 010, rodar `testar:administracao` e `testar:ideias` com o banco.
 
 - **Agora (29/11/2026, noite): Parte 33 FEITA E PUBLICADA** (`mensagens-claude/2026-11-29-para-o-claude-code-parte-33.md`). Relatório: `mensagens-claude/2026-11-29-relatorio-parte-33.md`. A causa do bug: o notebook do Pablo (ASUS Vivobook 15, ABNT2) não tem Ctrl direito (no lugar, o AltGr, que o Windows manda como Ctrl esquerdo) nem teclado numérico. O Jogador 2 agora ataca com o ponto (`Period`) e defende com a tecla depois dele (`Slash`: ";" no ABNT2; `IntlRo`: "/" do ABNT2); o Ctrl e o Shift da direita e o 1 e o 2 do numérico continuam (`dados/justa.js`, `oQueATeclaFaz` em `regras/justa.js`). A bola do Mago e a explosão a 65% (6,5 / 17 / 58). Testes: 1.195, justa 19/19, armas 17/17, Floresta 109/109, arena 179/191 (tempo). **Próximo passo:** só correções do que o Pablo e o grupo acharem no site, até 03/12.
 - **Agora (29/11/2026, tarde): Partes 29 a 32 FEITAS; 29 a 31 PUBLICADAS** (`mensagens-claude/2026-11-29-para-o-claude-code-partes-29-a-32.md`), no ramo **`entrega`** (junto no `main`, `1d01e5b`). Relatório: `mensagens-claude/2026-11-29-relatorio-partes-29-a-32.md`. Página do grupo: https://claude.ai/artifact/UZSZGApwzG5MKjgFFX4t1e. Entrega em 03/12/2026.

@@ -821,3 +821,60 @@
 [data-toque] .justa-no-mapa .placa-da-justa {
   opacity: 1;
 }
+
+/* ---------- A escolha do tipo de partida (Parte 44): três cartões grandes ---------- */
+.tipos-de-partida {
+  position: absolute;
+  top: 22cqh;
+  left: 6cqw;
+  right: 6cqw;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2cqw;
+}
+.cartao-tipo-de-partida .botao {
+  white-space: normal;
+  min-height: 8cqh;
+}
+.cartao-tipo-de-partida {
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  padding: 1.6cqw;
+  background: var(--painel, #f4e6c0);
+  color: var(--texto, #2b1d12);
+  border: 0.25cqw solid var(--ouro, #c8902f);
+  border-radius: 0.6cqw;
+  box-shadow: 0 0.6cqw 1.2cqw rgb(0 0 0 / 0.3);
+  font-size: max(1.2cqw, var(--letra-minima, 0px));
+}
+.cartao-tipo-de-partida p {
+  margin: 0;
+  flex: 0 0 auto;
+}
+.cartao-tipo-titulo {
+  font-size: max(2cqw, var(--letra-minima, 0px));
+}
+/* Parte 47: a etiqueta "Beta" da partida online */
+.cartao-tipo-etiqueta {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 0.05em 0.45em;
+  border-radius: 0.3em;
+  background: #e8590c;
+  color: #fff;
+  font-size: max(0.55em, var(--letra-minima, 0px));
+  letter-spacing: 0.06em;
+  vertical-align: middle;
+}
+.cartao-tipo-de-partida .botao {
+  margin-top: auto;
+}
+.cartao-tipo-nota {
+  opacity: 0.85;
+  font-style: italic;
+}
+.cartao-cinza {
+  filter: grayscale(1);
+  opacity: 0.7;
+}

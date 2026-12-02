@@ -1,4 +1,5 @@
 import { distanciaAteABorda } from '../dados/balanceamento.js'
+import { comContratadosNoTipo, tiposDePartida } from '../regras/tipoDePartida.js'
 import { motivosDoFim, resultados } from '../dados/resultados.js'
 import { montarFimDaPartida } from '../regras/fimDaPartida.js'
 import { aplicarFimNoProgresso } from '../regras/ganhosDaPartida.js'
@@ -150,6 +151,7 @@ function encerrarPartida(estado, fim = {}) {
       bossDerrotado: (fim.bonusDeBoss ?? 0) > 0,
       grandeVitoria: contas.resultado === 'grandeVitoria',
       custoDaCaravana: partidaAtual.custoDaCaravana ?? 0,
+      usouContratados: comContratadosNoTipo(partidaAtual.tipo),
     })
     novo = { ...novo, progresso: aplicado.progresso }
     personagens = aplicado.personagens
@@ -181,7 +183,8 @@ function encerrarPartida(estado, fim = {}) {
   }
 
   // Conta: a partida vai para o histórico e o ranking (TASK-100); o convidado nunca grava no banco
-  if (partidaAtual && estado.perfilLocal === 'conta' && !estado.modoDev) {
+  // (Parte 45: a partida online não vale para o ranking)
+  if (partidaAtual && estado.perfilLocal === 'conta' && !estado.modoDev && !partidaAtual.online) {
     const registro = {
       bioma,
       resultado: contas.resultado,
@@ -249,6 +252,11 @@ function atualizarSemConquistas(estado, acao) {
   switch (acao.tipo) {
     case 'irPara':
       return navegar(estado, acao.destino)
+
+    // Parte 43: numa página da equipe (/dev, já conferida pela guarda das rotas e pelo banco), a tela do jogo vira a da
+    // Administração, para o título, o "?" e a dica serem dela. De volta em "/", o jogo sai dela (telas/index.js).
+    case 'paginaDaEquipe':
+      return { ...estado, tela: 'administracao', janelas: [], dicaReaberta: null }
 
     case 'voltar':
       if (estado.anteriores.length === 0) return estado
@@ -381,8 +389,17 @@ function atualizarSemConquistas(estado, acao) {
       const direto = acao.bioma === 'arena'
       return navegar(
         { ...estado, escolhasDaPartida: { ...estado.escolhasDaPartida, bioma: acao.bioma, pontoPartida: 'inicio' } },
-        direto ? 'preparacao' : 'pontoPartida',
+        direto ? 'preparacao' : 'tipoDePartida',
       )
+    }
+
+    // Parte 44: a escolha do tipo de partida, depois do bioma: normal (só os seus personagens) ou com NPCs (com os
+    // contratados) seguem para a Caravana; online (só com conta) abre a partida online (Parte 45)
+    case 'escolherTipoDePartida': {
+      if (!tiposDePartida.includes(acao.qual)) return estado
+      if (acao.qual === 'online' && !(estado.tipoJogador === 'conta' && estado.conta?.id)) return estado
+      const escolhasDaPartida = { ...estado.escolhasDaPartida, tipo: acao.qual }
+      return navegar({ ...estado, escolhasDaPartida }, acao.qual === 'online' ? 'partidaOnline' : 'pontoPartida')
     }
 
     case 'escolherPontoPartida':
@@ -403,7 +420,7 @@ function atualizarSemConquistas(estado, acao) {
       const { progresso, escolhasDaPartida } = estado
       const levar = escolhasDaPartida.levar ?? {}
       if (acao.quantidade < 0) return { ...estado, escolhasDaPartida: { ...escolhasDaPartida, levar: deixarNoReino(levar, acao.id, -acao.quantidade) } }
-      const resultado = levarNaPartida(levar, progresso.mochila, acao.id, acao.quantidade, capacidadeDaPartida(progresso, progresso.lider))
+      const resultado = levarNaPartida(levar, progresso.mochila, acao.id, acao.quantidade, capacidadeDaPartida(progresso, progresso.lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida.tipo) }))
       return resultado.ok ? { ...estado, escolhasDaPartida: { ...escolhasDaPartida, levar: resultado.levar } } : estado
     }
 
@@ -416,9 +433,17 @@ function atualizarSemConquistas(estado, acao) {
       if (!personagens.some((p) => p.classe === lider)) return estado
       const custoDaViagem = custoDaCaravana(mapasDaCaravana[estado.escolhasDaPartida.bioma], estado.escolhasDaPartida.pontoPartida)
       if (custoDaViagem > ouro) return estado
-      const levar = ajustarLevar(estado.escolhasDaPartida.levar, mochila, capacidadeDaPartida(estado.progresso, lider))
+      const levar = ajustarLevar(estado.escolhasDaPartida.levar, mochila, capacidadeDaPartida(estado.progresso, lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida.tipo) }))
       const partidaAtual = { ...estado.escolhasDaPartida, levar, lider, iniciadaEm: acao.agora, custoDaCaravana: custoDaViagem }
       return navegar(pedirEnvioAoBanco(pedirSalvamento({ ...estado, partidaAtual, controleDaPartida: controleInicialDaPartida() })), 'partida')
+    }
+
+    // Parte 45: a partida online começa para todos juntos (o anfitrião mandou "começou"): sem Caravana nem mochila
+    // levada; o Líder é o herói de quem joga (um personagem do próprio save). Não vale para o ranking (encerrarPartida).
+    case 'comecarPartidaOnline': {
+      if (!estado.progresso.personagens.some((p) => p.classe === acao.lider) || !(estado.tipoJogador === 'conta' && estado.conta?.id)) return estado
+      const partidaAtual = { bioma: acao.bioma ?? 'floresta', pontoPartida: 'inicio', levar: {}, lider: acao.lider, tipo: 'online', online: true, iniciadaEm: acao.agora, custoDaCaravana: 0 }
+      return navegar(pedirSalvamento({ ...estado, partidaAtual, controleDaPartida: controleInicialDaPartida() }), 'partida')
     }
 
     // "Voltar ao Reino" da pausa: não tem atalho, passa pela contagem de 15 s do Q, que roda na partida (RF44, RF45).

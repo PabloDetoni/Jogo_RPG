@@ -221,6 +221,9 @@ async function jogarNoAparelho(aparelho, primeiro) {
 
   console.log('6. Floresta, Caravana, Preparação e a partida')
   await tocarNoLugarDoMapa('floresta')
+  // Parte 44: a escolha do tipo de partida (os três cartões) também cabe inteira no celular
+  await aba.esperarTela('Tipo de partida')
+  await telaInteira('Tipo de partida')
   await aba.esperarTela('Caravana')
   await telaInteira('Caravana')
   await aba.tocarNoBotao('Começar no início')

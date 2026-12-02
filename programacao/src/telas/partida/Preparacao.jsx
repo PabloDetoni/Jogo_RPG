@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { comContratadosNoTipo } from '../../regras/tipoDePartida.js'
 import Area from '../../componentes/Area.jsx'
 import Botao from '../../componentes/Botao.jsx'
 import Icone from '../../componentes/Icone.jsx'
@@ -97,7 +98,7 @@ function MochilaDaPartida() {
   const { estado, acoes } = useJogo()
   const { progresso } = estado
   const levar = estado.escolhasDaPartida.levar ?? {}
-  const capacidade = capacidadeDaPartida(progresso, progresso.lider)
+  const capacidade = capacidadeDaPartida(progresso, progresso.lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida?.tipo) })
   const [motivo, setMotivo] = useState(null)
   const usaveis = progresso.mochila.filter((item) => usavelNaPartida(itemDoCatalogo(item.id)))
   const peso = pesoDeLevar(levar)

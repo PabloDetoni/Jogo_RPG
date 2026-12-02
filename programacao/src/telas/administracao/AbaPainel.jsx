@@ -6,6 +6,7 @@ import { nomeDoItem } from '../../regras/textosDosItens.js'
 import { dataCurta, useCarregar } from './ajudantes.js'
 import { BarraDividida, BarrasDeitadas, Cartao, GraficoDeLinhas } from './graficos.jsx'
 import { resumoDeExemplo, seriesDeExemplo } from './painelDeExemplo.js'
+import { semSessaoNoDev } from './exemploNoDev.js'
 import { ErroComTentar, PainelDeAntes } from './PainelDeAntes.jsx'
 import { servicoAdm } from './servicoAdm.js'
 
@@ -37,6 +38,7 @@ const diaEMes = (dia) => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`
 export default function AbaPainel() {
   const [periodo, setPeriodo] = useState('30')
   const { carregando, dados, erro, carregar } = useCarregar(async () => {
+    if (await semSessaoNoDev()) return { ok: true, dados: { resumo: resumoDeExemplo(), series: seriesDeExemplo(periodo), exemplo: true } }
     const [resumo, series] = await Promise.all([servicoAdm.painelResumo(), servicoAdm.painelSeries(periodo)])
     if (resumo.ok && series.ok) return { ok: true, dados: { resumo: resumo.dados, series: series.dados } }
     if (resumo.faltaFuncao || series.faltaFuncao) {
@@ -81,7 +83,7 @@ export default function AbaPainel() {
     <div className="administracao-painel painel-novo">
       {exemplo && (
         <p className="painel-exemplo" role="note">
-          <strong>EXEMPLO</strong> · dados inventados, só no npm run dev: o banco ainda não tem o SQL 009 (supabase/009_painel_adm.sql).
+          <strong>EXEMPLO</strong> · dados inventados, só no npm run dev (sem o SQL 009 no banco ou sem uma conta de verdade da equipe).
         </p>
       )}
       <div className="administracao-cartoes">

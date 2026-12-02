@@ -618,3 +618,15 @@ html[data-toque] body {
 .moldura[data-toque] .area.caravana .caravana-mapa-e-paradas {
   width: 100%;
 }
+
+/* Parte 44: no celular, os três cartões do tipo de partida ocupam mais da tela e com menos folga por dentro */
+[data-toque] .tipos-de-partida {
+  top: 21cqh;
+  left: 2cqw;
+  right: 2cqw;
+  gap: 1.2cqw;
+}
+[data-toque] .cartao-tipo-de-partida {
+  gap: 0.6cqw;
+  padding: 1cqw;
+}

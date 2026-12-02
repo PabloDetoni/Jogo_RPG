@@ -662,3 +662,143 @@
   color: #b07a10;
   font-size: max(0.85em, var(--letra-minima, 0px));
 }
+
+/* ---------- O Banco de Ideias (Parte 38) ---------- */
+.ideias,
+.ideia-ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7em;
+}
+.ideias-filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5em 1em;
+}
+.ideias-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20em), 1fr));
+  gap: 0.6em;
+}
+.ideia-cartao {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 4.5em 1fr;
+  gap: 0.6em;
+  align-items: center;
+  padding: 0.5em;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: rgb(43 29 18 / 0.08);
+  border: 1px solid rgb(176 122 16 / 0.5);
+  border-radius: 0.35em;
+  cursor: pointer;
+}
+.ideia-cartao:hover,
+.ideia-cartao:focus-visible {
+  border-color: #f0b429;
+}
+.ideia-miniatura {
+  width: 4.5em;
+  height: 4.5em;
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#ddd 0 25%, #f4f4f4 0 50%) 0 0 / 1em 1em;
+  border-radius: 0.2em;
+}
+.ideia-sem-desenho {
+  display: grid;
+  place-items: center;
+  font-size: 0.75em;
+  opacity: 0.7;
+}
+.ideia-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+  min-width: 0;
+}
+.ideia-estado {
+  padding: 0 0.35em;
+  border-radius: 0.2em;
+  border: 1px solid currentColor;
+}
+.ideia-estado-aprovada {
+  color: #2f8a3a;
+}
+.ideia-estado-arquivada {
+  opacity: 0.6;
+}
+.ideia-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+  gap: 0.5em;
+}
+.ideia-campos label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+.ideia-descricao {
+  grid-column: 1 / -1;
+}
+.ideia-descricao textarea {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ideia-ataques {
+  list-style: none;
+  margin: 0 0 0.4em;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3em;
+}
+.ideia-ataques li {
+  display: grid;
+  grid-template-columns: 1fr 2fr 5em 5em auto;
+  gap: 0.3em;
+}
+.ideia-desenhos,
+.ideia-arquivos,
+.ideia-comentarios {
+  list-style: none;
+  margin: 0.4em 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+}
+.ideia-desenhos li,
+.ideia-arquivos li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+  max-width: 14em;
+}
+.ideia-desenho {
+  width: 8em;
+  height: 8em;
+  image-rendering: pixelated;
+  background: repeating-conic-gradient(#ddd 0 25%, #f4f4f4 0 50%) 0 0 / 1em 1em;
+}
+.ideia-arquivos img {
+  max-width: 12em;
+  max-height: 8em;
+}
+.ideia-comentarios {
+  flex-direction: column;
+}
+.ideia-comentarios p {
+  margin: 0.1em 0 0;
+}
+.ideia-ficha textarea {
+  font: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}

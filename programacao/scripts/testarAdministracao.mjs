@@ -201,6 +201,8 @@ async function pelaTela() {
     // o clicar lança erro se não acha o botão (não devolve nada)
     conferir('e o Reino tem o botão da Administração', await aba.clicar('⚙ Administração', false).then(() => true, () => false))
     await aba.esperar(`!!document.querySelector('.administracao [role=tab]')`, 'a Administração', 15000)
+    conferir('Parte 43: a Administração é a página /dev (rota de verdade)', (await aba.avaliar('location.pathname')) === '/dev', await aba.avaliar('location.pathname'))
+    const enderecos = { Painel: '/dev', Jogadores: '/dev/jogadores', Equipe: '/dev/equipe', Balanceamento: '/dev/balanceamento', 'Criação': '/dev/criacoes', 'Pendências': '/dev/pendencias', 'Imagens e sons': '/dev/imagens', Testes: '/dev/testes' }
     for (const nome of ['Painel', 'Jogadores', 'Equipe', 'Balanceamento', 'Criação', 'Pendências', 'Imagens e sons', 'Testes']) {
       await aba.avaliar(`([...document.querySelectorAll('[role=tab]')].find((t) => t.textContent.trim() === ${JSON.stringify(nome)})?.click(), true)`)
       await pausa(1800)
@@ -208,10 +210,17 @@ async function pelaTela() {
       const erro = /ainda não está no banco|recusou|Algo deu errado|Sem conexão/.test(texto)
       conferir(`a aba ${nome} abre sem erro do banco`, !erro && texto.length > 40, erro ? texto.slice(0, 160) : undefined)
       if (nome === 'Equipe') conferir('a Equipe mostra os títulos', ['Little B', 'Linguiçaiolo', 'Pitufo'].every((t) => texto.includes(t)))
+      conferir(`a aba ${nome} tem o endereço ${enderecos[nome]}`, (await aba.avaliar('location.pathname')) === enderecos[nome], await aba.avaliar('location.pathname'))
       await aba.print(`02-${nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\W+/g, '-')}`)
     }
     // sai do modo dev e da conta (a sessão do dono fica livre)
-    await aba.clicar('Voltar ao Reino')
+    // o Voltar do navegador volta para a aba anterior; "Voltar ao jogo" volta para "/" com o jogo como estava (o Reino)
+    await aba.avaliar('history.back()')
+    await aba.esperar(`location.pathname === '/dev/imagens'`, 'a aba anterior', 8000)
+    conferir('o Voltar do navegador volta para a aba anterior da Administração', true)
+    await aba.clicar('Voltar ao jogo')
+    await aba.esperar(`location.pathname === '/' && !!document.querySelector('.tela-reino')`, 'o Reino', 10000)
+    conferir('"Voltar ao jogo" volta para "/" com o jogo como estava (o Reino, logado, no modo dev)', await aba.avaliar(`document.body.innerText.includes('MODO DEV')`))
     await pausa(500)
     await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.includes('Configurações'))?.click(), true)`)
     await aba.esperar(`[...document.querySelectorAll('[role=switch]')].some((b) => b.textContent.trim().startsWith('Modo dev'))`, 'o interruptor do modo dev', 8000).catch(() => {})

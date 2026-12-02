@@ -11,6 +11,7 @@ import { estiloNaImagem, pontoEmPorcentagem } from '../../componentes/cenario/na
 import SimboloDaPlaca from '../../componentes/cenario/SimboloDaPlaca.jsx'
 import { desenharReinoAtras, desenharReinoFrente, imagensDaFrenteDoReino, imagensDoReino, prepararReino, prepararReinoFrente } from '../../componentes/cenario/desenhoDoReino.js'
 import { pedirTelaCheia } from '../../componentes/telaCheia.js'
+import { irParaPagina } from '../../rotas/navegar.js'
 import { estiloPosicao } from '../../componentes/posicao.js'
 import { animacoesDoCenario } from '../../dados/animacoesDoCenario.js'
 import { camadasDoReino, iconeDoOuro } from '../../dados/arte.js'
@@ -145,9 +146,9 @@ export default function Reino() {
         {ehDaEquipe(estado.conta?.papel) && <span className="marca-adm marca-adm-no-ranking">{estado.conta?.titulo ? `ADM · ${estado.conta.titulo}` : 'ADM'}</span>} · Líder: {lider} · <Icone nome={iconeDoOuro} tamanho="1.1em" />
         Ouro: {progresso.ouro} · Missão: {missao}
       </div>
-      {/* Parte 15: a equipe no modo dev abre a Administração daqui (não há endereço para ela) */}
+      {/* Parte 15: a equipe no modo dev abre a Administração daqui; Parte 43: ela é a página "/dev" (protegida) */}
       {estado.modoDev && (
-        <button type="button" className="botao botao-da-administracao" onClick={() => acoes.irPara('administracao')}>
+        <button type="button" className="botao botao-da-administracao" onClick={() => irParaPagina('/dev')}>
           ⚙ Administração
         </button>
       )}

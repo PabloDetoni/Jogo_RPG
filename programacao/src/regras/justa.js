@@ -185,7 +185,8 @@ export function textoDaContagem(estado, config = padrao) {
 export function lugarDosCavaleiros(estado, tela, config = padrao) {
   const desde = estado.agora - estado.faseDesde
   const [p0, p1] = tela.pontas
-  const encontro = [tela.meio - 14, tela.meio + 14]
+  const perto = tela.encontro ?? 14 // a distância do meio no choque (Parte 39: 22, os cavalos mais compridos)
+  const encontro = [tela.meio - perto, tela.meio + perto]
   const entre = (a, b, t) => a + (b - a) * Math.min(1, Math.max(0, t))
   if (estado.fase === 'investida') {
     // acelera: devagar no começo e depressa no fim

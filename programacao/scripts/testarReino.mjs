@@ -126,8 +126,8 @@ const aceitarMissao = async (titulo) => {
 const salvo = () => aba.avaliar(`JSON.parse(localStorage.getItem('jogo-rpg:convidado') ?? 'null')?.progresso ?? null`)
 const quantos = (progresso, id) => (progresso?.mochila ?? []).filter((item) => item.id === id).reduce((soma, item) => soma + item.quantidade, 0)
 const irAoReino = async () => {
-  // da Caravana (Parte 7), primeiro de volta ao Mapa
-  if ((await aba.titulo()) === 'Caravana' && (await clicar('Voltar ao Mapa'))) await pausa(200)
+  // da Caravana (Parte 7) e da escolha do tipo de partida (Parte 44), primeiro de volta ao Mapa
+  if (['Caravana', 'Tipo de partida'].includes(await aba.titulo()) && (await clicar('Voltar ao Mapa'))) await pausa(200)
   if ((await aba.titulo()) !== 'Reino') {
     if (await clicar('Voltar ao Reino')) await pausa(200)
     else if (await clicar('Voltar')) await pausa(200)
@@ -276,8 +276,8 @@ try {
     await pausa(500)
     const naFloresta = await aba.titulo()
     conferir(
-      `${tamanho}: no Mapa, a Tundra (bloqueada) não abre; o castelo volta ao Reino; a Fazenda abre o minijogo; a Floresta abre a Caravana (Parte 7)`,
-      naTundra === 'Mapa' && peloCastelo === 'Reino' && pelaFazenda === 'Minijogo da Fazenda' && naFloresta === 'Caravana',
+      `${tamanho}: no Mapa, a Tundra (bloqueada) não abre; o castelo volta ao Reino; a Fazenda abre o minijogo; a Floresta abre a escolha do tipo de partida (Parte 44; depois vem a Caravana)`,
+      naTundra === 'Mapa' && peloCastelo === 'Reino' && pelaFazenda === 'Minijogo da Fazenda' && naFloresta === 'Tipo de partida',
       { naTundra, peloCastelo, pelaFazenda, naFloresta },
     )
     await irAoReino()

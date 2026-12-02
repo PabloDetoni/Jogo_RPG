@@ -83,7 +83,8 @@
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  border: 3px solid #000;
+  border: 3px solid #20140a; /* Parte 39: a moldura de madeira com o friso dourado, como os painéis do jogo */
+  outline: 2px solid #c8902f;
   box-sizing: border-box;
   touch-action: none;
 }
@@ -99,11 +100,12 @@
   color: #fff;
   font-weight: bold;
   font-size: max(1.1cqw, var(--letra-minima, 0px));
+  text-shadow: 0 0.12cqw 0 #000;
   pointer-events: none;
 }
 .justa-aviso {
   position: absolute;
-  top: 22%;
+  top: 62%; /* Parte 39: em cima das pistas (vazias na contagem e no choque), para não tapar os cavaleiros */
   left: 50%;
   translate: -50% -50%;
   padding: 0.5cqw 1.4cqw;

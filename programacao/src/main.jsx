@@ -5,12 +5,23 @@ import './estilo/identidade.css'
 import './estilo/toque.css'
 import './estilo/equipe.css'
 import './estilo/telasNovas.css'
-import App from './App.jsx'
+import { RouterProvider } from 'react-router'
+import ProvedorDoJogo from './estado/ProvedorDoJogo.jsx'
+import { criarRoteador } from './rotas/roteador.jsx'
+import { guardarRoteador } from './rotas/navegar.js'
 import { carregarBalanceamentoPublicado } from './conta/balanceamentoPublicado.js'
 import { carregarCriacoesAprovadas } from './conta/criacoesAprovadas.js'
 
-// Parte 15: não há endereços dentro do jogo (nada de /admin ou /dev): qualquer caminho abre a Tela inicial, sem aviso
-if (typeof window !== 'undefined' && window.location.pathname !== '/') window.history.replaceState(null, '', '/' + window.location.search + window.location.hash)
+// Parte 43: o jogo fica em "/" e as páginas da equipe em "/dev/..." (protegidas: telas/equipe/AreaDaEquipe.jsx). Qualquer
+// outro endereço (/admin, /qualquer-coisa) volta para "/" sem deixar rastro (rotas/roteador.jsx). O endereço antigo do
+// Ateliê (/?atelie=<ideia>, Parte 38) vira a rota nova.
+if (typeof window !== 'undefined') {
+  const busca = new URLSearchParams(window.location.search)
+  if (busca.has('atelie')) {
+    const id = Number(busca.get('atelie')) || null
+    window.history.replaceState(null, '', id ? `/dev/atelie/${id}` : '/dev/atelie')
+  }
+}
 
 // Parte 15: os números publicados pela equipe e as criações aprovadas entram por cima dos do código (sem banco, nada muda)
 carregarBalanceamentoPublicado()
@@ -30,10 +41,16 @@ if (import.meta.env.PROD && typeof navigator !== 'undefined' && 'serviceWorker' 
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }
 
+const roteador = criarRoteador()
+guardarRoteador(roteador)
+
 fontePronta.then(() =>
   createRoot(document.getElementById('root')).render(
     <StrictMode>
-      <App />
+      {/* o estado do jogo fica em volta das rotas: ir às páginas da equipe e voltar não perde nada */}
+      <ProvedorDoJogo>
+        <RouterProvider router={roteador} />
+      </ProvedorDoJogo>
     </StrictMode>,
   ),
 )

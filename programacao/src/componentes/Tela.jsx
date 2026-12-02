@@ -21,6 +21,7 @@ const telasComTransicao = new Set(['reino', 'mapa', 'preparacao', 'partida', 're
 // semTitulo: para a Partida, onde o jogo ocupa a caixa inteira.
 // configuracoesEm: outro lugar para o botão Configurações (na Partida, dentro da faixa do HUD).
 // imagemDeFundo: um fundo escolhido pela própria tela (a cutscene troca as imagens), no lugar do da lista.
+// telaId e semTrilha (Parte 43): para as páginas da equipe, fora do jogo.
 // dicaEm: outro lugar para a dica da primeira visita (na Partida, que não tem título, ela fica em cima da barra de ações).
 // Visual novo (20/10), para as telas desenhadas (o Reino): semCantos tira o Salão da Glória e as Configurações (os
 // botões vêm na imagem), tituloOculto deixa o título só para o leitor de tela e ajudaEm muda o lugar do "?".
@@ -33,31 +34,35 @@ export default function Tela({
   semCantos = false,
   tituloOculto = false,
   ajudaEm = posicoes.cantos.ajuda,
+  telaId = null,
+  semTrilha = false,
   children,
 }) {
   const { estado, acoes } = useJogo()
-  const tela = telas[estado.tela]
-  const fundo = imagemDeFundo ?? urlDaArte(fundoDaTela(chavesDaArte, estado.tela))
+  // Parte 43: as páginas da equipe (/dev) dizem qual tela são (o jogo por baixo continua na dele) e não têm a trilha
+  const idDaTela = telaId ?? estado.tela
+  const tela = telas[idDaTela]
+  const fundo = imagemDeFundo ?? urlDaArte(fundoDaTela(chavesDaArte, idDaTela))
   const [aba, setAba] = useState(null)
-  const trilha = trilhaDaTela(estado.tela, estado.anteriores, aba)
+  const trilha = trilhaDaTela(idDaTela, estado.anteriores, aba)
   // No toque (Parte 14), a dica fala do dedo, não do mouse
   const { toque } = useToque()
-  const dica = toque ? (dicasNoToque[estado.tela] ?? textoParaOToque(dicasDasTelas[estado.tela])) : dicasDasTelas[estado.tela]
-  const mostrarDica = (!semTitulo || dicaEm) && estado.janelas.length === 0 && dicaVisivel(estado.tela, estado.preferencias?.dicasVistas, estado.dicaReaberta, Boolean(dica))
-  const temAjuda = Boolean(ajudaDasTelas[estado.tela])
+  const dica = toque ? (dicasNoToque[idDaTela] ?? textoParaOToque(dicasDasTelas[idDaTela])) : dicasDasTelas[idDaTela]
+  const mostrarDica = (!semTitulo || dicaEm) && estado.janelas.length === 0 && dicaVisivel(idDaTela, estado.preferencias?.dicasVistas, estado.dicaReaberta, Boolean(dica))
+  const temAjuda = Boolean(ajudaDasTelas[idDaTela])
   // Transição suave (ajustes de 14/10): o Reino, o Mapa, a Preparação, a partida e o Resumo entram num fade curto
-  const comTransicao = telasComTransicao.has(estado.tela)
+  const comTransicao = telasComTransicao.has(idDaTela)
 
   return (
     <div className={`tela ${className}${fundo ? ' tela-com-fundo' : ''}${comTransicao ? ' tela-com-transicao' : ''}`} style={fundo ? { backgroundImage: `url("${fundo}")` } : undefined}>
-      {!semTitulo && trilha.length > 1 && (
+      {!semTitulo && !semTrilha && trilha.length > 1 && (
         <nav className="trilha posicionado" style={estiloPosicao(posicoes.trilha)} aria-label="Onde você está">
           {trilha.map((passo, indice) => {
             const atual = indice === trilha.length - 1
             return (
               <span key={`${passo.id ?? 'aba'}-${passo.nome}`} className="trilha-passo">
                 {indice > 0 && <span className="trilha-separador" aria-hidden="true">›</span>}
-                {passo.id && !atual && passo.id !== estado.tela ? (
+                {passo.id && !atual && passo.id !== idDaTela ? (
                   <button type="button" className="trilha-link" onClick={() => acoes.irPara(passo.id)}>
                     {passo.nome}
                   </button>

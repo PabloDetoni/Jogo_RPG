@@ -1,3 +1,4 @@
+import AbaIdeias from './AbaIdeias.jsx'
 import { useState } from 'react'
 import Botao from '../../componentes/Botao.jsx'
 import Tela from '../../componentes/Tela.jsx'
@@ -20,6 +21,8 @@ const abas = [
   { id: 'equipe', nome: 'Equipe', Componente: AbaEquipe },
   { id: 'balanceamento', nome: 'Balanceamento', Componente: AbaBalanceamento },
   { id: 'criacao', nome: 'Criação', Componente: AbaCriacao },
+  // Parte 38: o Banco de Ideias da equipe (SQL 010)
+  { id: 'ideias', nome: 'Ideias', Componente: AbaIdeias },
   { id: 'pendencias', nome: 'Pendências', Componente: AbaPendencias },
   { id: 'imagens', nome: 'Imagens e sons', Componente: AbaImagensESons },
   { id: 'testes', nome: 'Testes', Componente: AbaTestes },
@@ -27,12 +30,16 @@ const abas = [
 
 // Administração (Parte 15, 28/11/2026): só a equipe, no modo dev. As abas falam com o banco pelo servicoAdm.js; o
 // banco confere o papel em cada pedido e registra cada ação no registro da equipe.
-export default function Administracao() {
+// Parte 43: é a página "/dev" (telas/equipe/AreaDaEquipe.jsx): a aba vem do endereço (aba, aoMudarAba), quem está
+// usando vem da guarda (quem: o banco, também depois do F5) e o "Voltar ao jogo" volta para "/".
+export default function Administracao({ aba: abaDaRota = null, aoMudarAba = null, quem = null, idDaIdeia = null, aoAbrirIdeia = null, aoAbrirAtelie = null, aoVoltarAoJogo = null }) {
   const { estado, acoes } = useJogo()
-  const [aba, setAba] = useState('painel')
+  const [abaLocal, setAbaLocal] = useState('painel')
+  const aba = abaDaRota ?? abaLocal
+  const setAba = aoMudarAba ?? setAbaLocal
   const [jogadorEscolhido, setJogadorEscolhido] = useState(null)
-  const papel = estado.conta?.papel
-  const eu = nomeComTitulo({ apelido: estado.conta?.apelido, titulo: estado.conta?.titulo, adm: true })
+  const papel = quem?.papel ?? estado.conta?.papel
+  const eu = nomeComTitulo({ apelido: quem?.apelido ?? estado.conta?.apelido, titulo: quem?.titulo ?? estado.conta?.titulo, adm: true })
   const Atual = abas.find((a) => a.id === aba)?.Componente ?? AbaPainel
   const abrirJogador = (apelido) => {
     setJogadorEscolhido(apelido)
@@ -40,7 +47,7 @@ export default function Administracao() {
   }
 
   return (
-    <Tela className="tela-administracao">
+    <Tela className="tela-administracao" telaId="administracao" semTrilha>
       <div className="administracao" role="region" aria-label="Administração">
         <div className="administracao-topo">
           <span className="administracao-quem">
@@ -55,11 +62,11 @@ export default function Administracao() {
           </div>
         </div>
         <div className="administracao-conteudo">
-          <Atual papel={papel} abrirJogador={abrirJogador} jogadorEscolhido={jogadorEscolhido} />
+          <Atual papel={papel} abrirJogador={abrirJogador} jogadorEscolhido={jogadorEscolhido} abrirAba={setAba} idDaIdeia={idDaIdeia} aoAbrirIdeia={aoAbrirIdeia} aoAbrirAtelie={aoAbrirAtelie} />
         </div>
       </div>
-      <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>
-        Voltar ao Reino
+      <Botao em={pos.voltarAoReino} onClick={() => (aoVoltarAoJogo ? aoVoltarAoJogo() : acoes.irPara('reino'))}>
+        Voltar ao jogo
       </Botao>
     </Tela>
   )

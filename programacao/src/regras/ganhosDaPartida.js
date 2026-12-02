@@ -20,7 +20,7 @@ import { ganharXp } from './xp.js'
 // Devolve o progresso novo e, para o Resumo, o XP de cada permanente com o nível de antes e o de depois.
 export function aplicarFimNoProgresso(
   progresso,
-  { ouroRecebido = 0, xpPorClasse = {}, monstros = 0, descobertas = null, itens = [], levados = {}, eventos = null, bossDerrotado = false, grandeVitoria = false, custoDaCaravana = 0 },
+  { ouroRecebido = 0, xpPorClasse = {}, monstros = 0, descobertas = null, itens = [], levados = {}, eventos = null, bossDerrotado = false, grandeVitoria = false, custoDaCaravana = 0, usouContratados = true },
 ) {
   const xpDosPersonagens = []
   const personagens = progresso.personagens.map((personagem) => {
@@ -45,7 +45,8 @@ export function aplicarFimNoProgresso(
         bossesDerrotados: (estatisticas.bossesDerrotados ?? 0) + (bossDerrotado ? 1 : 0),
         grandesVitorias: (estatisticas.grandesVitorias ?? 0) + (grandeVitoria ? 1 : 0),
       },
-      contratosTemporarios: gastarPartidaDosContratos(progresso.contratosTemporarios),
+      // (Parte 44: na partida normal os contratados ficaram no Reino, e o contrato não gasta)
+      contratosTemporarios: usouContratados ? gastarPartidaDosContratos(progresso.contratosTemporarios) : progresso.contratosTemporarios,
       mochila: juntarNaMochila(tirarOsLevados(progresso.mochila, levados), itens),
       // A missão ativa avança com o que a partida contou (Fase 4, TASK-078); o progresso soma entre partidas (RF26)
       missaoAtiva: avancarComEventos(progresso.missaoAtiva, eventos),

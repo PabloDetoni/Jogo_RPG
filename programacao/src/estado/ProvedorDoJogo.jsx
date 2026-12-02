@@ -188,6 +188,8 @@ export default function ProvedorDoJogo({ children }) {
 
     return {
       irPara: (destino) => despachar({ tipo: 'irPara', destino }),
+      // Parte 43: as páginas da equipe (/dev) dizem ao jogo que a tela é a da Administração (o título, o "?", a dica)
+      paginaDaEquipe: () => despachar({ tipo: 'paginaDaEquipe' }),
       voltar: () => despachar({ tipo: 'voltar' }),
       abrirJanela: (janela) => despachar({ tipo: 'abrirJanela', janela }),
       fecharJanela: () => despachar({ tipo: 'fecharJanela' }),
@@ -259,6 +261,8 @@ export default function ProvedorDoJogo({ children }) {
       devVirarEquipe: () => despachar({ tipo: 'devVirarEquipe' }),
       escolherClasseInicial: (classe) => despachar({ tipo: 'escolherClasseInicial', classe }),
       escolherBioma: (bioma) => despachar({ tipo: 'escolherBioma', bioma }),
+      escolherTipoDePartida: (qual) => despachar({ tipo: 'escolherTipoDePartida', qual }),
+      comecarPartidaOnline: ({ lider, bioma }) => despachar({ tipo: 'comecarPartidaOnline', lider, bioma, agora: new Date().toISOString() }),
       escolherPontoPartida: (pontoPartida) => despachar({ tipo: 'escolherPontoPartida', pontoPartida }),
       escolherLider: (classe) => despachar({ tipo: 'escolherLider', classe }),
       comecarPartida: () => despachar({ tipo: 'comecarPartida', agora: new Date().toISOString() }),

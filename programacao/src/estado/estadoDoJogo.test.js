@@ -12,6 +12,7 @@ const progressoComMago = { ...progressoInicial(), personagens: [novoPersonagem('
 const irAtePreparacao = [
   { tipo: 'irPara', destino: 'mapa' },
   { tipo: 'escolherBioma', bioma: 'floresta' },
+  { tipo: 'escolherTipoDePartida', qual: 'comNpcs' },
   { tipo: 'escolherPontoPartida', pontoPartida: 'inicio' },
 ]
 const comecar = { tipo: 'comecarPartida', agora: '2026-10-05T12:00:00.000Z' }
@@ -534,13 +535,16 @@ describe('painel DEV: mexe no save só fora da partida (5c)', () => {
 
 describe('Floresta: Ponto de partida e mapa descoberto (Fase 3, RF32, RF40)', () => {
   it('a Caravana (Parte 7) aparece sempre, com o início escolhido de começo', () => {
+    // (Parte 44: entre o Mapa e a Caravana, a escolha do tipo de partida)
     const e = fazer(convidadoComMago(), { tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' })
-    expect(e.tela).toBe('pontoPartida')
-    expect(e.escolhasDaPartida.pontoPartida).toBe('inicio')
+    expect(e.tela).toBe('tipoDePartida')
+    const depois = fazer(e, { tipo: 'escolherTipoDePartida', qual: 'normal' })
+    expect(depois.tela).toBe('pontoPartida')
+    expect(depois.escolhasDaPartida.pontoPartida).toBe('inicio')
   })
 
   it('Caravana: sem ouro não começa; com ouro, o preço fica reservado e sai só no fim (em qualquer resultado)', () => {
-    const ate = [{ tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' }, { tipo: 'escolherPontoPartida', pontoPartida: 'neutraDaEntrada' }]
+    const ate = [{ tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' }, { tipo: 'escolherTipoDePartida', qual: 'normal' }, { tipo: 'escolherPontoPartida', pontoPartida: 'neutraDaEntrada' }]
     const pobre = fazer(convidadoComMago(), ...ate, comecar)
     expect(pobre.partidaAtual).toBeFalsy()
     const rico = { ...convidadoComMago(), progresso: { ...convidadoComMago().progresso, ouro: 1000 } }
@@ -563,8 +567,19 @@ describe('Floresta: Ponto de partida e mapa descoberto (Fase 3, RF32, RF40)', ()
     expect(e.progresso.regioesDescobertas.floresta).toEqual(['facil'])
     expect(e.progresso.mapasDescobertos.floresta).toEqual({ nevoa: 'ff', areas: ['clareiraDasFlores'] })
     expect(e.ultimoResultado).toMatchObject({ areasNovas: ['clareiraDasFlores'], xpDeExploracao: 30 })
-    e = fazer(e, { tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' })
+    e = fazer(e, { tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' }, { tipo: 'escolherTipoDePartida', qual: 'normal' })
     expect(e.tela).toBe('pontoPartida')
+  })
+
+  it('Parte 44: a partida normal deixa os contratados no Reino (o contrato não gasta); a com NPCs leva e gasta; a online só com conta', () => {
+    const comContrato = (e) => ({ ...e, progresso: { ...e.progresso, ouro: 500, contratosTemporarios: [{ classe: 'tanque', partidasRestantes: 2 }] } })
+    const ate = (qual) => [{ tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' }, { tipo: 'escolherTipoDePartida', qual }, { tipo: 'escolherPontoPartida', pontoPartida: 'inicio' }, comecar, { tipo: 'encerrarPartida', fim: { como: 'retornoQ' } }]
+    const normal = fazer(comContrato(convidadoComMago()), ...ate('normal'))
+    expect(normal.progresso.contratosTemporarios).toEqual([{ classe: 'tanque', partidasRestantes: 2 }])
+    const comNpcs = fazer(comContrato(convidadoComMago()), ...ate('comNpcs'))
+    expect(comNpcs.progresso.contratosTemporarios).not.toEqual([{ classe: 'tanque', partidasRestantes: 2 }])
+    const convidadoOnline = fazer(convidadoComMago(), { tipo: 'irPara', destino: 'mapa' }, { tipo: 'escolherBioma', bioma: 'floresta' }, { tipo: 'escolherTipoDePartida', qual: 'online' })
+    expect(convidadoOnline.tela).toBe('tipoDePartida')
   })
 
   it('a arena de teste (só no npm run dev) vai direto para a Preparação', () => {

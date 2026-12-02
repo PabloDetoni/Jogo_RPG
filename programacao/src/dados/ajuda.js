@@ -26,6 +26,8 @@ export const dicasDasTelas = {
   mina: 'Minijogo: clique 3 vezes em cada pedra para quebrar.',
   lago: 'Minijogo: quando a boia afundar, clique rápido.',
   duelo: 'Duelo para 2 jogadores no mesmo teclado: Jogador 1 com A, D, W, S e F; Jogador 2 com as setas e L. Melhor de 3.',
+  tipoDePartida: 'Escolha como jogar: só com os seus personagens, com os contratados da Guilda ou online, com outros jogadores (só com conta).',
+  partidaOnline: 'Abra uma partida para os amigos entrarem, ou procure as partidas abertas na sua rede. A partida online não vale para o ranking.',
   justa: 'Justa para 2 jogadores no mesmo teclado: acerte as notas na linha para somar força e escolha atacar ou defender antes do choque.',
   pontoPartida: 'A Caravana: comece no início de graça ou pague para começar mais à frente. Mais longe é mais caro, mais difícil e a fuga custa mais.',
   preparacao: 'Escolha o Líder e o que levar na mochila. Depois, Começar partida.',
@@ -108,9 +110,19 @@ export const ajudaDasTelas = {
   ],
   justa: [
     'A justa para 2 jogadores no mesmo aparelho (o multiplayer local): dois cavaleiros, um em cada ponta da arena. A cada rodada as notas caem no ritmo; cada acerto na linha soma força (bem no meio, um acerto perfeito, soma mais). Errar não tira força, só quebra a sequência.',
-    'Jogador 1: as pistas W A S D, E ataca e R defende. Jogador 2: as setas, o ponto (.) ataca e a tecla depois dele (; no teclado brasileiro, / no americano) defende (também valem o Ctrl e o Shift da direita e o 1 e o 2 do teclado numérico). No celular, cada um toca as pistas da sua metade e os botões Atacar e Defender.',
+    'Jogador 1: as pistas W A S D, E ataca e R defende. Jogador 2: as setas, N ataca e M defende (também valem o ponto (.) para atacar, a tecla depois dele (; no teclado brasileiro, / no americano) para defender, o Ctrl e o Shift da direita e o 1 e o 2 do teclado numérico). No celular, cada um toca as pistas da sua metade e os botões Atacar e Defender.',
     'Atacar ou defender: aperte quantas vezes quiser durante a rodada; vale a última, e ela fica escondida até o choque. Sem escolher, você defende.',
     'No choque: ataque contra ataque, os dois levam a força do outro; defesa contra defesa, nada; ataque contra defesa, o ataque com mais força quebra a defesa e tira a diferença (com menos ou a mesma força, a defesa segura). A cada rodada as notas caem mais rápido. Quem zerar a vida do outro vence.',
     'É só diversão: não dá XP nem ouro, não entra no ranking e não gasta as rodadas do dia.',
+  ],
+  tipoDePartida: [
+    'Partida normal: você e os seus personagens; os aliados lutam com a IA. Os contratados da Guilda ficam no Reino e o contrato não gasta.',
+    'Partida com NPCs: o mesmo, com os contratados da Guilda junto (cada contrato temporário gasta uma partida). Sem ninguém contratado, o cartão fica cinza.',
+    'Partida online: com outros jogadores, cada um no seu computador. Só com conta e logado; não vale para o ranking.',
+  ],
+  partidaOnline: [
+    'Abrir partida: você é o anfitrião e o Líder do grupo. Os amigos pedem para entrar e você aceita ou recusa; dá para tirar alguém antes de começar.',
+    'Procurar partidas: a lista das partidas abertas na mesma rede (a mesma internet de casa). Escolha uma classe que ninguém da sala escolheu e peça para entrar. Também dá para entrar pelo código de 5 letras.',
+    'Cada um ganha no próprio save o XP do seu herói e a sua parte do ouro. A partida online não vale para o ranking.',
   ],
 }

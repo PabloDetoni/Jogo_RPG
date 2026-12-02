@@ -13,6 +13,7 @@ Todo o SQL do jogo fica nesta pasta, em arquivos numerados. Cada um é rodado **
 | `007_biblioteca_da_administracao.sql` | a biblioteca da Administração (listar e apagar as imagens e os sons) | Parte 15 · rodado (30/11, o Claude do chat) |
 | `008_mobs_e_npcs_criados.sql` | o mob e o NPC aprovados chegam ao jogo de todos | Parte 21 · rodado (30/11, o Claude do chat) |
 | `009_painel_adm.sql` | o Painel da Administração (Parte 37, Fase Extra): a partida guarda o Líder, a região do fim e quem derrubou; a tabela das compras; `adm_painel_resumo` e `adm_painel_series` | Parte 37 (30/11) · rodado (30/11, o Claude do chat) |
+| `010_banco_de_ideias.sql` | o Banco de Ideias da Administração (Parte 38, Fase Extra): as ideias da equipe (tipo, descrição, ataques, estado), os esboços do Ateliê, os arquivos (imagem e som no Storage, `ideias/`), os comentários e o histórico; as funções `adm_ideia*` conferem a equipe e registram em `registro_adm` | Parte 38 (30/11) · rodado (30/11, o Claude do chat) |
 
 ## Rodar o 006 (Parte 15; o Claude do chat roda)
 
@@ -78,3 +79,9 @@ conseguem entrar no jogo).
 - O jogo usa só a chave **publicável**. A chave secreta (secret / service_role) não entra no código, no `.env.local` nem na Vercel.
 - Toda tabela tem RLS ligado. Escrever no save ou na sessão só pelas funções, que conferem `auth.uid()`.
 - O convidado nunca grava nada no banco (RF01).
+
+## Edge Functions
+
+| Função | Para quê | Situação |
+|---|---|---|
+| `functions/rede-local` | a "mesma rede" da partida online (Parte 45): devolve um resumo do endereço de internet (HMAC com a chave de serviço do próprio Supabase, trocado todo dia), nunca o IP; só para quem está logado | publicada em 01/12 (pelo Claude Code, pela conexão do Supabase) |

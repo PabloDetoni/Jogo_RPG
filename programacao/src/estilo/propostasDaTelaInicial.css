@@ -1,0 +1,345 @@
+/* ---------- As 3 propostas de tela inicial (Parte 41; só no npm run dev, /?tela-inicial=1|2|3). Nenhum botão se move:
+   as animações são só do fundo (o voo pelo mapa, os NPCs, as tochas) ---------- */
+.tela-inicial-proposta {
+  overflow: hidden;
+}
+.tela-inicial-proposta > .botao,
+.tela-inicial-proposta > .posicionado {
+  z-index: 2;
+}
+.tela-inicial-proposta .nome-do-jogo {
+  pointer-events: none;
+}
+
+/* ---- 1. Os heróis na colina ---- */
+.proposta-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+  z-index: 0;
+}
+.proposta-herois-nome .nome-do-jogo-titulo {
+  font-size: max(9.5cqw, var(--letra-minima, 0px));
+  letter-spacing: 0.5cqw;
+  text-shadow:
+    0 0.5cqw 0 #7a1a10,
+    0.3cqw 0 0 #20140a,
+    -0.3cqw 0 0 #20140a,
+    0 0.3cqw 0 #20140a,
+    0 -0.3cqw 0 #20140a,
+    0 0.9cqw 1.4cqw rgb(0 0 0 / 0.5);
+}
+.proposta-herois-nome .nome-do-jogo-frase {
+  background: rgb(32 20 10 / 0.78);
+  color: #fff6dc;
+}
+
+/* ---- 2. O mapa do mundo: o voo da câmera (só o fundo) e a placa de madeira ---- */
+.proposta-mapa-janela {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #123a7a;
+  z-index: 0;
+}
+.proposta-mapa-voo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+  animation: voo-pelo-mapa 38s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.proposta-mapa-voo.parado {
+  animation: none;
+  transform: scale(1.7) translate(0%, 4%);
+}
+/* da Floresta (embaixo, à esquerda) até o Reino (no meio) e um pouco para o deserto */
+@keyframes voo-pelo-mapa {
+  0% {
+    transform: scale(2.1) translate(17%, -17%);
+  }
+  55% {
+    transform: scale(1.75) translate(0%, 4%);
+  }
+  100% {
+    transform: scale(1.55) translate(-12%, -6%);
+  }
+}
+.proposta-mapa-luz {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 38% 50%, transparent 45%, rgb(10 16 40 / 0.55) 100%);
+}
+.proposta-mapa.de-noite .proposta-mapa-luz {
+  background:
+    radial-gradient(ellipse at 38% 50%, rgb(255 200 120 / 0.08) 0%, transparent 40%),
+    linear-gradient(rgb(6 10 40 / 0.55), rgb(6 10 40 / 0.55)),
+    radial-gradient(ellipse at 38% 50%, transparent 45%, rgb(4 6 20 / 0.6) 100%);
+}
+.proposta-placa {
+  z-index: 2;
+  width: 34cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2cqw;
+  padding: 3cqw 2.4cqw 3.2cqw;
+  box-sizing: border-box;
+  border: 0.35cqw solid #20140a;
+  border-radius: 0.6cqw;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 5.6cqw, #4a2e17 5.6cqw 5.9cqw),
+    linear-gradient(90deg, #7a4f2a, #8a5a32 30%, #7a4f2a 70%, #6b4423);
+  box-shadow:
+    inset 0 0.4cqw 0 #b07a48,
+    inset 0 -0.5cqw 0 #4a2e17,
+    0 1.2cqw 2cqw rgb(0 0 0 / 0.45);
+}
+.proposta-prego {
+  position: absolute;
+  width: 0.9cqw;
+  height: 0.9cqw;
+  background: #f0e0a0;
+  border: 0.18cqw solid #5c3a1f;
+  border-radius: 50%;
+}
+.proposta-prego.p1 {
+  top: 1cqw;
+  left: 1cqw;
+}
+.proposta-prego.p2 {
+  top: 1cqw;
+  right: 1cqw;
+}
+.proposta-prego.p3 {
+  bottom: 1cqw;
+  left: 1cqw;
+}
+.proposta-prego.p4 {
+  bottom: 1cqw;
+  right: 1cqw;
+}
+/* o nome entalhado na madeira */
+.proposta-placa-nome .nome-do-jogo-titulo {
+  font-size: max(5.6cqw, var(--letra-minima, 0px));
+  color: #ffe9a8;
+  text-shadow:
+    0 0.3cqw 0 #3a2410,
+    0 -0.15cqw 0 #c89048;
+}
+.proposta-placa-nome .nome-do-jogo-frase {
+  background: rgb(32 20 10 / 0.55);
+  color: #fff1cf;
+  border-color: #c8902f;
+}
+.proposta-placa-botoes {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.2cqw;
+  width: 80%;
+}
+
+/* ---- 3. O portão do Reino: o fundo mais perto, os NPCs no caminho, as tochas e as placas penduradas ---- */
+.proposta-portao-fundo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.32) translate(1%, -3%);
+  transform-origin: 50% 75%;
+  z-index: 0;
+}
+.proposta-portao.de-noite .proposta-portao-fundo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(8 14 46 / 0.55);
+}
+.proposta-portao-tochas span {
+  position: absolute;
+  top: 63%;
+  width: 3cqw;
+  height: 3cqw;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 210 110 / 0.95) 0 18%, rgb(255 150 60 / 0.45) 40%, transparent 70%);
+  animation: tocha 0.9s steps(3) infinite alternate;
+  opacity: 0;
+  z-index: 1;
+}
+.proposta-portao.de-noite .proposta-portao-tochas span {
+  opacity: 1;
+}
+.proposta-portao-tochas span:first-child {
+  left: 44.5%;
+}
+.proposta-portao-tochas span:last-child {
+  left: 56.5%;
+  animation-delay: 0.3s;
+}
+@keyframes tocha {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 1.25;
+  }
+}
+.proposta-portao.parado .proposta-portao-tochas span,
+.proposta-portao.parado .proposta-npc {
+  animation: none;
+}
+/* os NPCs: saem do portão (pequenos, longe) e descem o caminho até perto (maiores), um de cada vez */
+.proposta-portao-caminho {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.proposta-npc {
+  position: absolute;
+  left: 51%;
+  top: 66%;
+  width: 4cqw;
+  aspect-ratio: 1;
+  translate: -50% -100%;
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  opacity: 0;
+  animation:
+    npc-no-caminho 14s linear infinite,
+    npc-passo 0.5s steps(2) infinite;
+}
+.proposta-portao.parado .proposta-npc:first-child {
+  opacity: 1;
+  top: 86%;
+  width: 6cqw;
+}
+@keyframes npc-no-caminho {
+  0% {
+    top: 66%;
+    left: 50.5%;
+    width: 3.4cqw;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  60% {
+    top: 88%;
+    left: 52%;
+    width: 8cqw;
+    opacity: 1;
+  }
+  72% {
+    top: 100%;
+    left: 53%;
+    width: 9.5cqw;
+    opacity: 0;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+@keyframes npc-passo {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+/* a trave de madeira no alto, a placa do nome pendurada por correntes, o poste das placas da esquerda */
+.proposta-trave {
+  position: absolute;
+  top: 3.5%;
+  left: 22%;
+  right: 22%;
+  height: 1.6cqw;
+  background: linear-gradient(#8a5a32, #5c3a1f);
+  border: 0.25cqw solid #20140a;
+  border-radius: 0.4cqw;
+  z-index: 2;
+}
+.proposta-pendurada {
+  z-index: 2;
+  padding: 1.6cqw 2.6cqw 1.8cqw;
+  background: linear-gradient(90deg, #7a4f2a, #8a5a32 35%, #7a4f2a 70%, #6b4423);
+  border: 0.3cqw solid #20140a;
+  border-radius: 0.5cqw;
+  box-shadow:
+    inset 0 0.35cqw 0 #b07a48,
+    inset 0 -0.4cqw 0 #4a2e17,
+    0 1cqw 1.6cqw rgb(0 0 0 / 0.4);
+}
+.proposta-pendurada-nome {
+  position: absolute;
+  top: 9%;
+  left: 50%;
+  translate: -50% 0;
+}
+.proposta-portao-nome .nome-do-jogo-titulo {
+  font-size: max(6cqw, var(--letra-minima, 0px));
+  color: #ffe9a8;
+  text-shadow:
+    0 0.3cqw 0 #3a2410,
+    0 -0.15cqw 0 #c89048;
+}
+.proposta-portao-nome .nome-do-jogo-frase {
+  background: rgb(32 20 10 / 0.55);
+  color: #fff1cf;
+  border-color: #c8902f;
+}
+/* as correntes: dois traços de elos em cima de cada placa */
+.proposta-corrente {
+  position: absolute;
+  bottom: 100%;
+  width: 0.5cqw;
+  height: 4.8cqw;
+  background: repeating-linear-gradient(180deg, #c8ccd8 0 0.6cqw, #5d6377 0.6cqw 0.9cqw);
+  border-inline: 0.12cqw solid #20140a;
+}
+.proposta-corrente.esquerda {
+  left: 14%;
+}
+.proposta-corrente.direita {
+  right: 14%;
+}
+.proposta-pendurada-botao {
+  padding: 1cqw;
+}
+.proposta-pendurada-botao .proposta-corrente {
+  height: 3.6cqw;
+}
+.proposta-poste {
+  position: absolute;
+  left: 3%;
+  top: 40%;
+  width: 28cqw;
+  height: 1.4cqw;
+  background: linear-gradient(#8a5a32, #5c3a1f);
+  border: 0.25cqw solid #20140a;
+  border-radius: 0.3cqw;
+  z-index: 2;
+}
+.proposta-poste::before {
+  content: '';
+  position: absolute;
+  left: -0.25cqw;
+  top: -0.25cqw;
+  width: 1.8cqw;
+  height: 60cqh;
+  background: linear-gradient(90deg, #6b4423, #8a5a32, #5c3a1f);
+  border: 0.25cqw solid #20140a;
+}
+.proposta-placa-botao {
+  min-width: 20cqw;
+}

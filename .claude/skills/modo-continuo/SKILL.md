@@ -29,8 +29,7 @@ entre as fases. Se a sessão acabar no meio, o Pablo manda "Continue o modo cont
 
 ## Fim de cada fase
 
-**Fase Extra (desde 30/11):** commit local no ramo `extra` (nada de push nem de publicar; só sobe com o "pode subir" do Pablo para uma parte) → skill `relatorio-de-fase` → seguir direto para a próxima parte. O Pablo testa no próprio computador (`npm run dev`); o relatório diz como abrir cada coisa nova e marca cada parte como "pronta para subir" ou "precisa do Pablo ver".
-(Antes da Fase Extra: skill `publicar` → relatório → próxima fase; o Pablo testava no site.)
+**A Fase Extra acabou em 01/12:** cada parte pronta e testada vai para o `main` e para o site (skill `publicar`, com os testes antes e a conferência do site depois) → relatório → próxima parte. O Pablo testa no site. O `main` nunca fica quebrado.
 
 ## Parar e esperar o Pablo só quando
 

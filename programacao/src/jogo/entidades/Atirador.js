@@ -34,8 +34,7 @@ export default class Atirador extends Inimigo {
 
     const ate = this.distanciaAte(alvo)
     if (ate <= config.alcanceDoTiro && podeUsar(agora, this.ultimoTiro, config.msEntreTiros)) {
-      this.estado = 'mirando'
-      this.fimDoAviso = agora + config.msDeAviso
+      this.mirar(agora)
       return
     }
 
@@ -46,7 +45,15 @@ export default class Atirador extends Inimigo {
     this.andar(velocidade)
   }
 
+  // O aviso do tiro: pisca mirando (Parte 47: virou um método para o convidado repetir)
+  mirar(agora) {
+    this.contarGolpe('mirar')
+    this.estado = 'mirando'
+    this.fimDoAviso = agora + this.config.msDeAviso
+  }
+
   atirar(agora) {
+    this.contarGolpe('atirar')
     this.estado = 'perseguindo'
     this.ultimoTiro = agora
     const alvo = this.alvo

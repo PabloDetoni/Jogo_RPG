@@ -71,6 +71,7 @@ export default class MobVermelho extends Inimigo {
   // Meio segundo de aviso antes do golpe: pisca e encolhe (ninguém leva golpe sem ver)
   avisar(agora) {
     const { config } = this
+    this.contarGolpe('avisar')
     this.estado = 'avisando'
     this.fimDoAviso = agora + config.msDeAviso
     this.parar()
@@ -82,6 +83,7 @@ export default class MobVermelho extends Inimigo {
   darBote(agora) {
     const { config } = this
     const velocidadeDoBote = config.distanciaDoBote / (config.msDeBote / 1000)
+    this.contarGolpe('darBote')
     this.estado = 'bote'
     this.ultimoBote = agora
     this.fimDoBote = agora + config.msDeBote

@@ -63,6 +63,11 @@ export default class Inimigo extends Entidade {
     return this.estado !== 'passeando'
   }
 
+  // Parte 47: na partida online, o anfitrião conta o golpe aos convidados (eles repetem só a animação, sem dano)
+  contarGolpe(golpe, tipo = null) {
+    this.cena.rede?.golpeDoMob?.(this, golpe, tipo)
+  }
+
   distanciaAte(alvo) {
     return Math.hypot(alvo.x - this.x, alvo.y - this.y)
   }

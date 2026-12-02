@@ -11,6 +11,9 @@ import { carregamentoInicial, demorouDemais, progressoDoCarregamento } from '../
 import CarregandoAPartida from './CarregandoAPartida.jsx'
 import { musicaDaTela } from '../../regras/som.js'
 import { montarGrupoDaPartida } from '../../regras/grupoDaPartida.js'
+import { sessaoDeRede } from '../../rede/sessao.js'
+import { grupoParaACena } from '../../regras/rede.js'
+import { comContratadosNoTipo } from '../../regras/tipoDePartida.js'
 import BarraDeTeste from './BarraDeTeste.jsx'
 import HudDaPartida, { AvisosDaPartida } from './HudDaPartida.jsx'
 import { MapaGrande, MapaInteiro } from './Minimapa.jsx'
@@ -22,6 +25,7 @@ import { useToque } from '../../componentes/useToque.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { deveLigarModoLeve, modoLeveAtivo } from '../../regras/toque.js'
 import ControlesDeToque from './ControlesDeToque.jsx'
+import DesmaioOnline from './DesmaioOnline.jsx'
 import NaCamadaDasJanelas from '../../componentes/NaCamadaDasJanelas.jsx'
 import { ferramentasDeDevLigadas } from '../../regras/administracao.js'
 
@@ -41,7 +45,15 @@ export default function Partida() {
 
   // O progresso não muda durante a partida (RF12), então o grupo é montado uma vez só
   const lider = estado.partidaAtual?.lider ?? null
-  const grupo = useMemo(() => montarGrupoDaPartida(estado.progresso, lider), [estado.progresso, lider])
+  // (Parte 44: na partida normal, os contratados da Guilda ficam no Reino)
+  const comContratados = comContratadosNoTipo(estado.partidaAtual?.tipo)
+  // Parte 45: na partida online, o grupo é o da sala (cada um com o seu herói; os do anfitrião sem dono, com a IA)
+  const online = Boolean(estado.partidaAtual?.online)
+  const [sala] = useState(() => (online ? sessaoDeRede.situacao : null))
+  const grupo = useMemo(
+    () => (sala?.grupo ? grupoParaACena(sala.grupo, sala.meuIndice, sala.papel) : montarGrupoDaPartida(estado.progresso, lider, { comContratados })),
+    [estado.progresso, lider, comContratados, sala],
+  )
   // O mapa (bioma) e onde o grupo nasce (ponto de partida), escolhidos antes de começar
   const bioma = estado.partidaAtual?.bioma ?? 'floresta'
   const pontoPartida = estado.partidaAtual?.pontoPartida ?? 'inicio'
@@ -51,7 +63,20 @@ export default function Partida() {
   const levar = estado.partidaAtual?.levar ?? null
   // A missão ativa do começo da partida: a partida avisa no HUD quando algo conta para ela (Fase 4, TASK-078)
   const missao = estado.progresso.missaoAtiva
-  const partida = useMemo(() => ({ bioma, pontoPartida, descobertas, levar, missao }), [bioma, pontoPartida, descobertas, levar, missao])
+  const convidado = sala?.papel === 'convidado'
+  const partida = useMemo(() => ({ bioma, pontoPartida, descobertas, levar, missao, ...(sala?.grupo ? { rede: true, semMobs: convidado, espelho: convidado } : {}) }), [bioma, pontoPartida, descobertas, levar, missao, sala, convidado])
+  // no fim (ou saindo da tela), a partida online fecha a sala (um instante depois: no npm run dev, o React desmonta e
+  // monta de novo de propósito, e aí a tela continua)
+  const montada = useRef(false)
+  useEffect(() => {
+    montada.current = true
+    return () => {
+      montada.current = false
+      setTimeout(() => {
+        if (!montada.current && online) sessaoDeRede.terminarPartida()
+      }, 0)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => ponte.ouvir('situacao', setSituacao), [ponte])
 
@@ -130,7 +155,9 @@ export default function Partida() {
   // "Em combate", "retornando" e "fugindo", na hora em que mudam (o Esc e a pausa dependem disso)
   useEffect(() => ponte.ouvir('andamento', acoes.atualizarAndamento), [ponte, acoes])
   // A pausa congela o jogo; as Configurações e o aviso da fuga não pausam (Conceito §11.8)
-  useEffect(() => ponte.definirPausa(pausado), [ponte, pausado])
+  // (Parte 47: na partida online, a pausa abre a janela, mas o jogo continua: os outros estão jogando, e o anfitrião
+  // parado derrubaria todo mundo)
+  useEffect(() => ponte.definirPausa(pausado && !online), [ponte, pausado, online])
 
   // Mensagens curtas do HUD: cada uma some sozinha; aparecem no máximo algumas juntas. As do mesmo tipo que chegam no
   // mesmo instante viram uma linha só (ajustes de 14/10: vários subindo de nível de uma vez não empurram as outras)
@@ -241,6 +268,10 @@ export default function Partida() {
       },
       pausar: () => acoes.esc(),
       mapa: () => alternar('mapaDaPartida'),
+      // Parte 47: quem desmaiou na partida online assiste os outros (Tab e as setas trocam) ou sai com a parte dele
+      assistir: (passo = 1) => ponte.avisar('comando', { tipo: 'assistir', passo }),
+      pararDeAssistir: () => ponte.avisar('comando', { tipo: 'pararDeAssistir' }),
+      sairComAParte: () => ponte.avisar('comando', { tipo: 'sairComAParte' }),
       mudo: () => acoes.alternarPreferencia('mudo'),
     }
   }, [ponte, acoes])
@@ -251,6 +282,13 @@ export default function Partida() {
       const tecla = evento.key.toLowerCase()
       const mochila = atual.current.janelas.at(-1) === 'mochilaDaPartida'
       const digitando = evento.target instanceof HTMLElement && evento.target.matches('input, textarea, select')
+      // Parte 47: assistindo outro jogador (desmaiado na partida online), Tab e as setas trocam de jogador
+      const assistindo = Boolean(atual.current.situacao?.online?.assistindo) && atual.current.janelas.length === 0
+      if (assistindo && (tecla === 'tab' || tecla === 'arrowright' || tecla === 'arrowleft')) {
+        evento.preventDefault()
+        if (!evento.repeat) comandos.assistir(tecla === 'arrowleft' || (tecla === 'tab' && evento.shiftKey) ? -1 : 1)
+        return
+      }
       // Tab nunca troca o foco da página na partida: abre e fecha o mapa grande (Parte 16)
       if (tecla === 'tab') {
         evento.preventDefault()
@@ -287,6 +325,7 @@ export default function Partida() {
         aoTeletransportar={ferramentas ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
       />
       <AvisosDaPartida situacao={situacao} mensagens={mensagens} />
+      {online && carregado && <DesmaioOnline situacao={situacao} aoAssistir={comandos.assistir} aoPararDeAssistir={comandos.pararDeAssistir} aoSair={comandos.sairComAParte} />}
       {/* Na pausa, o mapa inteiro com a névoa do que não foi descoberto (Parte 5); no toque, também pelo botão Mapa */}
       {/* Parte 42: o mapa da pausa, o mapa grande e a mochila vão para a camada das janelas (acima do HUD e da pausa) */}
       {pausado && situacao?.minimapa && (

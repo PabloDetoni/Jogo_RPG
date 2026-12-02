@@ -59,7 +59,10 @@ export default class GuardiaoDaFloresta extends Inimigo {
     if (this.estado === 'avisando') {
       this.parar()
       this.atualizarAviso(agora)
-      if (agora >= this.fimDoAviso) this.atacar(agora)
+      if (agora >= this.fimDoAviso) {
+        this.contarGolpe('atacar')
+        this.atacar(agora)
+      }
       return
     }
     if (this.estado === 'atacando') {
@@ -74,10 +77,15 @@ export default class GuardiaoDaFloresta extends Inimigo {
     }
     const ate = this.distanciaAte(alvo)
     if (podeUsar(agora, this.ultimoAtaque, config.msEntreAtaques)) {
-      if (ate <= config.pisao.alcance) return this.comecarAtaque('pisao', agora)
-      if (ate <= config.investida.alcance) return this.comecarAtaque('investida', agora)
-      // o terceiro golpe: os espinhos do Guardião ou o arremesso do Ogro
-      if (config.arremesso ? ate <= config.arremesso.alcance : ate <= config.espinhos.alcanceDoTiro * 0.85) return this.comecarAtaque(config.arremesso ? 'arremesso' : 'espinhos', agora)
+      // (o terceiro golpe: os espinhos do Guardião ou o arremesso do Ogro)
+      let tipo = null
+      if (ate <= config.pisao.alcance) tipo = 'pisao'
+      else if (ate <= config.investida.alcance) tipo = 'investida'
+      else if (config.arremesso ? ate <= config.arremesso.alcance : ate <= config.espinhos.alcanceDoTiro * 0.85) tipo = config.arremesso ? 'arremesso' : 'espinhos'
+      if (tipo) {
+        this.contarGolpe('comecarAtaque', tipo)
+        return this.comecarAtaque(tipo, agora)
+      }
     }
     if (ate > config.pisao.alcance * 0.7) this.andar(this.velocidadeAte(alvo, config.velocidade))
     else this.parar()
