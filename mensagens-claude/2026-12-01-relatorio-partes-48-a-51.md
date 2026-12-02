@@ -135,12 +135,13 @@ As regras ficam em `regras/painel.js`, com testes.
 | Antes do push da 48 | Floresta 109, Reino 88, armas 17, celular 205, janelas 64, rotas 23, Administração 78, justa 22, rede 35 |
 | Parte 49 | `testar:caravana` 28/28 (com o dono jogando normalmente), Floresta 109/109 |
 | Partes 50 e 51 | `testar:celular` 280/280 (com o dedo em cada lista e o botão de tela cheia), Administração 78/78 |
-| No site, depois do push | `conferir:site` 11/11, `testar:celular:publicado` 183/183, `testar:rede:publicado` ONLINE |
+| No site, depois do push | `conferir:site` 11/11, `testar:celular:publicado` 183/183, `testar:rede:publicado` 8/8 (o online no site com 2 contas e as rotas `/dev`) |
 
 **O que os testes acharam e eu corrigi:**
 - a grade da Forja com uma fileira só no celular;
 - o painel do meio da Forja segurava o dedo (não deixava a tela rolar);
-- o botão de tela cheia encostando no "Falar com Gunnar".
+- o botão de tela cheia encostando no "Falar com Gunnar";
+- **na internet lenta, a tela da partida online ficava em branco por uns segundos** enquanto a parte do jogo dela chegava (aparecia no site, com as imagens levando 5 s cada). Agora aparece "Abrindo…" no meio da tela.
 
 ## Decisões minhas
 
@@ -160,4 +161,5 @@ A página com os prints: https://claude.ai/artifact/7e8po6JiTJaBe1Xs43VG7X (priv
 - `04b9085`: a Parte 49;
 - `55a407c`: as Partes 50 e 51;
 - `bc0231d`: **um erro meu, corrigido.** No commit das Partes 50 e 51 entraram por engano dois arquivos temporários da raiz (`zi0gRODb` e `zikFxLfv`, zips de 13,9 MB criados às 09h20 por algum programa). Tirei os dois do git; eles continuam no seu disco, e você pode apagar se não forem seus. Também entraram as artes novas do Claude do chat em `documentacao/arte-chatgpt/` (já autorizadas) e uma linha nova no `.gitignore` (`*.zip`), que não foi minha;
-- o último commit, com o relatório e o registro.
+- `b07fe6a`: o "Abrindo…" das telas que demoram e o registro;
+- o último commit, com o resultado do online no site.
