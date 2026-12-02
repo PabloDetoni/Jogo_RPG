@@ -18,3 +18,12 @@ export function saidaContaComoEsc({ naPartida, saidaPedida, msDesdeOUltimoEsc = 
 export function mostrarVoltarATelaCheia({ preferencia, suportada, emTelaCheia, saiuSemPedir }) {
   return Boolean(preferencia && suportada && !emTelaCheia && saiuSemPedir)
 }
+
+// Parte 50: no celular, o botão pequeno que fica sempre à vista fora da tela cheia. 'telaCheia' (o navegador tem tela
+// cheia: o botão entra nela), 'instalar' (o iPhone não tem tela cheia para páginas: o botão mostra como pôr o jogo na
+// tela de início, de onde ele abre como um app, sem a barra do navegador) ou null (no computador, já em tela cheia ou
+// já aberto como app instalado).
+export function botaoDaTelaCheiaNoToque({ toque, suportada, emTelaCheia, instalado }) {
+  if (!toque || emTelaCheia || instalado) return null
+  return suportada ? 'telaCheia' : 'instalar'
+}

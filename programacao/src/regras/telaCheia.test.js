@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { devePedirTelaCheia, mostrarVoltarATelaCheia, saidaContaComoEsc } from './telaCheia.js'
+import { botaoDaTelaCheiaNoToque, devePedirTelaCheia, mostrarVoltarATelaCheia, saidaContaComoEsc } from './telaCheia.js'
 
 describe('tela cheia (ajustes de 14/10)', () => {
   it('pede no clique só com a preferência ligada, no navegador que tem, e fora dela', () => {
@@ -25,5 +25,15 @@ describe('tela cheia (ajustes de 14/10)', () => {
     expect(mostrarVoltarATelaCheia({ preferencia: true, suportada: true, emTelaCheia: true, saiuSemPedir: true })).toBe(false)
     expect(mostrarVoltarATelaCheia({ preferencia: false, suportada: true, emTelaCheia: false, saiuSemPedir: true })).toBe(false)
     expect(mostrarVoltarATelaCheia({ preferencia: true, suportada: true, emTelaCheia: false, saiuSemPedir: false })).toBe(false)
+  })
+})
+
+describe('o botão de tela cheia no celular (Parte 50)', () => {
+  it('fica à vista no toque fora da tela cheia; no iPhone (sem tela cheia), vira o "Instalar"', () => {
+    expect(botaoDaTelaCheiaNoToque({ toque: true, suportada: true, emTelaCheia: false, instalado: false })).toBe('telaCheia')
+    expect(botaoDaTelaCheiaNoToque({ toque: true, suportada: false, emTelaCheia: false, instalado: false })).toBe('instalar')
+    expect(botaoDaTelaCheiaNoToque({ toque: true, suportada: true, emTelaCheia: true, instalado: false })).toBe(null)
+    expect(botaoDaTelaCheiaNoToque({ toque: true, suportada: false, emTelaCheia: false, instalado: true })).toBe(null)
+    expect(botaoDaTelaCheiaNoToque({ toque: false, suportada: true, emTelaCheia: false, instalado: false })).toBe(null)
   })
 })

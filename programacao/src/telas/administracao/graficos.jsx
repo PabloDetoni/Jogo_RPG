@@ -7,19 +7,27 @@ import { useId } from 'react'
 const numero = (n) => (Number.isFinite(n) ? n.toLocaleString('pt-BR') : '—')
 
 // Um gráfico com o título e a frase do que ele quer dizer
-export function Cartao({ titulo, explicacao, children, vazio = false, textoVazio = 'Sem dados ainda.' }) {
+// Parte 51: a frase em destaque diz o que o gráfico mostra agora ("A maioria cai em ..."); a explicação, como ler
+export function Cartao({ titulo, explicacao, frase = null, children, vazio = false, textoVazio = 'Sem dados ainda.', detalhe = null }) {
   return (
     <section className="painel-grafico">
       <h3>{titulo}</h3>
+      {frase && !vazio && <p className="painel-frase">{frase}</p>}
       <p className="painel-explicacao">{explicacao}</p>
       {vazio ? <p className="painel-vazio">{textoVazio}</p> : children}
+      {detalhe && !vazio && (
+        <div className="painel-detalhe" role="status">
+          {detalhe}
+        </div>
+      )}
     </section>
   )
 }
 
 // Uma ou mais linhas no tempo, com o mesmo eixo (nunca dois eixos). series: [{ nome, cor, valores: [n...] }];
 // rotulos: o nome de cada ponto (o dia). Com uma série só, sem legenda (o título já diz).
-export function GraficoDeLinhas({ rotulos, series, unidade = '' }) {
+// Parte 51: aoEscolher(indice) deixa clicar num dia (o detalhe aparece embaixo do gráfico)
+export function GraficoDeLinhas({ rotulos, series, unidade = '', aoEscolher = null, escolhido = null }) {
   const id = useId()
   const L = 600
   const A = 180
@@ -63,10 +71,10 @@ export function GraficoDeLinhas({ rotulos, series, unidade = '' }) {
             {s.valores.map((v, i) => (
               <g key={i}>
                 {/* a área de passar o mouse é maior que o ponto */}
-                <circle cx={x(i)} cy={y(v)} r="9" fill="transparent">
-                  <title>{`${rotulos[i]} · ${s.nome}: ${numero(v)}${unidade}`}</title>
+                <circle cx={x(i)} cy={y(v)} r="9" fill="transparent" className={aoEscolher ? 'painel-clicavel' : undefined} onClick={aoEscolher ? () => aoEscolher(i) : undefined} data-ponto={aoEscolher ? i : undefined}>
+                  <title>{`${rotulos[i]} · ${s.nome}: ${numero(v)}${unidade}${aoEscolher ? ' (clique para ver o dia)' : ''}`}</title>
                 </circle>
-                <circle cx={x(i)} cy={y(v)} r={rotulos.length > 40 ? 0 : 3} fill={s.cor} pointerEvents="none" />
+                <circle cx={x(i)} cy={y(v)} r={escolhido === i ? 6 : rotulos.length > 40 ? 0 : 3} fill={s.cor} pointerEvents="none" />
               </g>
             ))}
           </g>
@@ -77,12 +85,22 @@ export function GraficoDeLinhas({ rotulos, series, unidade = '' }) {
 }
 
 // Barras deitadas (uma cor só), com o nome e o valor escritos ao lado. itens: [{ nome, valor }], da maior para a menor
-export function BarrasDeitadas({ itens, cor = 'var(--grafico-1)', unidade = '', porcentoDe = null }) {
+// Parte 51: aoEscolher(item) deixa clicar numa barra (o detalhe aparece embaixo do gráfico)
+export function BarrasDeitadas({ itens, cor = 'var(--grafico-1)', unidade = '', porcentoDe = null, aoEscolher = null, escolhido = null }) {
   const maior = Math.max(1, ...itens.map((i) => i.valor))
   return (
     <ul className="painel-barras">
       {itens.map((item) => (
-        <li key={item.nome} title={`${item.nome}: ${numero(item.valor)}${unidade}`}>
+        <li
+          key={item.nome}
+          title={`${item.nome}: ${numero(item.valor)}${unidade}${aoEscolher ? ' (clique para ver mais)' : ''}`}
+          className={`${aoEscolher ? 'painel-clicavel' : ''}${escolhido === item.nome ? ' painel-escolhido' : ''}`}
+          onClick={aoEscolher ? () => aoEscolher(item) : undefined}
+          onKeyDown={aoEscolher ? (evento) => (evento.key === 'Enter' || evento.key === ' ') && aoEscolher(item) : undefined}
+          role={aoEscolher ? 'button' : undefined}
+          tabIndex={aoEscolher ? 0 : undefined}
+          data-barra={item.nome}
+        >
           <span className="painel-barra-nome">{item.nome}</span>
           <span className="painel-barra-trilho">
             <span className="painel-barra-cheia" style={{ width: `${Math.max(1.5, (100 * item.valor) / maior)}%`, background: cor }} />

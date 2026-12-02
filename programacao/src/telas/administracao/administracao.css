@@ -802,3 +802,71 @@
   width: 100%;
   box-sizing: border-box;
 }
+
+/* ---------- Parte 51: o Painel mais funcional (os alertas, a frase de cada gráfico, clicar para ver o detalhe) ---------- */
+.painel-alertas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+  padding: 0.6em 0.9em;
+  border: 2px solid var(--grafico-2, #c0392b);
+  background: rgb(192 57 43 / 0.08);
+}
+.painel-alertas h3 {
+  margin: 0;
+}
+.painel-alertas ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.painel-alerta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+.painel-alerta-alto span::before {
+  content: '⚠ ';
+}
+.painel-alerta-medio span::before {
+  content: '• ';
+}
+.painel-frase {
+  margin: 0.15em 0 0.2em;
+  font-weight: 700;
+}
+.painel-clicavel {
+  cursor: pointer;
+}
+li.painel-clicavel:hover,
+li.painel-clicavel:focus-visible,
+li.painel-escolhido {
+  outline: 2px solid var(--grafico-1, #1971c2);
+  outline-offset: 2px;
+}
+.painel-detalhe {
+  margin-top: 0.4em;
+  padding: 0.4em 0.7em;
+  border-left: 0.3em solid var(--grafico-1, #1971c2);
+  background: rgb(0 0 0 / 0.05);
+}
+.painel-detalhe .botao-pequeno,
+.painel-alerta .botao-pequeno {
+  margin-left: 0.4em;
+  padding: 0.1em 0.6em;
+  font-size: 0.9em;
+}
+.painel-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

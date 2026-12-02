@@ -50,6 +50,46 @@ async function telaInteira(nome) {
   // A dica da primeira visita fica por cima da tela: o jogador toca em "Entendi"
   const entendi = await aba.centroDe('.dica-da-tela .botao')
   if (entendi) await aba.tocar(entendi.x, entendi.y)
+  if (!PUBLICADO) await listasRolamComODedo(nome)
+}
+
+// Parte 50: toda lista que tem mais do que cabe (a mochila, as lojas, as Árvores, o Salão...) desce com o dedo: arrasta
+// para cima no meio dela e confere que ela rolou (o Pablo achou a mochila que não descia: a grade não deixava o dedo
+// rolar). Depois volta ao topo.
+async function listasRolamComODedo(nome) {
+  const listas = await aba.avaliar(`(() => {
+    const visivel = (e) => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 50 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden' }
+    const achadas = []
+    for (const e of document.querySelectorAll('.moldura *')) {
+      const s = getComputedStyle(e)
+      if (!/(auto|scroll)/.test(s.overflowY) || e.scrollHeight <= e.clientHeight + 12 || !visivel(e)) continue
+      if (e.closest('canvas, .controles-de-toque, .painel-dev')) continue
+      e.dataset.listaDoRoteiro = String(achadas.length)
+      const r = e.getBoundingClientRect()
+      const topo = Math.max(r.top, 0)
+      const baixo = Math.min(r.bottom, innerHeight)
+      // o dedo encosta num ponto que é da lista (não da dica, de um botão fixo ou de outra coisa por cima dela)
+      const daLista = (x, y) => e.contains(document.elementFromPoint(x, y))
+      let x = r.left + r.width / 2
+      let y0 = null
+      for (const fx of [0.5, 0.3, 0.7, 0.15, 0.85]) {
+        x = r.left + r.width * fx
+        for (let y = baixo - 12; y > topo + (baixo - topo) / 2; y -= 8) if (daLista(x, y)) { y0 = y; break }
+        if (y0 !== null) break
+      }
+      const porCima = y0 === null ? (document.elementFromPoint(r.left + r.width / 2, baixo - 20)?.className ?? '').toString().slice(0, 40) : null
+      achadas.push({ indice: achadas.length, nome: (e.className || e.tagName).toString().split(' ')[0], x, y0: y0 ?? baixo - 20, y1: topo + Math.min(20, (baixo - topo) / 5), porCima })
+      if (achadas.length >= 3) break
+    }
+    return achadas
+  })()`)
+  for (const lista of listas) {
+    await aba.arrastarDedo(lista.x, lista.y0, lista.x, lista.y1, { passos: 10 })
+    await pausa(350)
+    // (a lista, ou uma lista dentro dela que estava embaixo do dedo: rola a que o dedo pegou, como no celular de verdade)
+    const rolou = await aba.avaliar(`(() => { const e = document.querySelector('[data-lista-do-roteiro="${lista.indice}"]'); if (!e) return null; const todas = [e, ...e.querySelectorAll('*')].filter((x) => x.scrollTop > 0); const t = todas.reduce((s, x) => s + x.scrollTop, 0); for (const x of todas) x.scrollTop = 0; return t })()`)
+    conferir(`${nome}: a lista "${lista.nome}" desce com o dedo`, rolou === null || rolou > 0, { lista, rolou })
+  }
 }
 // Toca num lugar do Reino (a placa) ou do Mapa (o desenho do lugar, onde fica o nome dele)
 const tocarNoLugarDoReino = (id) => aba.tocarNoElemento(`.placa-do-reino[data-lugar="${id}"]`)
@@ -116,10 +156,25 @@ async function jogarNoAparelho(aparelho, primeiro) {
   await telaInteira('Tela inicial')
   await aba.print(`${prefixo}-02-tela-inicial`)
 
+  // Parte 50: fora da tela cheia, o botão "Tela cheia" fica sempre à vista
+  conferir('fora da tela cheia, o botão "Tela cheia" fica à vista no celular', await aba.avaliar(`!!document.querySelector('[data-tela-cheia="entrar"]')`))
+
   console.log('3. Entrar como convidado e escolher a classe, com o dedo')
   await aba.tocarNoBotao('Iniciar jogo')
   const telaCheia = await aba.avaliar(`window.__telaCheia ?? null`)
   conferir('a tela cheia entra junto com o toque em Iniciar jogo (no clique, como no computador)', telaCheia?.noClique >= 1 && telaCheia?.foraDoClique === 0, telaCheia)
+  if (primeiro) {
+    await pausa(200)
+    conferir('em tela cheia, o botão "Tela cheia" some', !(await aba.avaliar(`!!document.querySelector('[data-tela-cheia="entrar"]')`)))
+    // saiu da tela cheia sem querer (o gesto do celular): o botão volta, e um toque nele entra de novo
+    await aba.avaliar(`document.exitFullscreen()`)
+    await pausa(300)
+    conferir('saindo da tela cheia, o botão "Tela cheia" volta', await aba.avaliar(`!!document.querySelector('[data-tela-cheia="entrar"]')`))
+    await aba.print(`${prefixo}-02b-botao-tela-cheia`)
+    await aba.tocarNoElemento('[data-tela-cheia="entrar"]')
+    await pausa(300)
+    conferir('um toque no botão "Tela cheia" volta para a tela cheia', await aba.avaliar(`!!document.fullscreenElement && !document.querySelector('[data-tela-cheia="entrar"]')`))
+  }
   await aba.esperarTela('Login')
   await telaInteira('Login')
   await aba.tocarNoBotao('Jogar como convidado')
@@ -474,6 +529,12 @@ async function conferirTamanho(tamanho) {
     await aba.esperar(`document.querySelector('.tela-reino')`, 'o Reino de novo')
     await pausa(300)
   }
+  // Parte 50: as Configurações (a janela com a lista mais comprida)
+  await aba.tocarNoBotao('Configurações')
+  await pausa(400)
+  await telaInteira(`${tamanho.nome}: Configurações`)
+  await aba.avaliar(`([...document.querySelectorAll('.janela button')].find((b) => /^(Fechar|Voltar)/.test(b.textContent.trim()))?.click(), true)`)
+  await pausa(300)
   await tocarNoLugarDoReino('jogar')
   await aba.esperarTela('Mapa')
   await pausa(500)

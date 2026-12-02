@@ -197,6 +197,42 @@ try {
     await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Sair da conta'))?.click(), true)`)
     await pausa(1500)
   }
+
+  console.log('5. A conta do dono em "Jogar normalmente": o Reino, a Caravana, a Preparação e a partida abrem sem problema')
+  if (env.EQUIPE_DONO_EMAIL) {
+    await aba.abrir(vite.site)
+    await aba.clicar('Iniciar jogo')
+    await aba.esperarTela('Login', 15000)
+    const digitar = (rotulo, valor) =>
+      aba.avaliar(`(() => { const l = [...document.querySelectorAll('label.campo')].find((x) => x.querySelector('span')?.textContent === ${JSON.stringify(rotulo)}); const i = l?.querySelector('input'); if (!i) return false; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, ${JSON.stringify(valor)}); i.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
+    await digitar('E-mail', env.EQUIPE_DONO_EMAIL)
+    await digitar('Senha', env.EQUIPE_DONO_SENHA)
+    await aba.clicar('Entrar')
+    await aba.esperarTela('Como entrar', 20000)
+    await aba.clicar('Jogar normalmente')
+    await aba.esperar(`!!document.querySelector('.tela-reino')`, 'o Reino do dono (normal)', 25000)
+    await entendi()
+    const semFerramentas = !(await aba.temBotao('</> DEV'))
+    await irParaACaravana()
+    const paradasDoDono = await paradasNaTela()
+    await aba.avaliar(`[...document.querySelectorAll('.caravana-parada')][0].querySelector('button').click()`)
+    await aba.esperar(`!!document.querySelector('.caravana-viagem')`, 'a cena', 8000)
+    await aba.avaliar(`document.querySelector('.caravana-viagem').click()`)
+    await aba.esperarTela('Preparação', 15000)
+    await entendi()
+    await aba.clicar('Começar partida')
+    await aba.esperar(`!!${CENA}?.lider && ${CENA}.relogio > 500`, 'a Floresta do dono', 30000)
+    const naPartida = await cena(`return { lider: c.lider.classe, grupo: c.grupo.length, regiao: c.regiaoEm(c.lider)?.id }`)
+    conferir('o dono em "Jogar normalmente": sem as ferramentas de teste, a Caravana com as paradas, a Preparação e a partida abrem', paradasDoDono.length === 5 && naPartida.regiao === 'zonaSegura' && naPartida.grupo >= 1, { semFerramentas, paradas: paradasDoDono.map((p) => `${p.nome}: ${p.ativo ? 'liberada' : p.motivo}`), naPartida })
+    await aba.print('10-dono-jogando-normalmente')
+    // (sai sem terminar: a partida é descartada na próxima abertura, sem ganhar nem perder nada e sem ir para o ranking)
+    await aba.abrir(vite.site)
+    await pausa(1500)
+    await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.includes('Configurações'))?.click(), true)`)
+    await pausa(400)
+    await aba.avaliar(`([...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('Sair da conta'))?.click(), true)`)
+    await pausa(1500)
+  }
 } catch (erro) {
   console.log(`  ERRO ${erro.message}`)
   estado.falhas++

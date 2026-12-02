@@ -76,7 +76,7 @@ function desenhar(tela, { celula, colunas, linhas, cores, mapa: mapaComPapel }, 
     const colunasDoRastro = Math.ceil(mapaComPapel.tamanho.largura / passo)
     const linhasDoRastro = Math.ceil(mapaComPapel.tamanho.altura / passo)
     const rastro = decodificarNevoa(minimapa.rastro, colunasDoRastro * linhasDoRastro)
-    const lado = Math.max(1.5, Math.min(4, passo * ex * 0.35))
+    const lado = Math.max(3, Math.min(5, passo * ex * 0.45))
     desenho.fillStyle = coresDoMinimapa.rastro
     for (let i = 0; i < rastro.length; i++) {
       if (!rastro[i]) continue

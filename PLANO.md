@@ -4,6 +4,13 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
+- **Agora (02/12/2026, madrugada): Partes 48 a 51 FEITAS E NO SITE** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-48-a-51.md`). **A Fase Extra acabou:** cada parte pronta e testada vai para o `main`. Relatório: `mensagens-claude/2026-12-01-relatorio-partes-48-a-51.md`.
+  - 48: o `extra` inteiro no `main` (38 a 47) e no site; o online conferido no site com 2 contas (`testar:rede:publicado`).
+  - 49: o mapa descoberto salvo de verdade (o limite da névoa), as zonas neutras descobertas (as paradas da Caravana), o rastro no mapa grande; `testar:caravana`.
+  - 50: o celular (a grade da mochila e as grades das lojas rolam com o dedo; o botão "Tela cheia" sempre à vista; no iPhone, "Adicionar à Tela de Início"); `testar:celular` arrasta o dedo em cada lista.
+  - 51: o Painel com os alertas, a frase de cada gráfico, o clique para o detalhe e a atualização a cada minuto; o dono em "Jogar normalmente" e no modo dev conferido.
+  - **Próximo passo:** a mensagem `mensagens-claude/2026-12-01-para-o-claude-code-partes-52-a-57.md`, quando o Pablo pedir. Entrega: 03/12, 23h59.
+
 - **Agora (01/12/2026, tarde): Parte 47 FEITA** (`mensagens-claude/2026-12-01-para-o-claude-code-parte-47.md`), no `extra`, sem push. Relatório: `mensagens-claude/2026-12-01-relatorio-parte-47.md`. Página do grupo: https://claude.ai/artifact/Lb8i9NpK4E5v4kRwhuobYA
   - **Feito:** desmaiar na partida online (a contagem, "Assistir" com Tab e setas, a Pedra de Retorno com "Assistir até o fim", "Sair com a minha parte" com a prévia e a taxa de perdido, o Retorno forçado de quem sai, o aviso para os outros; o anfitrião desmaiado assiste e, saindo, acaba para todos); os golpes dos mobs animados no convidado; os itens do chão para quem entrou; o celular online; a sala com no máximo 3 jogadores (o plano grátis do Realtime); o Q e a fuga do convidado com a parte dele; a pausa online que não congela; o cartão "Beta".
   - **Esperando o Pablo:** testar no `npm run dev` (o relatório diz como, com 2 navegadores) e dizer "pode subir" para 38, 43, 44, 45 e 47.

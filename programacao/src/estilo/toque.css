@@ -472,8 +472,10 @@ html[data-toque] body {
   min-height: 44px;
 }
 
+/* Parte 50: a grade deixa o dedo rolar na vertical (a mochila desce); arrastar um item para o lado continua, e tocar
+   para pegar e tocar para pôr também (o "item na mão") */
 .moldura[data-toque] .celula-da-grade {
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 /* Outro lugar e outra altura só no toque (dados/posicoes.js, "toque"; componentes/posicao.js) */
@@ -505,9 +507,9 @@ html[data-toque] body {
   width: 92cqw;
 }
 
+/* (Parte 50: sem o "contain": um painel sem nada para rolar deixa o dedo rolar a tela em volta) */
 .moldura[data-toque] .balcao-grade {
   overflow-y: auto;
-  overscroll-behavior: contain;
 }
 
 .moldura[data-toque] .filtro {
@@ -629,4 +631,53 @@ html[data-toque] body {
 [data-toque] .cartao-tipo-de-partida {
   gap: 0.6cqw;
   padding: 1cqw;
+}
+
+/* ---------- Parte 50: o botão "Tela cheia" sempre à vista no celular (fora da tela cheia) ---------- */
+/* (na borda direita, no meio da altura: o único lugar livre em todas as telas e na partida) */
+.botao-tela-cheia-do-toque {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 47;
+  width: 40px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: 10px 0 0 10px;
+  font-size: max(1.4cqw, 18px);
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* Parte 50: no celular, as grades não rolam por dentro (ficavam com uma fileira só, espremidas pelo texto em volta, e
+   roubavam o dedo da lista em volta): o painel ou a tela em volta rola inteiro e a grade mostra tudo */
+.moldura[data-toque] .grade {
+  flex: none;
+  min-height: auto;
+  overflow-y: visible;
+}
+.moldura[data-toque] .balcao-grade .grade-de-itens,
+.moldura[data-toque] .balcao-grade .grade-com-mao {
+  flex: none;
+  min-height: auto;
+}
+.como-instalar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 47;
+  width: min(92cqw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgb(16 19 31 / 0.94);
+  border: 2px solid #ffe27a;
+  color: #fff;
+  font-size: max(1cqw, var(--letra-minima, 0px));
+}
+.como-instalar p {
+  margin: 0;
 }
