@@ -5,7 +5,7 @@ description: Regra de commits e publicação do Jogo RPG no endereço principal 
 
 # Publicar (regra do Pablo, 09/10/2026)
 
-> **Fase Extra (desde 30/11): não fazer push nem publicar. Só sobe para o GitHub e a Vercel quando o Pablo disser 'pode subir' para uma parte específica. O site é o da entrega.** O trabalho fica no ramo local `extra` (saído do `entrega`, `8c3c5f9`), um commit local por parte; o Pablo testa no próprio computador (`npm run dev`). Tudo o que está abaixo só vale para uma parte que o Pablo liberou com "pode subir".
+> **A Fase Extra acabou em 01/12: cada parte pronta e testada vai para o `main`** (Pablo: "só implementa e sobe"). A regra de nunca deixar o `main` quebrado continua: testes, lint, build e os roteiros da parte antes do push, e a conferência do site depois. A entrega é 03/12 às 23h59.
 
 - O único endereço do jogo é `https://jogo-rpg-six.vercel.app` e ele mostra sempre o `main`. A Vercel só publica o `main` (`programacao/vercel.json`, `git.deploymentEnabled`): nada de prévia por ramo.
 - O trabalho pode ser feito num ramo **local** (`fase-5`, `ajustes`...), saído do `main`, com um commit por parte (testes passando; mensagem clara terminando com a linha `Co-Authored-By` do lembrete do sistema). Ramos locais não vão para o GitHub.
