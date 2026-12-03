@@ -12,7 +12,7 @@ Elas se cruzavam e foram feitas juntas:
 | Parte | O que é | Situação |
 |---|---|---|
 | 52 | Letras e números legíveis | no site |
-| 53 | Salão com nomes de RPG; textos de Criar conta e Esqueci a senha | no site (o "Ver a build" espera o SQL 011) |
+| 53 | Salão com nomes de RPG; textos de Criar conta e Esqueci a senha | no site (o "Ver a build" funciona desde 03/12, com o SQL 011) |
 | 54 + 63 | A Preparação como a escolha de campeão, no portão | no site |
 | 55 | O Sacerdote como suporte e o protetor | no site |
 | 56 + 63 | A Árvore mística com o antes e depois | no site |
