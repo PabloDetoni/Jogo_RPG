@@ -32,7 +32,11 @@ carregarCriacoesAprovadas()
 const esperaPelaFonte = 2500
 const fontePronta = Promise.race([
   // Parte 52: e a dos números e do C (estilo/identidade.css), para "Criar conta" e o ouro não trocarem de letra depois
-  Promise.all([document.fonts?.load('16px "Pixelify Sans"', 'Jogar Á'), document.fonts?.load('16px "Numeros do Jogo"', '0C')]),
+  Promise.all([
+    document.fonts?.load('16px "Pixelify Sans"', 'Jogar Á'),
+    document.fonts?.load('16px "Numeros do Jogo"', '0C'),
+    document.fonts?.load('700 16px "Numeros do Jogo"', '0C'),
+  ]),
   new Promise((resolver) => setTimeout(resolver, esperaPelaFonte)),
 ]).catch(() => {})
 
