@@ -1,15 +1,18 @@
 import { useState } from 'react'
+import ViagemDaCaravana from '../../componentes/cenario/ViagemDaCaravana.jsx'
 import { dicaSorteada } from '../../dados/dicasDoCarregamento.js'
 
 // Tela de carregamento da partida (ajustes de 14/10/2026): o progresso de verdade (o motor do jogo, a arte e os sons, e o
 // mapa montado; regras/carregamento.js) e uma dica do jogo sorteada. Se demorar demais ou falhar, diz o que houve, com
-// "Tentar de novo" e "Voltar ao Reino": nunca uma tela parada sem explicação.
-export default function CarregandoAPartida({ progresso, problema, saindo, aoTentarDeNovo, aoVoltar }) {
+// "Tentar de novo" e "Voltar ao Reino": nunca uma tela parada sem explicação. Parte 64: atrás, a viagem da Caravana (a
+// carroça com os heróis da partida, animada), em vez de uma tela parada.
+export default function CarregandoAPartida({ progresso, problema, saindo, aoTentarDeNovo, aoVoltar, classes = [], noite = false, parado = false }) {
   const [dica] = useState(() => dicaSorteada())
   const porcento = Math.round(progresso.fracao * 100)
 
   return (
     <div className={`carregando-a-partida${saindo ? ' carregando-saindo' : ''}`} role="status" aria-live="polite" aria-label="Carregando a partida">
+      {!problema && <ViagemDaCaravana classes={classes} noite={noite} parado={parado} />}
       <div className="carregando-caixa">
         {problema ? (
           <>

@@ -56,13 +56,9 @@ export const metasDoBalanceamento = [
   {
     id: 'acampamento7',
     regiao: 'Média',
-    texto: 'O acampamento (grupo de 4, nível 7) cai derrubando o xamã primeiro; sem isso, perde ou demora muito',
-    conferir: () => {
-      const g = grupo(quatro, 7)
-      const com = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: true })
-      const sem = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: false })
-      return com.venceu && (!sem.venceu || (sem.segundos > com.segundos * 1.5 && sem.membros.some((m) => m.caiuEm !== null)))
-    },
+    // Parte 55: o xamã cura bem menos que o Sacerdote; derrubá-lo primeiro já não decide a luta
+    texto: 'O acampamento cai para o grupo de 4 no nível 7',
+    conferir: () => simularLuta(grupo(quatro, 7), mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: true }).venceu,
   },
   {
     id: 'acampamento3',

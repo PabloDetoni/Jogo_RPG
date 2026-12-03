@@ -33,7 +33,7 @@ const clicar = (texto, comeco = false) =>
 // O Mercado, a Forja e a Guilda começam pela conversa com o NPC (Parte 9): o roteiro escolhe a primeira opção do menu
 const passarPeloNpc = async () => {
   await pausa(120)
-  if (await aba.avaliar(`(() => { const b = document.querySelector('.npc-menu .botao-de-acao'); b?.click(); return !!b })()`)) await pausa(220)
+  if (await aba.avaliar(`(() => { const b = document.querySelector('.npc-menu .botao-de-acao, .cena-do-lugar .area-da-cena'); b?.click(); return !!b })()`)) await pausa(220)
 }
 const passo = async (texto, comeco = false) => {
   if (!(await clicar(texto, comeco))) throw new Error(`não achei o botão "${texto}"`)
@@ -176,84 +176,86 @@ try {
     await aba.cdp.enviar('Emulation.setDeviceMetricsOverride', { width: largura, height: altura, deviceScaleFactor: 1, mobile: false })
     await pausa(500)
     await irAoReino()
+    // Partes 60 e 61: o Reino é a imagem nova (dia), com as placas desenhadas; cada uma é um botão no formato do desenho
     const reino = await aba.avaliar(`({
-      fundo: getComputedStyle(document.querySelector('.tela')).backgroundImage,
+      fundo: document.querySelector('.cena-do-reino .cena-ilustrada-fundo')?.getAttribute('src') ?? '',
       botoesAntigos: [...document.querySelectorAll('.botao')].filter((b) => ['Guilda', 'Mercado', 'Forja', 'Mochila', 'Jogar'].includes(b.textContent.trim())).length,
-      areas: [...document.querySelectorAll('button.lugar-placa')].map((b) => b.textContent.trim()),
+      areas: [...document.querySelectorAll('.cena-do-reino button.area-da-cena')].map((b) => b.textContent.trim()),
     })`)
     conferir(
-      `${tamanho}: o Reino tem o fundo limpo da imagem do Pablo e as 8 placas em código (botões com nome), sem os botões antigos`,
-      reino.fundo.includes('reino-fundo') && reino.botoesAntigos === 0 && reino.areas.length === 8 && reino.areas.includes('Jogar') && reino.areas.includes('Configurações'),
+      `${tamanho}: o Reino tem a imagem nova e as 8 áreas de clique no desenho (botões com nome), sem os botões antigos`,
+      reino.fundo.includes('cena-reino-dia') && reino.botoesAntigos === 0 && reino.areas.length === 8 && reino.areas.includes('Jogar') && reino.areas.includes('Configurações'),
       reino,
     )
     const naImagem = await aba.avaliar(`(() => {
       const t = document.querySelector('.tela').getBoundingClientRect()
-      const r = document.querySelector('.lugar-desenhado-guilda .lugar-placa').getBoundingClientRect()
+      const r = document.querySelector('.area-da-cena[data-lugar="guilda"]').getBoundingClientRect()
       return { x: Math.round(((r.left - t.left) / t.width) * 1000) / 10, y: Math.round(((r.top - t.top) / t.height) * 1000) / 10 }
     })()`)
-    conferir(`${tamanho}: a placa cai no mesmo lugar da imagem (a da Guilda em 46,5% × 39,3%)`, Math.abs(naImagem.x - 46.5) < 0.3 && Math.abs(naImagem.y - 39.3) < 0.3, naImagem)
+    conferir(`${tamanho}: a área cai no mesmo lugar da imagem (a da Guilda em 43,8% × 32,4%)`, Math.abs(naImagem.x - 43.8) < 0.4 && Math.abs(naImagem.y - 32.4) < 0.4, naImagem)
     const chegou = []
     for (const [id, nome] of destinos) {
-      await aba.clicarNoElemento(`.lugar-desenhado-${id} .lugar-placa`)
+      await aba.clicarNoElemento(`.area-da-cena[data-lugar="${id}"]`)
       await pausa(450)
       chegou.push(`${nome}: ${await aba.titulo()}`)
-        await irAoReino()
+      await irAoReino()
     }
     conferir(`${tamanho}: clicar em cada placa desenhada leva ao lugar dela`, chegou.every((linha) => linha.split(': ')[0] === linha.split(': ')[1]), chegou)
-    await aba.clicarNoElemento('.lugar-desenhado-salaoGloria .simbolo-da-placa')
+    const coroa = await pontoNaTela((130 / 1600) * 100, (30 / 900) * 100)
+    await aba.clicarNaTela(coroa.x, coroa.y)
     await pausa(450)
     const pelaCoroa = await aba.titulo()
     await irAoReino()
-    await aba.clicarNoElemento('.lugar-desenhado-configuracoes .lugar-placa')
+    await aba.clicarNoElemento('.area-da-cena[data-lugar="configuracoes"]')
     await pausa(300)
     const configuracoes = await aba.avaliar(`!!document.querySelector('[role="dialog"][aria-label="Configurações"]')`)
     await aba.apertar('esc')
     await pausa(250)
     conferir(`${tamanho}: o desenho em cima da placa também clica (a coroa leva ao Salão), e Configurações abre a janela`, pelaCoroa === 'Salão da Glória' && configuracoes, { pelaCoroa, configuracoes })
-    await aba.moverParaElemento('.lugar-desenhado-forja .lugar-placa')
+    await aba.moverParaElemento('.area-da-cena[data-lugar="forja"]')
     await pausa(300)
     const emCima = await aba.avaliar(`(() => {
-      const placa = document.querySelector('.lugar-desenhado-forja .lugar-placa')
-      const legenda = document.querySelector('.lugar-desenhado-forja .legenda-do-lugar')
-      return { brilho: getComputedStyle(placa).boxShadow, cursor: getComputedStyle(placa).cursor, legenda: getComputedStyle(legenda).opacity, texto: legenda.textContent }
+      const area = document.querySelector('.area-da-cena[data-lugar="forja"]')
+      return { aceso: document.querySelector('[data-contorno="forja"]').classList.contains('contorno-aceso'), cursor: getComputedStyle(area).cursor }
     })()`)
-    conferir(`${tamanho}: passar o mouse acende a placa (brilho dourado), mostra a legenda e o cursor de clique`, emCima.brilho !== 'none' && emCima.cursor === 'pointer' && emCima.legenda === '1', emCima)
+    conferir(`${tamanho}: passar o mouse acende o contorno dourado da Forja e mostra o cursor de clique`, emCima.aceso && emCima.cursor === 'pointer', emCima)
     await aba.moverMouse(5, 5)
 
     // Mapa, pela placa JOGAR (a tela cheia entra nesse clique; aqui sai, para o tamanho ficar o da conferência)
-    await aba.clicarNoElemento('.lugar-desenhado-jogar .lugar-placa')
+    await aba.clicarNoElemento('.area-da-cena[data-lugar="jogar"]')
     await pausa(600)
     await sairDaTelaCheia()
     await pausa(400)
-    const mapa = await aba.avaliar(`({ tela: document.querySelector('.tela .titulo')?.textContent, fundo: getComputedStyle(document.querySelector('.tela')).backgroundImage, cadeados: document.querySelectorAll('.regiao-bloqueada .cadeado').length })`)
-    conferir(`${tamanho}: JOGAR abre o Mapa com a imagem do Pablo; Tundra, Vulcânico e Deserto com cadeado e "Em breve"`, mapa.tela === 'Mapa' && mapa.fundo.includes('mapa-oceano') && mapa.cadeados === 3, mapa)
-    const floresta = await pontoNaTela(27, 70)
+    const mapa = await aba.avaliar(`({ tela: document.querySelector('.tela .titulo')?.textContent, fundo: document.querySelector('.cena-do-mapa .cena-ilustrada-fundo')?.getAttribute('src') ?? '', cadeados: document.querySelectorAll('.placa-da-area-bloqueada .cadeado').length })`)
+    conferir(`${tamanho}: JOGAR abre o Mapa com a imagem nova; Tundra, Vulcânico e Deserto com cadeado e "Em breve"`, mapa.tela === 'Mapa' && mapa.fundo.includes('cena-mapa') && mapa.cadeados === 3, mapa)
+    const floresta = await pontoNaTela(27, 71)
     await aba.moverMouse(floresta.x, floresta.y)
-    // espera o fade da placa terminar (num computador lento, 300 ms não bastam)
-    await aba.esperar(`getComputedStyle(document.querySelector('.regiao-em-foco .placa-do-lugar') ?? document.body).opacity === '1'`, 'a placa da Floresta acender', 2000).catch(() => {})
-    const acesa = await aba.avaliar(`({ foco: document.querySelector('.regiao-em-foco .so-leitor')?.textContent, contornos: document.querySelectorAll('.peca-acesa').length, placa: getComputedStyle(document.querySelector('.regiao-em-foco .placa-do-lugar')).opacity })`)
-    conferir(`${tamanho}: passar o mouse na Floresta acende o contorno dela e mostra o nome`, acesa.foco === 'Floresta' && acesa.contornos === 1 && acesa.placa === '1', acesa)
-    const tundra = await pontoNaTela(15, 30)
+    await aba.esperar(`getComputedStyle([...document.querySelectorAll('.placa-da-area')].find((p) => p.textContent.includes('Floresta')) ?? document.body).opacity === '1'`, 'a placa da Floresta acender', 2000).catch(() => {})
+    const acesa = await aba.avaliar(`({ contorno: document.querySelector('[data-contorno="floresta"]').classList.contains('contorno-aceso'), acesos: document.querySelectorAll('.contorno-aceso').length, placa: getComputedStyle([...document.querySelectorAll('.placa-da-area')].find((p) => p.textContent.includes('Floresta'))).opacity })`)
+    conferir(`${tamanho}: passar o mouse na Floresta acende o contorno dela e mostra o nome`, acesa.contorno && acesa.acesos === 1 && acesa.placa === '1', acesa)
+    const tundra = await pontoNaTela(20.6, 28.9)
     await aba.clicarNaTela(tundra.x, tundra.y)
     await pausa(400)
     const naTundra = await aba.titulo()
-    const castelo = await pontoNaTela(50, 45)
+    const castelo = await pontoNaTela(50.3, 44.4)
     await aba.clicarNaTela(castelo.x, castelo.y)
     await pausa(500)
     const peloCastelo = await aba.titulo()
-    await aba.clicarNoElemento('.lugar-desenhado-jogar .lugar-placa')
+    await aba.clicarNoElemento('.area-da-cena[data-lugar="jogar"]')
     await pausa(600)
     await sairDaTelaCheia()
     await pausa(300)
-    const fazenda = await pontoNaTela(41, 46)
+    const fazenda = await pontoNaTela(41.25, 45.5)
     await aba.clicarNaTela(fazenda.x, fazenda.y)
     await pausa(500)
     const pelaFazenda = await aba.titulo()
     await passo('Voltar ao Mapa')
     await pausa(300)
-    // Parte 31: o estandarte abre a justa para 2 jogadores; Enter começa, e o atacar e o defender de cada jogador
-    // contam no mesmo teclado (E do Jogador 1, Shift direito do Jogador 2)
-    await aba.clicarNoElemento('[data-lugar="justa"]')
+    // Parte 31 e 61: a arena do Planalto abre a escolha; a justa para 2 jogadores; Enter começa, e o atacar e o
+    // defender de cada jogador contam no mesmo teclado (E do Jogador 1, Shift direito do Jogador 2)
+    await aba.clicarNoElemento('.area-da-cena[data-lugar="arena"]')
+    await pausa(300)
+    await aba.clicar('Justa: 2 jogadores aqui')
     await pausa(800)
     const naJusta = await aba.titulo()
     const tecla = (code) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', bubbles: true })), true)`)
@@ -265,13 +267,13 @@ try {
     await pausa(100)
     const escolhas = await aba.avaliar(`window.__justa?.estado().jogadores.map((j) => j.escolha) ?? null`)
     conferir(
-      `${tamanho}: o estandarte do Mapa abre a justa com as teclas na tela; E escolhe pelo Jogador 1 e o Shift direito pelo Jogador 2 (o mesmo teclado)`,
+      `${tamanho}: a arena do Mapa abre a justa com as teclas na tela; E escolhe pelo Jogador 1 e o Shift direito pelo Jogador 2 (o mesmo teclado)`,
       naJusta === 'Justa' && teclasNaTela && escolhas?.join() === 'atacar,defender',
       { naJusta, teclasNaTela, escolhas },
     )
     await passo('Voltar ao Mapa')
     await pausa(300)
-    const pelaFloresta = await pontoNaTela(27, 70)
+    const pelaFloresta = await pontoNaTela(27, 71)
     await aba.clicarNaTela(pelaFloresta.x, pelaFloresta.y)
     await pausa(500)
     const naFloresta = await aba.titulo()
@@ -487,6 +489,9 @@ try {
   await passo('Jogar')
   await passo('Floresta')
   await aba.passarPelaCaravana()
+  // Parte 63: a mochila da partida abre pela carroça "MOCHILA DA PARTIDA"
+  await aba.clicar('Mochila da partida')
+  await pausa(300)
   await clicarItem('Poção de vida', '.mochila-da-preparacao')
   await clicarItem('Poção de vida', '.mochila-da-preparacao')
   conferir(
@@ -495,6 +500,8 @@ try {
       (await aba.avaliar(`document.querySelector('.mochila-da-preparacao .barra-texto')?.textContent ?? ''`)).startsWith('Peso 2 de'),
   )
   const pocoesAntes = quantos(await salvo(), 'pocaoDeVida')
+  await aba.clicar('Pronto')
+  await pausa(200)
   await clicarDeVerdade('Começar partida')
   await aba.esperar(`!!${CENA}?.lider`, 'a partida', 20000)
   await pausa(800)

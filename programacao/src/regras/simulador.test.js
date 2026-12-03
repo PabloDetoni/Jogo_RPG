@@ -18,10 +18,10 @@ describe('simulador de balanceamento (RF62)', () => {
     }
   })
 
-  it('o Sacerdote cura e agora também machuca (Parte 3); o Arqueiro atira com a carga cheia', () => {
+  it('o Sacerdote cura e não machuca (Parte 55: ele não ataca); o Arqueiro atira com a carga cheia', () => {
     const sacerdote = ataqueDaClasse(membroComAtributos('sacerdote', atributosIniciaisDaClasse('sacerdote')))
     expect(sacerdote.cura).toBeGreaterThan(0)
-    expect(sacerdote.dano).toBeGreaterThan(0)
+    expect(sacerdote.dano).toBe(0)
     expect(ataqueDaClasse(membroComAtributos('arqueiro', atributosIniciaisDaClasse('arqueiro'))).dano).toBeGreaterThan(0)
   })
 

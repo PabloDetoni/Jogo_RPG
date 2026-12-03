@@ -1,0 +1,768 @@
+/* ==========================================================================
+   Partes 60 a 63: as telas ilustradas (componentes/cenario/CenaIlustrada.jsx). A imagem cobre a tela sem esticar: o
+   palco tem a proporção da imagem e cobre a moldura (sobra para fora se a moldura não for 16:9). As áreas de clique
+   são botões recortados no formato do polígono; o contorno dourado fica num SVG por cima, sem clique.
+   ========================================================================== */
+.cena-ilustrada {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0807;
+}
+
+.cena-ilustrada-palco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * var(--proporcao-da-cena, 1.7778)));
+  height: max(100cqh, calc(100cqw / var(--proporcao-da-cena, 1.7778)));
+  translate: -50% -50%;
+}
+
+.cena-ilustrada-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* sem a imagem da noite, o tema escuro escurece a do dia */
+.cena-ilustrada-escurecida .cena-ilustrada-fundo {
+  filter: brightness(0.55) saturate(0.85) hue-rotate(-8deg);
+}
+
+.cena-ilustrada-contornos {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.contorno-da-area {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.contorno-da-area.contorno-aceso {
+  fill: rgb(255 214 74 / 0.12);
+  stroke: #ffd54a;
+  filter: drop-shadow(0 0 6px #ffb300) drop-shadow(0 0 2px #fff3c4);
+  animation: contorno-brilhando 1.4s ease-in-out infinite;
+}
+
+.contorno-da-area.contorno-bloqueado.contorno-aceso {
+  stroke: #c9b79a;
+  fill: rgb(0 0 0 / 0.18);
+  filter: drop-shadow(0 0 4px #000);
+  animation: none;
+}
+
+@keyframes contorno-brilhando {
+  50% {
+    stroke: #fff3c4;
+    filter: drop-shadow(0 0 10px #ffb300) drop-shadow(0 0 3px #fff3c4);
+  }
+}
+
+/* Parte 62: na primeira visita, cada área brilha uma vez, uma depois da outra */
+.cena-ilustrada-primeira-visita .contorno-da-area:not(.contorno-bloqueado) {
+  animation: brilho-de-apresentacao 0.9s ease-in-out calc(0.4s + var(--ordem-do-brilho, 0) * 0.55s) 1 both;
+}
+
+@keyframes brilho-de-apresentacao {
+  0%,
+  100% {
+    stroke: transparent;
+    fill: transparent;
+  }
+  45% {
+    stroke: #ffd54a;
+    fill: rgb(255 214 74 / 0.16);
+    filter: drop-shadow(0 0 10px #ffb300);
+  }
+}
+
+.area-da-cena {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.area-da-cena.area-bloqueada {
+  cursor: not-allowed;
+}
+
+/* o nome do lugar nas cenas sem placa desenhada (o Mapa): aparece ao passar o mouse e sempre no toque */
+.placa-da-area {
+  position: absolute;
+  translate: -50% -50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
+  padding: 0.25em 0.7em;
+  border: 2px solid var(--ouro, #f0a000);
+  border-radius: 4px;
+  background: var(--placa, #0b0807);
+  color: var(--texto-da-placa, #fff6d8);
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.45);
+  z-index: 2;
+}
+
+.placa-da-area-visivel {
+  opacity: 1;
+}
+
+.placa-da-area span {
+  font-size: 0.8em;
+  opacity: 0.9;
+}
+
+.placa-da-area .cadeado {
+  width: 1.1em;
+  height: 1.2em;
+}
+
+.placa-da-area-bloqueada {
+  border-color: #8b7d68;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contorno-da-area.contorno-aceso,
+  .cena-ilustrada-primeira-visita .contorno-da-area {
+    animation: none;
+  }
+}
+
+/* Parte 61: a Tela inicial ilustrada: a fogueira tremula (um brilho por cima do fogo desenhado) e as estrelas piscam */
+.brilho-da-fogueira {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgb(255 190 80 / 0.55), rgb(255 120 30 / 0.22) 45%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: fogueira-tremulando 1.1s steps(3, jump-none) infinite alternate;
+}
+
+@keyframes fogueira-tremulando {
+  0% {
+    opacity: 0.55;
+    scale: 1 1;
+  }
+  50% {
+    opacity: 0.95;
+    scale: 1.06 1.1;
+  }
+  100% {
+    opacity: 0.7;
+    scale: 0.97 1.02;
+  }
+}
+
+.estrela-que-pisca {
+  position: absolute;
+  width: 0.28cqw;
+  height: 0.28cqw;
+  min-width: 2px;
+  min-height: 2px;
+  background: #fffbe6;
+  box-shadow: 0 0 4px #fffbe6;
+  pointer-events: none;
+  animation: estrela-piscando 2.4s steps(2, jump-none) infinite;
+}
+
+@keyframes estrela-piscando {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brilho-da-fogueira,
+  .estrela-que-pisca {
+    animation: none;
+  }
+}
+
+/* ---------- Partes 60 e 61: o Reino e o Mapa ilustrados ---------- */
+.tela-reino-ilustrada .faixa-do-reino {
+  z-index: 3;
+}
+
+.escolha-da-arena {
+  z-index: 4;
+  display: grid;
+  gap: 0.4em;
+  justify-items: center;
+  padding: 0.8em 1.2em;
+  border: 3px solid var(--ouro);
+  border-radius: 6px;
+  background: var(--painel);
+  color: var(--texto);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
+  max-width: 70cqw;
+  text-align: center;
+}
+
+.escolha-da-arena strong {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: max(1.5cqw, var(--letra-minima, 0px));
+}
+
+.escolha-da-arena p {
+  margin: 0;
+}
+
+/* ---------- Parte 62: Mercado, Forja e Guilda como lugares ---------- */
+.cena-do-lugar.cena-ao-fundo .cena-ilustrada-fundo {
+  filter: brightness(0.45) blur(1.5px);
+}
+
+.cena-do-lugar.cena-ao-fundo.cena-ilustrada-escurecida .cena-ilustrada-fundo {
+  filter: brightness(0.3) blur(1.5px);
+}
+
+.balao-do-npc-no-lugar {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 3;
+  display: grid;
+  gap: 0.35em;
+  justify-items: center;
+  width: min(46cqw, 640px);
+  padding: 0.7em 1em;
+  border: 3px solid var(--ouro);
+  border-radius: 10px;
+  background: var(--janela, #f4e6c0);
+  color: var(--texto);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+  text-align: center;
+  font-size: max(1.15cqw, var(--letra-minima, 0px));
+}
+
+.balao-do-npc-no-lugar .npc-balao {
+  margin: 0;
+  line-height: 1.35;
+}
+
+.balao-do-npc-no-lugar .nota {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+/* ---------- Parte 63: o Salão da Glória com os pedestais ---------- */
+.nome-no-podio {
+  position: absolute;
+  translate: -50% -100%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 0.05em;
+  padding: 0.2em 0.7em;
+  border: 2px solid var(--ouro);
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.82);
+  color: #fff6d8;
+  font-size: max(1.15cqw, var(--letra-minima, 0px));
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.nome-no-podio-1 {
+  font-size: max(1.4cqw, var(--letra-minima, 0px));
+  border-color: #ffd54a;
+}
+
+.podio-vago-no-salao {
+  opacity: 0.75;
+  font-size: 0.85em;
+}
+
+.placa-do-ranking-escolhido {
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.3em 0.9em;
+  border: 2px solid var(--ouro);
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.85);
+  color: #fff6d8;
+  font-size: max(1.2cqw, var(--letra-minima, 0px));
+  white-space: nowrap;
+}
+
+.placa-do-ranking-escolhido span {
+  font-size: 0.8em;
+  opacity: 0.85;
+}
+
+.cantos-do-salao {
+  position: absolute;
+  right: 1.5cqw;
+  bottom: 3cqh;
+  z-index: 3;
+  display: flex;
+  gap: 0.5em;
+}
+
+.cantos-do-salao .botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.pergaminho-do-salao {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  translate: -50% -50%;
+  z-index: 4;
+  width: min(74cqw, 1000px);
+  max-height: 84cqh;
+  overflow-y: auto;
+  padding: 1em 1.4em 0.8em;
+  border: 4px double #9a5c00;
+  border-radius: 8px;
+  background: linear-gradient(#f6e7bf, #ecd49a);
+  color: #2b1d12;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.6);
+  display: grid;
+  gap: 0.5em;
+}
+
+.moldura[data-tema='escuro'] .pergaminho-do-salao {
+  background: linear-gradient(#3a2a1c, #2a1f15);
+  color: #f3e6c8;
+  border-color: #c58a2a;
+}
+
+.pergaminho-do-salao .fechar-pergaminho {
+  justify-self: center;
+}
+
+/* ---------- Partes 54 e 63: a Preparação no portão ---------- */
+.heroi-no-pedestal {
+  position: absolute;
+  translate: -50% -100%;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  transition: filter 0.2s, opacity 0.2s;
+}
+
+.placa-no-pedestal {
+  position: absolute;
+  translate: -50% 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.25em;
+}
+
+.heroi-no-pedestal-botao {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  width: calc(12cqw * var(--escala-do-pedestal, 1));
+  aspect-ratio: 1;
+}
+
+.heroi-no-pedestal-botao:disabled {
+  cursor: default;
+}
+
+.heroi-no-pedestal-botao img {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  animation: heroi-respirando 1.2s steps(2, jump-none) infinite;
+  filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.45));
+}
+
+.heroi-no-pedestal-botao:focus-visible img,
+.heroi-no-pedestal-botao:hover:not(:disabled) img {
+  filter: drop-shadow(0 0 6px #ffd54a) drop-shadow(0 4px 2px rgb(0 0 0 / 0.45));
+}
+
+@keyframes heroi-respirando {
+  50% {
+    translate: 0 -2%;
+  }
+}
+
+.heroi-no-pedestal:not(.heroi-lider) {
+  filter: brightness(0.82);
+}
+
+.heroi-no-pedestal.heroi-fica {
+  filter: grayscale(0.9) brightness(0.6);
+  opacity: 0.75;
+}
+
+.heroi-no-pedestal.heroi-fica img {
+  animation: none;
+}
+
+.luz-do-lider {
+  position: absolute;
+  left: 50%;
+  bottom: -10%;
+  translate: -50% 0;
+  width: 180%;
+  height: 160%;
+  z-index: -1;
+  background: radial-gradient(ellipse at 50% 85%, rgb(255 236 150 / 0.75), rgb(255 200 80 / 0.25) 45%, transparent 70%);
+  pointer-events: none;
+  animation: luz-pulsando 2s ease-in-out infinite;
+}
+
+@keyframes luz-pulsando {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.placa-do-heroi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.1em 0.5em;
+  border: 2px solid var(--ouro);
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.85);
+  color: #fff6d8;
+  font-size: max(0.95cqw, var(--letra-minima, 0px));
+  white-space: nowrap;
+}
+
+.placa-no-pedestal.heroi-lider .placa-do-heroi {
+  border-color: #ffd54a;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+}
+
+.selo-vai {
+  margin: 0;
+  padding: 0.15em 0.6em;
+  border: 2px solid #8b7d68;
+  border-radius: 999px;
+  background: #3a2f26;
+  color: #e8dcc6;
+  font: inherit;
+  font-size: max(0.9cqw, var(--letra-minima, 0px));
+  cursor: pointer;
+}
+
+.selo-vai.selo-vai-sim {
+  border-color: #2f7a3d;
+  background: #1f5c2b;
+  color: #eaffea;
+}
+
+.faixa-da-preparacao {
+  z-index: 3;
+  max-width: 92cqw;
+  padding: 0.35em 0.9em;
+  border: 2px solid var(--ouro);
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.85);
+  color: #fff6d8;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  text-align: center;
+}
+
+.recomendacoes-da-preparacao {
+  position: absolute;
+  left: 1.5cqw;
+  top: 13cqh;
+  z-index: 3;
+  margin: 0;
+  padding: 0.4em 0.8em 0.4em 1.6em;
+  max-width: 30cqw;
+  border-left: 4px solid #3b7dd8;
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.78);
+  color: #e9f1ff;
+  font-size: max(0.95cqw, var(--letra-minima, 0px));
+  display: grid;
+  gap: 0.2em;
+}
+
+.comecar-na-preparacao {
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  padding: 0.4em 0.9em;
+  border-radius: 6px;
+  background: rgb(11 8 7 / 0.7);
+  color: #fff6d8;
+}
+
+.botao-mochila-da-partida {
+  z-index: 3;
+}
+
+.explicacao-da-mochila {
+  margin: 0 0 0.4em;
+}
+
+.explicacao-da-mochila kbd {
+  padding: 0 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-family: inherit;
+}
+
+.peso-com-icone {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.peso-com-icone .barra {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroi-no-pedestal-botao img,
+  .luz-do-lider {
+    animation: none;
+  }
+}
+
+/* ---------- Parte 64: a viagem da Caravana em camadas ---------- */
+.viagem-da-caravana {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0807;
+  cursor: pointer;
+}
+
+.viagem-palco {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, calc(100cqh * 16 / 9));
+  height: max(100cqh, calc(100cqw * 9 / 16));
+  translate: -50% -50%;
+}
+
+/* cada camada tem o dobro da largura da tela (3200 × 900) e passa da direita para a esquerda, sem emenda */
+.viagem-camada {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: 200% 100%;
+  image-rendering: pixelated;
+  animation: camada-passando var(--duracao-da-camada, 6s) linear infinite;
+}
+
+@keyframes camada-passando {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.viagem-sprite,
+.viagem-heroi {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viagem-poeira {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 70% 70%, rgb(214 184 138 / 0.7), rgb(214 184 138 / 0.25) 45%, transparent 70%);
+  animation: poeira-subindo 0.6s steps(3, jump-none) infinite;
+}
+
+@keyframes poeira-subindo {
+  0% {
+    opacity: 0.4;
+    scale: 0.8;
+  }
+  100% {
+    opacity: 0.9;
+    scale: 1.15;
+    translate: -10% -8%;
+  }
+}
+
+.viagem-parada .viagem-camada,
+.viagem-parada .viagem-poeira {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viagem-camada,
+  .viagem-poeira {
+    animation: none;
+  }
+}
+
+/* Parte 64: a viagem da Caravana atrás da tela de carregamento da partida */
+.carregando-a-partida .viagem-da-caravana {
+  z-index: 0;
+  cursor: default;
+}
+
+.carregando-a-partida .carregando-caixa {
+  position: relative;
+  z-index: 1;
+  padding: 1em 1.4em;
+  border: 2px solid var(--ouro, #f0a000);
+  border-radius: 8px;
+  background: rgb(11 8 7 / 0.82);
+}
+
+/* ---------- Partes 56 e 63: a Árvore de Habilidades mística ---------- */
+.cena-da-arvore .cena-ilustrada-fundo {
+  filter: brightness(0.55) saturate(1.1);
+}
+
+.tela-das-arvores .area {
+  color: #e8f6ff;
+}
+
+.ficha-da-arvore {
+  position: relative;
+  padding: 0.8em 1em 0.8em 11cqw;
+  border: 2px solid #3fd0e0;
+  border-radius: 10px;
+  background: linear-gradient(rgb(8 18 32 / 0.9), rgb(10 26 40 / 0.86));
+  color: #e8f6ff;
+  box-shadow: 0 0 18px rgb(63 208 224 / 0.35);
+}
+
+.personagem-da-arvore {
+  position: absolute;
+  left: 0.8cqw;
+  top: 1.2em;
+  width: 9cqw;
+  display: grid;
+  justify-items: center;
+  gap: 0.2em;
+  color: #9ff3ff;
+}
+
+.personagem-da-arvore img {
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgb(63 208 224 / 0.6));
+}
+
+.antes-e-depois {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2em 0.8em;
+  margin: 0.4em 0;
+  min-height: 1.6em;
+}
+
+/* as runas: o ramo com alguma habilidade aprendida tem a linha acesa; o nó que dá para aprender pisca de leve */
+.tela-das-arvores .grade-da-arvore-ramo {
+  position: relative;
+}
+
+.tela-das-arvores .grade-da-arvore-ramo::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -0.6em;
+  bottom: 0.4em;
+  width: 3px;
+  translate: -50% 0;
+  background: rgb(63 208 224 / 0.18);
+  z-index: -1;
+}
+
+.tela-das-arvores .grade-da-arvore-ramo.ramo-com-runa::before {
+  background: linear-gradient(#7ff6ff, #3fd0e0);
+  box-shadow: 0 0 10px #3fd0e0;
+}
+
+.tela-das-arvores .no-aprendida,
+.tela-das-arvores .no-maxima {
+  box-shadow: 0 0 10px rgb(63 208 224 / 0.8);
+  border-color: #7ff6ff;
+}
+
+.tela-das-arvores .no-liberada {
+  animation: no-disponivel 1.8s ease-in-out infinite;
+}
+
+@keyframes no-disponivel {
+  50% {
+    box-shadow: 0 0 14px rgb(255 214 74 / 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tela-das-arvores .no-liberada {
+    animation: none;
+  }
+}
+
+/* Parte 56: no Reino, a árvore brilha quando há pontos para gastar */
+.aviso-de-pontos {
+  position: absolute;
+  translate: -50% -50%;
+  z-index: 3;
+  padding: 0.25em 0.7em;
+  border: 2px solid #3fd0e0;
+  border-radius: 4px;
+  background: rgb(8 18 32 / 0.88);
+  color: #9ff3ff;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+  white-space: nowrap;
+  pointer-events: none;
+  animation: aviso-pulsando 1.6s ease-in-out infinite;
+}
+
+@keyframes aviso-pulsando {
+  50% {
+    box-shadow: 0 0 14px #3fd0e0;
+  }
+}
+
+.cena-do-reino.arvore-com-pontos [data-contorno='arvores'] {
+  stroke: #7ff6ff;
+  fill: rgb(63 208 224 / 0.12);
+  filter: drop-shadow(0 0 8px #3fd0e0);
+  animation: contorno-brilhando 1.4s ease-in-out infinite;
+}
+
+/* Parte 57: na Qualidade Leve (ou com as animações do cenário desligadas), a cena fica parada */
+.cena-parada .brilho-da-fogueira,
+.cena-parada .estrela-que-pisca {
+  animation: none;
+}

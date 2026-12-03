@@ -56,20 +56,27 @@ describe('metas da região Média (níveis 7 a 15): tática', () => {
     }
   })
 
-  it('o acampamento, no começo da faixa (grupo de 4, nível 7): cai derrubando o xamã primeiro; sem isso, perde ou demora muito e alguém cai', () => {
-    const g = grupo(quatro, 7)
-    const com = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: true })
-    const sem = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: false })
-    expect(com.venceu).toBe(true)
-    expect(!sem.venceu || (sem.segundos > com.segundos * 1.5 && sem.membros.some((m) => m.caiuEm !== null))).toBe(true)
+  // Parte 55: o xamã cura bem menos que o Sacerdote (era 125 de vida por segundo na Média); derrubá-lo primeiro já não
+  // decide a luta, mas o acampamento continua sendo da Média
+  it('o acampamento, no começo da faixa (grupo de 4, nível 7): cai', () => {
+    expect(simularLuta(grupo(quatro, 7), mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: true }).venceu).toBe(true)
   })
 
-  it('no meio da faixa (nível 11), o acampamento cai dos dois jeitos, mas o xamã primeiro é mais rápido', () => {
+  it('no meio da faixa (nível 11), o acampamento cai dos dois jeitos (com ou sem o xamã primeiro)', () => {
     const g = grupo(quatro, 11)
     const com = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: true })
     const sem = simularLuta(g, mobsDoAcampamento('acampamentoDoRiacho'), { prioridade: false })
     expect(com.venceu && sem.venceu).toBe(true)
-    expect(com.segundos).toBeLessThan(sem.segundos)
+  })
+
+  // Parte 55: o Sacerdote não ataca, mas o grupo com ele rende mais (a cura e as bênçãos): no lugar do Arqueiro, o
+  // grupo de 4 termina a luta padrão da Média com mais vida
+  it('o grupo com o Sacerdote rende mais que o grupo sem ele (Média, nível 7)', () => {
+    const com = simularLuta(grupo(['guerreiro', 'tanque', 'mago', 'sacerdote'], 7), bandoDaRegiao('media', 3))
+    const sem = simularLuta(grupo(['guerreiro', 'tanque', 'mago', 'arqueiro'], 7), bandoDaRegiao('media', 3))
+    const vida = (luta) => luta.membros.reduce((soma, m) => soma + m.vidaNoFim, 0)
+    expect(com.venceu).toBe(true)
+    expect(vida(com)).toBeGreaterThan(vida(sem))
   })
 
   it('o acampamento é demais para um grupo no começo da faixa da Fácil (nível 3)', () => {
@@ -92,13 +99,14 @@ describe('metas da região Difícil (níveis 16 a 28) e do Ogro (por volta de 30
 
   // Parte 11: o forte acorda por partes (Portão, Pátio, Torre); cada uma é uma luta (com os arqueiros das torres do
   // lado dela). O Portão é a entrada (cai antes); o Pátio e a Torre são para o fim da faixa
-  it('o forte é para o fim da faixa: cada parte cai para o grupo de 5 no nível 28; no 16, nenhuma; no 22, o Pátio e a Torre ainda não', () => {
+  // Parte 55: com as bênçãos do Sacerdote, a Torre já cai no 22 (ainda dentro da faixa da Difícil); o Pátio, não
+  it('o forte é para o fim da faixa: cada parte cai para o grupo de 5 no nível 28; no 16, nenhuma; no 22, o Pátio ainda não', () => {
     for (const parte of ['portao', 'patio', 'torre']) {
       const leva = mobsDoAcampamento('forteGoblin', parte)
       expect(simularLuta(grupo(cinco, 28), leva, { prioridade: true }).venceu, parte).toBe(true)
       expect(simularLuta(grupo(cinco, 16), leva, { prioridade: true }).venceu, parte).toBe(false)
     }
-    for (const parte of ['patio', 'torre']) expect(simularLuta(grupo(cinco, 22), mobsDoAcampamento('forteGoblin', parte), { prioridade: true }).venceu, parte).toBe(false)
+    expect(simularLuta(grupo(cinco, 22), mobsDoAcampamento('forteGoblin', 'patio'), { prioridade: true }).venceu).toBe(false)
   })
 
   it('nível 1 contra o Ogro perde rápido', () => {

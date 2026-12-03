@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useBusca } from './useRanking.js'
 import Botao from '../../componentes/Botao.jsx'
 import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
 import { arvoreDaClasse } from '../../dados/arvores.js'
@@ -21,26 +22,6 @@ const colunasDoRanking = {
   ouro: { valor: 'Ouro' },
   monstros: { valor: 'Monstros derrotados' },
   maiorDuracao: { valor: 'Tempo ativo', formato: relogio },
-}
-
-// Busca no banco quando a tela abre (e quando "chave" muda); "Tentar de novo" busca outra vez.
-// Devolve { resposta, tentarDeNovo }; resposta é null enquanto carrega.
-function useBusca(buscar, chave) {
-  const [tentativa, setTentativa] = useState(0)
-  const [lido, setLido] = useState({ chave: null, resposta: null })
-  const marca = `${chave}#${tentativa}`
-  useEffect(() => {
-    let ativo = true
-    Promise.resolve(buscar()).then((resposta) => {
-      if (ativo) setLido({ chave: marca, resposta })
-    })
-    return () => {
-      ativo = false
-    }
-    // buscar muda a cada desenho; quem decide quando buscar de novo é a marca
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [marca])
-  return { resposta: lido.chave === marca ? lido.resposta : null, tentarDeNovo: () => setTentativa((n) => n + 1) }
 }
 
 function FalhaAoCarregar({ resposta, tentarDeNovo }) {
@@ -130,9 +111,15 @@ function BuildDoCampeao({ apelido, classe }) {
 }
 
 // Uma aba do ranking: aberto para todos, até sem login; só contas aparecem; o próprio apelido fica em destaque.
-export function RankingDaAba({ aba }) {
+export function RankingDaAba({ aba, classe: classeDeFora, aoMudarClasse }) {
   const { estado, acoes } = useJogo()
-  const [classe, setClasse] = useState(estado.progresso.lider ?? classes[0].id)
+  const [classeAqui, setClasseAqui] = useState(estado.progresso.lider ?? classes[0].id)
+  // Parte 63: no Salão ilustrado, a classe escolhida vem de fora (o pódio desenhado mostra a mesma)
+  const classe = classeDeFora ?? classeAqui
+  const setClasse = (id) => {
+    setClasseAqui(id)
+    aoMudarClasse?.(id)
+  }
   const porClasse = aba === 'porClasse'
   const { resposta, tentarDeNovo } = useBusca(() => acoes.ranking(aba, porClasse ? classe : null), porClasse ? `${aba}:${classe}` : aba)
   const colunas = colunasDoRanking[aba]

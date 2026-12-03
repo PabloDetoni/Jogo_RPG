@@ -13,13 +13,13 @@ describe('preferências no navegador (RF18)', () => {
   it('ida e volta', () => {
     const armazenamento = criarArmazenamento(storageFalso())
     salvarPreferencias(armazenamento, { musica: false, som: false, mudo: true, tema: 'escuro' })
-    expect(carregarPreferencias(armazenamento)).toEqual({ musica: false, som: false, mudo: true, tema: 'escuro', telaCheia: true, animacoesDoCenario: true, modoLeve: 'automatico', volumeMusica: 100, volumeSom: 100, dicasVistas: [] })
+    expect(carregarPreferencias(armazenamento)).toEqual({ musica: false, som: false, mudo: true, tema: 'escuro', telaCheia: true, animacoesDoCenario: true, modoLeve: 'automatico', camera: 'normal', volumeMusica: 100, volumeSom: 100, dicasVistas: [] })
   })
 
   it('preferências salvas antes do mudo (5c) carregam com o mudo desligado', () => {
     const armazenamento = criarArmazenamento(storageFalso())
     armazenamento.gravar(chaves.preferencias, JSON.stringify({ formato: 1, musica: false, som: true, tema: 'escuro' }))
-    expect(carregarPreferencias(armazenamento)).toEqual({ musica: false, som: true, mudo: false, tema: 'escuro', telaCheia: true, animacoesDoCenario: true, modoLeve: 'automatico', volumeMusica: 100, volumeSom: 100, dicasVistas: [] })
+    expect(carregarPreferencias(armazenamento)).toEqual({ musica: false, som: true, mudo: false, tema: 'escuro', telaCheia: true, animacoesDoCenario: true, modoLeve: 'automatico', camera: 'normal', volumeMusica: 100, volumeSom: 100, dicasVistas: [] })
   })
 
   it('estragado ou sem armazenamento: o padrão, sem erro', () => {

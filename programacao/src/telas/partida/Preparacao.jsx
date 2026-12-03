@@ -1,17 +1,21 @@
 import { useState } from 'react'
+import { urlDaArte } from '../../arte/indice.js'
 import { comContratadosNoTipo } from '../../regras/tipoDePartida.js'
-import Area from '../../componentes/Area.jsx'
 import Botao from '../../componentes/Botao.jsx'
-import Icone from '../../componentes/Icone.jsx'
+import Janela from '../../componentes/Janela.jsx'
 import Tela from '../../componentes/Tela.jsx'
+import CenaIlustrada from '../../componentes/cenario/CenaIlustrada.jsx'
 import { pedirTelaCheia } from '../../componentes/telaCheia.js'
 import Barra from '../../componentes/ui/Barra.jsx'
 import BotaoDeAcao from '../../componentes/ui/BotaoDeAcao.jsx'
 import GradeDeItens from '../../componentes/ui/GradeDeItens.jsx'
+import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
 import Painel from '../../componentes/ui/Painel.jsx'
 import Simbolo from '../../componentes/ui/Simbolo.jsx'
-import { retratoDaClasse } from '../../dados/arte.js'
+import { telasIlustradas } from '../../arte/telasIlustradas.js'
+import { heroiGrande } from '../../dados/arte.js'
 import { biomas } from '../../dados/biomas.js'
+import { cenaDaPreparacao, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
 import { floresta } from '../../dados/mundo/floresta.js'
 import Mudanca from '../../componentes/ui/Mudanca.jsx'
 import { paradasComPreco, podeViajar } from '../../regras/caravana.js'
@@ -22,83 +26,141 @@ import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
 import { capacidadeDaPartida } from '../../regras/grupoDaPartida.js'
 import { levarNaPartida, pesoDeLevar } from '../../regras/mochila.js'
+import { lugaresNosPedestais, prontoParaComecar, recomendacoesDaPreparacao } from '../../regras/preparacao.js'
 
 const pos = posicoes.preparacao
+const emPorcentagem = (p) => ({ left: `${(p.x / tamanhoDasTelas.largura) * 100}%`, top: `${(p.y / tamanhoDasTelas.altura) * 100}%` })
 
-// Escolher o Líder (só permanentes) e a mochila da partida (RF33).
+// Partes 54 e 63: a Preparação como a escolha de campeão: o portão do Reino (a arte nova, de amanhecer no tema claro e
+// de noite no escuro) com os 5 pedestais. Os heróis aparecem desenhados, grandes, em cima dos pedestais:
+// 1. "Quem vai nesta partida?": o selo embaixo de cada herói marca e desmarca (por padrão, todos vão);
+// 2. "Quem é o Líder?": clicar no herói faz dele o Líder, que vai para o pedestal do meio, com a luz; os outros recuam.
+// A carroça "MOCHILA DA PARTIDA" abre a mochila; a faixa de recomendações ajuda; o "Começar partida" diz o que falta.
 // Voltar daqui não conta como partida: ao Mapa para trocar de bioma, ou ao Reino para desistir.
-// (O "Voltar ao Mapa" é decisão de 04/10/2026; o diagrama de Partida só tem "Voltar ao Reino".)
 export default function Preparacao() {
   const { estado, acoes } = useJogo()
   const { personagens: permanentes, lider, contratosTemporarios } = estado.progresso
-  const temLider = permanentes.some((p) => p.classe === lider)
+  const [mochilaAberta, setMochilaAberta] = useState(false)
+  const comContratados = comContratadosNoTipo(estado.escolhasDaPartida?.tipo)
+  const ficam = estado.escolhasDaPartida.ficam ?? []
   // A Caravana (Parte 7): a parada escolhida, o preço e se ainda dá (o ouro pode ter mudado)
   const parada = paradasComPreco({ floresta }[estado.escolhasDaPartida.bioma]).find((p) => p.id === estado.escolhasDaPartida.pontoPartida)
   const preco = parada?.preco ?? 0
   const viagem = podeViajar(estado.progresso.ouro, preco)
+  const herois = lugaresNosPedestais({ permanentes, temporarios: comContratados ? contratosTemporarios : [], lider, ficam })
+  const pronto = prontoParaComecar({ herois, lider, viagem })
+  const recomendacoes = recomendacoesDaPreparacao({ herois, levar: estado.escolhasDaPartida.levar ?? {}, mochila: estado.progresso.mochila, parada })
+  const noite = estado.preferencias.tema === 'escuro'
+
+  const areas = [{ id: 'mochilaDaPartida', nome: 'Mochila da partida', pontos: cenaDaPreparacao.carroca, aoAbrir: () => setMochilaAberta(true) }]
 
   return (
-    <Tela>
-      <Area em={pos.tituloLider}>Escolha o Líder</Area>
-      <Area em={pos.lideres} className="lista">
-        {permanentes.map((p) => (
-          <Botao key={p.classe} selecionado={lider === p.classe} onClick={() => acoes.escolherLider(p.classe)}>
-            <Icone nome={retratoDaClasse(p.classe)} />
-            {nomeDaClasse(p.classe)}
-          </Botao>
-        ))}
-        {permanentes.length === 0 && 'Nenhum personagem permanente.'}
-        {/* O temporário vai junto, mas nunca pode ser Líder (RF29) */}
-        {contratosTemporarios.length > 0 && (
-          <p className="nota temporarios-da-preparacao">
-            Também vão:{' '}
-            {contratosTemporarios
-              .map((contrato) => `${nomeDaClasse(contrato.classe)} (temporário, ${contrato.partidasRestantes} ${contrato.partidasRestantes === 1 ? 'partida' : 'partidas'})`)
-              .join(', ')}
-          </p>
-        )}
-      </Area>
-      <Area em={pos.mochila}>
-        <MochilaDaPartida />
-      </Area>
-      {/* Verbo e resultado (ajustes de 14/10): para onde vai e com quem; sem Líder, o motivo */}
-      <Area em={pos.comecarPartida} className="comecar-partida">
-        <BotaoDeAcao acao="jogar" grande desativado={!temLider || !viagem.ok} motivo={!temLider ? 'Escolha um Líder primeiro' : `Caravana: ${viagem.motivo}`} onClick={() => {
+    <Tela className="tela-ilustrada tela-preparacao-ilustrada" tituloOculto>
+      <CenaIlustrada imagens={telasIlustradas.preparacao} noite={noite} areas={areas} className="cena-da-preparacao">
+        {herois.map((heroi) => {
+          const pedestal = cenaDaPreparacao.pedestais[heroi.pedestal]
+          return (
+            <div key={heroi.classe} className={`heroi-no-pedestal${heroi.lider ? ' heroi-lider' : ''}${heroi.vai ? '' : ' heroi-fica'}`} style={{ ...emPorcentagem(pedestal), '--escala-do-pedestal': pedestal.escala }} data-classe={heroi.classe}>
+              {heroi.lider && <span className="luz-do-lider" aria-hidden="true" />}
+              <button
+                type="button"
+                className="heroi-no-pedestal-botao"
+                aria-pressed={heroi.lider}
+                disabled={heroi.temporario || !heroi.vai}
+                title={heroi.temporario ? 'O contratado temporário vai junto, mas não pode ser o Líder' : heroi.vai ? `Fazer de ${heroi.nome} o Líder` : `${heroi.nome} fica no Reino: marque "Vai" para escolher`}
+                onClick={() => acoes.escolherLider(heroi.classe)}
+              >
+                {urlDaArte(heroiGrande(heroi.classe)) ? <img src={urlDaArte(heroiGrande(heroi.classe))} alt="" draggable={false} /> : <span className="heroi-sem-desenho">{heroi.nome}</span>}
+                <span className="so-leitor">{`Líder: ${heroi.nome}`}</span>
+              </button>
+            </div>
+          )
+        })}
+        {/* o nome, o nível e o "Vai / Fica" ficam embaixo do pedestal (o herói fica em pé em cima dele) */}
+        {herois.map((heroi) => {
+          const pedestal = cenaDaPreparacao.pedestais[heroi.pedestal]
+          return (
+            <div key={heroi.classe} className={`placa-no-pedestal${heroi.lider ? ' heroi-lider' : ''}`} style={emPorcentagem({ x: pedestal.x, y: pedestal.y + cenaDaPreparacao.alturaDoPedestal * pedestal.escala })}>
+              <span className="placa-do-heroi">
+                {heroi.lider && <IconeDePixel nome="coroa" />}
+                <strong>{heroi.nome}</strong> nível {heroi.nivel}
+                {heroi.lider && <em> · Líder</em>}
+                {heroi.temporario && <em>{heroi.protetor ? ' · protetor' : ' · temporário'}</em>}
+              </span>
+              {!heroi.lider && !heroi.temporario && (
+                <button type="button" className={`selo-vai${heroi.vai ? ' selo-vai-sim' : ''}`} aria-pressed={heroi.vai} onClick={() => acoes.alternarQuemVai(heroi.classe)}>
+                  {heroi.vai ? `✓ ${heroi.nome} vai` : `${heroi.nome} fica no Reino`}
+                </button>
+              )}
+            </div>
+          )
+        })}
+      </CenaIlustrada>
+
+      <div className="faixa-da-preparacao posicionado" style={{ left: '50%', top: '5.5%' }}>
+        <strong>1. Quem vai nesta partida?</strong> Marque <em>Vai</em> ou <em>Fica</em> embaixo de cada herói. <strong>2. Quem é o Líder?</strong> Clique no herói que você vai controlar.
+      </div>
+      {recomendacoes.length > 0 && (
+        <ul className="recomendacoes-da-preparacao" aria-label="Recomendações">
+          {recomendacoes.map((texto) => (
+            <li key={texto}>Recomendado: {texto}</li>
+          ))}
+        </ul>
+      )}
+
+      {/* Verbo e resultado (ajustes de 14/10): para onde vai e com quem; sem tudo certo, o que falta */}
+      <div className="comecar-partida comecar-na-preparacao posicionado" style={{ left: '50%', top: '88%' }}>
+        <BotaoDeAcao
+          acao="jogar"
+          grande
+          desativado={!pronto.ok}
+          motivo={pronto.motivo}
+          onClick={() => {
             pedirTelaCheia(estado.preferencias.telaCheia)
             acoes.comecarPartida()
-          }}>
+          }}
+        >
           Começar partida
         </BotaoDeAcao>
-        {temLider && (
-          <span className="nota">
-            {biomas.find((b) => b.id === estado.escolhasDaPartida.bioma)?.nome ?? 'Bioma'} · {parada?.nome ?? 'Início do bioma'} · Líder: {nomeDaClasse(lider)}
-          </span>
-        )}
-        {preco > 0 && (
-          <span className="nota">
-            Caravana: {preco} de ouro (sai no fim da partida) · <Mudanca nome="Ouro:" antes={estado.progresso.ouro} depois={estado.progresso.ouro - preco} />
-          </span>
-        )}
-      </Area>
+        <span className="nota">
+          {pronto.ok
+            ? `${biomas.find((b) => b.id === estado.escolhasDaPartida.bioma)?.nome ?? 'Bioma'} · ${parada?.nome ?? 'Início do bioma'} · Líder: ${nomeDaClasse(lider)}`
+            : pronto.motivo}
+          {preco > 0 && (
+            <>
+              {' '}
+              · Caravana: {preco} de ouro (sai no fim) · <Mudanca nome="Ouro:" antes={estado.progresso.ouro} depois={estado.progresso.ouro - preco} />
+            </>
+          )}
+        </span>
+      </div>
       <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>
         Voltar ao Reino
       </Botao>
       <Botao em={pos.voltarAoMapa} onClick={() => acoes.irPara('mapa')}>
         Voltar ao Mapa
       </Botao>
+      <Botao em={pos.abrirMochila} className="botao-mochila-da-partida" onClick={() => setMochilaAberta(true)}>
+        Mochila ({pesoDeLevar(estado.escolhasDaPartida.levar ?? {})} de peso)
+      </Botao>
+      {mochilaAberta && (
+        <Janela titulo="Mochila da partida" aoFechar={() => setMochilaAberta(false)}>
+          <MochilaDaPartida />
+          <Botao onClick={() => setMochilaAberta(false)}>Pronto</Botao>
+        </Janela>
+      )}
     </Tela>
   )
 }
 
-// Mochila da partida (TASK-073, RF33; Fase 4.5): duas grades lado a lado, com uma seta: à esquerda o que dá para levar da
-// Mochila do Reino (só poções e aceleradores, o que se usa na partida), à direita o que vai. Clicar à esquerda leva 1;
-// clicar à direita devolve 1. A barra mostra o peso até a capacidade (a Força de todo o grupo); o motivo aparece quando
-// algo não cabe.
-function MochilaDaPartida() {
+// Mochila da partida (TASK-073, RF33; Fase 4.5; Parte 54: a explicação clara e o peso como barra com ícone): duas grades
+// lado a lado, com uma seta: à esquerda o que dá para levar da Mochila do Reino (só poções e aceleradores, o que se usa
+// na partida), à direita o que vai. Clicar à esquerda leva 1; clicar à direita devolve 1.
+export function MochilaDaPartida() {
   const { estado, acoes } = useJogo()
   const { progresso } = estado
   const levar = estado.escolhasDaPartida.levar ?? {}
-  const capacidade = capacidadeDaPartida(progresso, progresso.lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida?.tipo) })
+  const capacidade = capacidadeDaPartida(progresso, progresso.lider, { comContratados: comContratadosNoTipo(estado.escolhasDaPartida?.tipo), ficam: estado.escolhasDaPartida.ficam ?? [] })
   const [motivo, setMotivo] = useState(null)
   const usaveis = progresso.mochila.filter((item) => usavelNaPartida(itemDoCatalogo(item.id)))
   const peso = pesoDeLevar(levar)
@@ -116,9 +178,13 @@ function MochilaDaPartida() {
 
   return (
     <div className="mochila-da-preparacao">
-      <h2>Mochila da partida</h2>
-      <Barra fracao={peso / Math.max(1, capacidade)} texto={`Peso ${peso} de ${capacidade}`} alerta={peso >= capacidade} rotulo="Peso da mochila da partida" />
-      <p className="nota">A capacidade vem da Força de quem vai; o que for coletado na partida também ocupa. Na partida, a tecla das aspas (em cima do Tab) ou I abre a mochila.</p>
+      <p className="explicacao-da-mochila">
+        <strong>Clique num item da sua Mochila para levar.</strong> Na partida, você usa com a tecla <kbd>`</kbd> ou <kbd>I</kbd>.
+      </p>
+      <div className="peso-com-icone">
+        <IconeDePixel nome="mochila" tamanho="1.6em" />
+        <Barra fracao={peso / Math.max(1, capacidade)} texto={`Peso ${peso} de ${capacidade}`} alerta={peso >= capacidade} rotulo="Peso da mochila da partida" />
+      </div>
       <div className="duas-grades">
         <Painel titulo="Mochila do Reino" className="grade-da-preparacao">
           <GradeDeItens
@@ -145,7 +211,7 @@ function MochilaDaPartida() {
           />
         </Painel>
       </div>
-      <p className="nota">Os itens só saem da Mochila do Reino no fim da partida, e só o que foi usado.</p>
+      <p className="nota">A capacidade vem da Força de quem vai. Os itens só saem da Mochila do Reino no fim da partida, e só o que foi usado.</p>
       {motivo && (
         <p className="mensagem-do-reino mensagem-do-reino-erro" role="status">
           {motivo}

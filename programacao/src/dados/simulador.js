@@ -19,6 +19,11 @@ export const simulador = {
   bandoMaximo: 12,
   // Andar até o próximo bando (s), para o XP e o ouro por minuto
   segundosAndandoEntreBandos: 12,
+  // Parte 55: as bênçãos do Sacerdote no simulador. A partir de nivelDasBencaos, o Sacerdote de pé solta a Bênção da
+  // Força e o Escudo sagrado sempre que a recarga deixa, no nível de habilidade nível do personagem ÷ niveisPorNivelDaHabilidade
+  // (de 1 a 5)
+  nivelDasBencaos: 4,
+  niveisPorNivelDaHabilidade: 6,
   // Como os pontos de atributo de cada nível são distribuídos (pesos), por classe
   distribuicao: {
     guerreiro: { forca: 0.45, vitalidade: 0.35, agilidade: 0.2 },

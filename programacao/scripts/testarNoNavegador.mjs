@@ -1400,7 +1400,9 @@ try {
   await esperar(`document.querySelector('.tela .titulo')?.textContent === 'Preparação'`, 'Preparação')
   const preparacao = await avaliar(`document.body.innerText`)
   const botoesDeLider = await avaliar(`[...document.querySelectorAll('.tela button')].map(b => b.textContent.trim())`)
-  conferir('Preparação: o temporário vai junto, mas não aparece como opção de Líder', preparacao.includes('Também vão: Arqueiro (temporário, 3 partidas)') && !botoesDeLider.includes('Arqueiro') && botoesDeLider.includes('Guerreiro'), botoesDeLider)
+  // Parte 63: o temporário aparece no pedestal, marcado "temporário", e o botão dele não faz Líder
+  const temporarioDesativado = await avaliar(`!!document.querySelector('[data-classe="arqueiro"] .heroi-no-pedestal-botao[disabled]')`)
+  conferir('Preparação: o temporário vai junto, mas não aparece como opção de Líder', preparacao.includes('temporário') && temporarioDesativado && botoesDeLider.includes('Líder: Guerreiro'), botoesDeLider)
   await clicar('Começar partida')
   await esperar(`!!document.querySelector('.arena canvas') && !!window.__jogoDaPartida?.scene?.getScene('arena')?.lider`, 'arena', 15000)
   await pausa(600)

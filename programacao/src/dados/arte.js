@@ -16,7 +16,6 @@ import { atributos, classes } from './classes.js'
 import { arvoreDaClasse } from './arvores.js'
 import { acoes, arteDaAcao, arteDaInterface, arteDoLugar, arteDoTipoDeMissao, lugaresDoReino, tiposDeMissaoNaTela } from './interface.js'
 import { itens } from './itens.js'
-import { posicoes } from './posicoes.js'
 
 export const direcoes = ['baixo', 'cima', 'esquerda', 'direita']
 
@@ -134,6 +133,21 @@ export const iconeDoItem = (id) => `item-${id}`
 export const iconeDoAtributo = (id) => `atributo-${id}`
 export const iconeDaHabilidade = (id) => `habilidade-${id}`
 export const retratoDaClasse = (classe) => `retrato-${classe}`
+// Partes 54, 63 e 64: os heróis grandes (64 × 64, a arte nova): nos pedestais da Preparação e na carroça da Caravana
+export const heroiGrande = (classe) => `heroi-grande-${classe}`
+// Partes 60 a 64: as telas ilustradas (assets/arte/cenas/, cópias WEBP da arte em documentacao/arte-chatgpt/telas/): o
+// nome do dia e o da noite de cada tela (sem a da noite, o tema escuro escurece a do dia)
+export const nomesDasTelasIlustradas = {
+  reino: { dia: 'cena-reino-dia', noite: 'cena-reino-noite' },
+  mapa: { dia: 'cena-mapa-dia', noite: null },
+  telaInicial: { dia: 'cena-tela-inicial-dia', noite: 'cena-tela-inicial-noite' },
+  mercado: { dia: 'cena-mercado-dia', noite: 'cena-mercado-noite' },
+  forja: { dia: 'cena-forja-dia', noite: 'cena-forja-noite' },
+  guilda: { dia: 'cena-guilda-dia', noite: 'cena-guilda-noite' },
+  salao: { dia: 'cena-salao-dia', noite: 'cena-salao-noite' },
+  arvores: { dia: 'cena-arvore-dia', noite: 'cena-arvore-noite' },
+  preparacao: { dia: 'cena-preparacao-dia', noite: 'cena-preparacao-noite' },
+}
 // O emblema da classe (Guia de Arte, 15/10; como os da Seleção de classe do protótipo): nos lugares pequenos (o HUD da
 // partida, as listas), no lugar do quadradinho da cor; nos grandes fica o retrato
 export const iconeDaClasse = (classe) => `classe-${classe}`
@@ -152,22 +166,7 @@ export const fundosDasTelas = {
   novaSenha: 'fundo-acesso',
   escolherApelido: 'fundo-acesso',
   selecaoClasse: 'fundo-selecao',
-  reino: 'fundo-reino',
-  mapa: 'fundo-mapa',
   resumo: 'fundo-resumo',
-}
-
-// O Reino e o Mapa em camadas, com as peças do Pablo (21/10; posições em dados/posicoes.js). Cada peça é um arquivo
-// próprio, cópia sem perda dos originais de documentacao/Telas (a Lista de Arte e Som diz de qual veio cada uma):
-// trocando uma pela mesma imagem com outro desenho, só ela muda. Sem o fundo (reino-fundo), o Reino usa a imagem
-// inteira (fundo-reino) e o clique vale no retângulo de cada lugar; sem o oceano, o Mapa usa a dele (fundo-mapa).
-export const camadasDoReino = {
-  fundo: 'reino-fundo',
-  peca: (id) => `reino-${id}`, // moinhoPas → reino-moinho-pas (o nome não liga para maiúsculas e hífen)
-  nuvem: (i) => `reino-nuvem-${i + 1}`,
-}
-export const camadasDoMapa = {
-  oceano: 'mapa-oceano',
 }
 
 // Cutscene de derrota: as imagens em sequência e quanto tempo cada uma fica (ms)
@@ -212,23 +211,10 @@ export function arteEsperada() {
     ],
   })
   grupos.push({ grupo: 'Telas (fundos)', tipo: 'fundo', nomes: [...new Set([...Object.values(fundosDasTelas), ...cutsceneDeDerrota.imagens])] })
-  const reino = posicoes.reino
   grupos.push({
-    grupo: 'Reino em camadas (as peças do Pablo)',
-    tipo: 'camada',
-    nomes: [camadasDoReino.fundo, ...Object.keys(reino.pecas).map(camadasDoReino.peca), ...reino.animacoes.nuvens.lista.map((_, i) => camadasDoReino.nuvem(i))],
-  })
-  const mapa = posicoes.mapa
-  grupos.push({
-    grupo: 'Mapa em camadas (as peças do Pablo)',
-    tipo: 'camada',
-    nomes: [
-      camadasDoMapa.oceano,
-      ...Object.values(mapa.biomas).map((bioma) => bioma.peca),
-      ...Object.values(mapa.enfeites).map((enfeite) => enfeite.peca),
-      ...Object.values(mapa.planalto).map((lugar) => lugar.peca),
-      mapa.animacoes.fumaca.peca,
-    ],
+    grupo: 'Telas ilustradas (dia e noite)',
+    tipo: 'fundo',
+    nomes: Object.values(nomesDasTelasIlustradas).flatMap((nomes) => [nomes.dia, nomes.noite].filter(Boolean)),
   })
   grupos.push({ grupo: 'Ícones: atributos, ouro e Pedra de Retorno', tipo: 'icone', nomes: [...atributos.map((atributo) => iconeDoAtributo(atributo.id)), iconeDoOuro, iconeDaPedraDeRetorno] })
   grupos.push({

@@ -7,6 +7,8 @@ import { pontosDeAtributoAteONivel } from './atributos.js'
 import { golpeNoEscudo, imuneContra, registrarImunidade } from './combate.js'
 import { membroComAtributos } from './grupoDaPartida.js'
 import { fichaDoMob } from './mobs.js'
+import { arvoreDaClasse } from '../dados/arvores.js'
+import { numerosNoNivel } from './habilidadesDaArvore.js'
 
 // SIMULADOR DE BALANCEAMENTO (RF62, Parte 3 de 11/2026). Função pura, sem Phaser: um grupo de nível N contra os mobs
 // de uma região (ou o Boss), em passos de tempo fixos, sempre com o mesmo resultado para os mesmos dados.
@@ -131,6 +133,18 @@ export function mobsDoAcampamento(id, leva = null) {
 // menos vida. A imunidade depois de apanhar vale só contra o mesmo atacante.
 // Parte 8: o xamã cura o mob mais ferido (pela fração da vida) a cada cura.ms; com "prioridade", o grupo bate primeiro
 // no mob marcado (o xamã), como a IA média e avançada dos aliados.
+// Parte 55: as bênçãos que o Sacerdote do grupo soltaria (a partir do nível configDoSimulador.nivelDasBencaos), com os
+// números da árvore no nível de habilidade que o nível do personagem permite
+function bencaosDoSacerdote(membros) {
+  const sacerdote = membros.find((m) => m.classe === 'sacerdote')
+  const nivel = sacerdote?.membro.nivel ?? 1
+  if (!sacerdote || nivel < configDoSimulador.nivelDasBencaos) return []
+  const nivelDaHabilidade = Math.max(1, Math.min(5, Math.floor(nivel / configDoSimulador.niveisPorNivelDaHabilidade)))
+  return arvoreDaClasse('sacerdote')
+    .filter((h) => h.noBeta && h.tipo === 'ativa' && (h.efeito === 'fortalecer' || h.efeito === 'proteger'))
+    .map((h) => ({ efeito: h.efeito, numeros: numerosNoNivel(h.numeros, nivelDaHabilidade), proxima: configDoSimulador.msAteOPrimeiroAtaqueDoGrupo, ate: 0 }))
+}
+
 export function simularLuta(grupo, mobs, { passoMs = configDoSimulador.passoMs, msMaximo = configDoSimulador.msMaximoDaLuta, prioridade = false } = {}) {
   const membros = grupo.map((membro, i) => ({
     id: i,
@@ -149,7 +163,21 @@ export function simularLuta(grupo, mobs, { passoMs = configDoSimulador.passoMs, 
   let agora = 0
   const dePe = () => membros.filter((m) => m.caiuEm === null)
   const vivos = () => inimigos.filter((m) => m.morreuEm === null)
+  // Parte 55: as bênçãos do Sacerdote (a Força: mais dano do grupo; o Escudo sagrado: menos dano recebido)
+  const bencaos = bencaosDoSacerdote(membros)
+  const ativa = (bencao) => bencao && agora < bencao.ate
   while (agora < msMaximo && dePe().length > 0 && vivos().length > 0) {
+    const sacerdoteDePe = dePe().some((m) => m.classe === 'sacerdote')
+    for (const bencao of bencaos) {
+      if (sacerdoteDePe && agora >= bencao.proxima) {
+        bencao.ate = agora + bencao.numeros.msDeDuracao
+        bencao.proxima = agora + bencao.numeros.recargaMs
+      }
+    }
+    const forca = bencaos.find((b) => b.efeito === 'fortalecer')
+    const escudo = bencaos.find((b) => b.efeito === 'proteger')
+    const multiplicadorDoDano = ativa(forca) ? 1 + forca.numeros.bonusDeDano : 1
+    const multiplicadorRecebido = ativa(escudo) ? 1 - Math.min(0.8, escudo.numeros.reducaoDeDano) : 1
     // O grupo ataca
     for (const m of dePe()) {
       if (agora < m.proximoAtaque) continue
@@ -165,7 +193,7 @@ export function simularLuta(grupo, mobs, { passoMs = configDoSimulador.passoMs, 
       const ordem = vivos().sort((a, b) => (prioridade && a.prioridade !== b.prioridade ? (a.prioridade ? -1 : 1) : a.vidaAtual - b.vidaAtual))
       const alvos = ordem.slice(0, m.ataque.alvos)
       for (const alvo of alvos) {
-        const dano = Math.min(alvo.vidaAtual, m.ataque.dano)
+        const dano = Math.min(alvo.vidaAtual, m.ataque.dano * multiplicadorDoDano)
         alvo.vidaAtual -= dano
         m.danoDado += dano
         if (alvo.vidaAtual <= 0) alvo.morreuEm = agora
@@ -190,7 +218,7 @@ export function simularLuta(grupo, mobs, { passoMs = configDoSimulador.passoMs, 
           const naFrente = ((agora / passoMs + inimigos.indexOf(mob)) % 100) / 100 < configDoSimulador.fracaoDosGolpesDeFrente
           if (golpeNoEscudo({ escudoAtivo: true, tipo: 'golpe', naFrente, dano: mob.dano, forca: alvo.membro.forca }) === 'bloqueado') continue
         }
-        const dano = mob.dano * (1 - Math.min(0.8, (alvo.membro.defesa ?? 0) / 100))
+        const dano = mob.dano * (1 - Math.min(0.8, (alvo.membro.defesa ?? 0) / 100)) * multiplicadorRecebido
         alvo.vida -= dano
         alvo.danoRecebido += dano
         alvo.imunidades = registrarImunidade(alvo.imunidades, mob.id, agora, personagem.msDeImunidade)
@@ -199,8 +227,8 @@ export function simularLuta(grupo, mobs, { passoMs = configDoSimulador.passoMs, 
       // a parte em área do golpe do chefe (a pancada): todo mundo de pé leva
       if (mob.danoEmArea) {
         for (const alvo of dePe()) {
-          alvo.vida -= mob.danoEmArea
-          alvo.danoRecebido += mob.danoEmArea
+          alvo.vida -= mob.danoEmArea * multiplicadorRecebido
+          alvo.danoRecebido += mob.danoEmArea * multiplicadorRecebido
           if (alvo.vida <= 0) alvo.caiuEm = agora
         }
       }

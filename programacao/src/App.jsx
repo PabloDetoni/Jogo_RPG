@@ -60,8 +60,8 @@ export function Jogo() {
   useEffect(() => prepararAudio(), [])
   useEffect(() => aplicarPreferencias(estado.preferencias), [estado.preferencias])
   useEffect(() => tocarMusica(musicaDaTela(estado.tela, { resultado: estado.ultimoResultado?.resultado })), [estado.tela]) // eslint-disable-line react-hooks/exhaustive-deps
-  // As imagens grandes do Reino e do Mapa chegam antes de a tela abrir (componentes/cenario/preCarregar.js)
-  useEffect(() => preCarregarCenario(estado.tela), [estado.tela])
+  // As imagens das telas ilustradas chegam antes de a tela abrir (componentes/cenario/preCarregar.js)
+  useEffect(() => preCarregarCenario(estado.tela, estado.preferencias.tema === 'escuro'), [estado.tela, estado.preferencias.tema])
   return (
     <>
       <Moldura>

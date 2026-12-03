@@ -9,7 +9,17 @@
 // (regras/visao.js: 1600 ÷ 740 ≈ 2,16). Tela de outro formato não muda a largura: ninguém ganha alcance com tela maior.
 // ALCANCE_VISAO é metade dessa largura, medido a partir de quem ataca (um círculo): o máximo de TODO ataque à
 // distância (flecha, magia, poder, tiro de mob) e de toda visão e perseguição dos mobs. Tudo lê daqui.
-export const visao = { larguraDoMundo: 740 }
+export const visao = {
+  larguraDoMundo: 740,
+  // Parte 59: a distância da câmera (opção do jogador, nas Configurações): a largura do mundo na tela em cada opção.
+  // O alcance dos ataques e a visão dos monstros NÃO mudam (ALCANCE_VISAO, a metade da Normal). Em Longe e Muito
+  // longe, um círculo fraco no chão mostra o alcance máximo.
+  distanciasDaCamera: { perto: 600, normal: 740, longe: 920, muitoLonge: 1100 },
+  // a câmera do chefe: no domínio do chefe, a câmera afasta sozinha (vezes a largura da opção), devagar, e volta ao sair
+  cameraDoChefe: { vezes: 1.3, ms: 1500 },
+  // o círculo do alcance (Longe e Muito longe): a cor e o quanto aparece
+  circuloDoAlcance: { cor: 0xfff3c4, alfa: 0.16, espessura: 3 },
+}
 export const ALCANCE_VISAO = visao.larguraDoMundo / 2
 
 // Distância do ponto inicial até a borda de cada bioma (a unidade do mapa se define na etapa 6)
@@ -65,7 +75,13 @@ export const contratos = {
   partidasDoTemporario: 3,
   nivelDoTemporario: 5,
   precoDoPermanente: 1000,
+  // Parte 55 (PROVISÓRIO): o protetor de quem começa com o Sacerdote, de graça (regras/guilda.js, protetorDoSacerdote)
+  protetor: { classe: 'guerreiro', partidas: 5, nivel: 3 },
 }
+
+// PREPARAÇÃO (Partes 54 e 63, PROVISÓRIO): o nível que cada região pede, para as recomendações (as metas do simulador:
+// a Média com o grupo no nível 7, a Difícil no 16; regras/metasDoBalanceamento.js)
+export const preparacao = { niveisRecomendados: { media: 7, dificil: 16 } }
 
 // MERCADO E FORJA (Fase 4, TASK-074 e TASK-075). Provisório até o catálogo do grupo (TASK-014).
 // - fracaoDaVenda: quem vende um item (no Mercado, ou equipamento na Forja) recebe esta parte do preço, para baixo;
@@ -292,7 +308,7 @@ export const mundo = {
       cor: 0x5c8a6a,
       xp: 40,
       ouro: 22,
-      vida: 240,
+      vida: 360, // Parte 55: mais vida e mais dano no lugar da cura forte que ele perdeu
       tamanho: 32,
       velocidade: 140,
       raioDeDeteccao: 340,
@@ -305,10 +321,12 @@ export const mundo = {
       velocidadeDoTiro: 260,
       raioDoTiro: 7,
       alcanceDoTiro: ALCANCE_VISAO,
-      dano: 14,
+      dano: 18,
       empurrao: 120,
       raioDoPasseio: 50,
-      cura: { quanto: 125, msEntreCuras: 2200, raio: 450 }, // a cura também cresce com a força da região (Parte 8)
+      // Parte 55 (Pablo: "o Xamã se cura absurdamente rápido"): era 125 a cada 2,2 s (125 de vida por segundo na Média, dez
+      // vezes o Sacerdote); agora cura bem menos que o Sacerdote do mesmo nível (regras/curas.test.js)
+      cura: { quanto: 8, msEntreCuras: 2200, raio: 450 },
       drops: [
         { item: 'orelhaDeGoblin', chance: 1, quantidade: [1, 1] },
         { item: 'totemDoXama', chance: 0.3, quantidade: [1, 1] },
@@ -463,7 +481,9 @@ export const mundo = {
   danoDaRegiao: { segura: 1, neutra: 1, facil: 1, media: 1.2, dificil: 3, boss: 3 },
   // Parte 11: a cura do xamã cresce menos que a vida na Difícil (com a força de 6,5, uma parte do forte com xamã não
   // caía nem no nível 28: ele curava mais do que o grupo tirava)
-  curaDaRegiao: { segura: 1, neutra: 1, facil: 1, media: 2.2, dificil: 3, boss: 3 },
+  // Parte 55: ninguém cura melhor que o Sacerdote: a cura do xamã cresce pouco com a região (o teste em
+  // regras/curas.test.js confere que todo ser que se cura cura menos da metade do Sacerdote do nível da região)
+  curaDaRegiao: { segura: 1, neutra: 1, facil: 1, media: 1.1, dificil: 1.4, boss: 1.4 },
   xpDaRegiao: { segura: 1, neutra: 1, facil: 1, media: 3.5, dificil: 4, boss: 4 },
   velocidadeDaRegiao: { facil: { maxima: 165 }, media: { minima: 205 }, dificil: { minima: 220 }, boss: { minima: 220 } },
   // Onde os mobs nascem: longe dos inícios das regiões (o grupo nunca nasce com mob perto), longe uns dos outros e
@@ -500,6 +520,10 @@ export const mundo = {
   pacificos: { raioFugindo: 1.3, raioAtacado: 1.8, msFugindoAtacado: 4000, msParadoDepoisDoSusto: 1200 },
   // Mob que desistiu volta para casa sem olhar para o grupo por este tempo (dá para fugir dele)
   msVoltandoParaCasa: 3500,
+  // Parte 58 (PROVISÓRIO): os monstros voltam para casa (regras/voltaParaCasa.js). O limite de perseguição é o
+  // território vezes fatorDoLimite (nunca menos que limiteMinimo); sem alcançar quem bate por msSemAlcancar, volta.
+  // Voltando, anda velocidadeDaVolta vezes a velocidade dele, não leva dano e, em casa, recupera a vida.
+  voltaParaCasa: { msSemAlcancar: 4000, fatorDoLimite: 1.6, limiteMinimo: 600, velocidadeDaVolta: 1.25 },
   // Atacado, o mob persegue mesmo fora do território por este tempo (um tiro de longe não fica sem resposta)
   msProvocado: 5000,
   // Coleta (TASK-064; ajustes de 14/10, regras/itensNoChao.js): E pega o item mais perto a até "alcance" px do Líder.
@@ -564,6 +588,9 @@ export const combateDeTeste = {
     // cada inimigo mirando num ferido conta como essa fração a menos de vida. distanciaParaCurar: na avançada, fica
     // atrás do ferido, a essa fração do raio da aura (protegido do mob).
     sacerdote: { empate: 0.05, urgenciaPorAtacante: 0.1, distanciaParaCurar: 0.55 },
+    // Parte 55 (PROVISÓRIO): o protetor do Sacerdote vai no monstro que chega a raioDaAmeaca dele e não se afasta mais
+    // que raioMaximo
+    protetor: { raioDaAmeaca: 260, raioMaximo: 240 },
     // Desvio de quem está parado no caminho (08/10): a média vê o corpo parado só quando quase encosta e dá um passo
     // para o lado; a avançada vê de longe e contorna. A básica não desvia (escorrega e destrava). Em px.
     desvio: { media: { alcance: 45, folga: 6 }, avancada: { alcance: 140, folga: 10 } },
@@ -709,7 +736,10 @@ export const combateDeTeste = {
     // duração, então uma aura nova sai assim que a anterior acaba, sem pausa e sem duas ao mesmo tempo. 5 por pulso a
     // cada 0,5 s = 10 de vida por segundo. Não gasta mana (é o ataque de clique, RF36).
     // danoPorPulso (Parte 3 de 11/2026, PROVISÓRIO): a aura também machuca de leve os inimigos dentro dela
-    sacerdote: { raio: 150, curaPorPulso: 5, danoPorPulso: 4, msEntrePulsos: 500, msDeDuracao: 3000, recargaMs: 3000 },
+    // Parte 55 (Pablo, 02/12): o Sacerdote não ataca (danoPorPulso 0: a aura não machuca mais; no futuro, a cura vai
+    // causar dano necrótico só nos mortos-vivos, regras/curas.js, desligado) e a cura ficou 23% mais lenta (um pulso
+    // a cada 0,65 s em vez de 0,5 s: 7,7 de vida por segundo no começo, em vez de 10)
+    sacerdote: { raio: 150, curaPorPulso: 5, danoPorPulso: 0, msEntrePulsos: 650, msDeDuracao: 3000, recargaMs: 3000 },
     tanque: {
       larguraDoEscudo: 70,
       espessuraDoEscudo: 16,

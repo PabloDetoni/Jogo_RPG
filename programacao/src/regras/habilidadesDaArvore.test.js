@@ -15,18 +15,20 @@ import {
   trocarNaTecla,
 } from './habilidadesDaArvore.js'
 
-const efeitosQueExistem = ['giro', 'tiroPerfurante', 'meteoro', 'provocacao', 'ressurreicao', 'fortalecer', 'proteger', 'curar']
+const efeitosQueExistem = ['giro', 'tiroPerfurante', 'meteoro', 'provocacao', 'ressurreicao', 'fortalecer', 'proteger', 'curar', 'apressar']
 const efeitosDePassiva = ['vida', 'mana', 'critico', 'defesa', 'cura']
 
 describe('as árvores do beta (TASK-077, provisórias até a TASK-010)', () => {
-  it('cada classe: 10 habilidades com a mesma forma (raiz e três ramos de três), 4 no beta', () => {
+  // Parte 55: o Sacerdote tem 6 no beta (a raiz, a Cura em área, a Fé e as três bênçãos: a Força, o Escudo sagrado e a
+  // Pressa); as outras classes, 4
+  it('cada classe: 10 habilidades com a mesma forma (raiz e três ramos de três), 4 no beta (o Sacerdote, 6)', () => {
     for (const classe of classes) {
       const arvore = arvoreDaClasse(classe.id)
       expect(arvore, classe.id).toHaveLength(10)
       expect(arvore.filter((h) => h.ramo === 'raiz' && h.camada === 1)).toHaveLength(1)
       for (const ramo of ['a', 'b', 'c']) expect(arvore.filter((h) => h.ramo === ramo).map((h) => h.camada).sort()).toEqual([2, 3, 4])
       const noBeta = arvore.filter((h) => h.noBeta)
-      expect(noBeta.map((h) => h.camada).sort()).toEqual([1, 2, 2, 2])
+      expect(noBeta.map((h) => h.camada).sort()).toEqual(classe.id === 'sacerdote' ? [1, 2, 2, 2, 3, 4] : [1, 2, 2, 2])
       expect(new Set(arvore.map((h) => h.id)).size).toBe(10)
     }
   })

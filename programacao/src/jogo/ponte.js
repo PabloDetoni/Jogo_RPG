@@ -13,6 +13,7 @@ export function criarPonte() {
   let toque = false
   let modoLeve = false
   let noite = false // Parte 20: o tema escuro é noite também na partida
+  let camera = 'normal' // Parte 59: a distância da câmera (Perto, Normal, Longe, Muito longe)
   let ferramentasDeDev = Boolean(import.meta.env?.DEV) // Parte 15: também a equipe no modo dev
 
   function avisar(evento, dados) {
@@ -53,6 +54,14 @@ export function criarPonte() {
     },
     definirNoite(valor) {
       noite = Boolean(valor)
+    },
+    get camera() {
+      return camera
+    },
+    definirCamera(valor) {
+      if (valor === camera) return
+      camera = valor
+      avisar('camera', valor)
     },
     get ferramentasDeDev() {
       return ferramentasDeDev

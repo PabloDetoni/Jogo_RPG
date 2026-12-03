@@ -48,7 +48,7 @@ const passo = async (texto, comeco = false) => {
 }
 const passarPeloNpc = async () => {
   await pausa(150)
-  if (await aba.avaliar(`(() => { const b = document.querySelector('.npc-menu .botao-de-acao'); b?.click(); return !!b })()`)) await pausa(250)
+  if (await aba.avaliar(`(() => { const b = document.querySelector('.npc-menu .botao-de-acao, .cena-do-lugar .area-da-cena'); b?.click(); return !!b })()`)) await pausa(250)
 }
 const esperarMusica = (id, ms = 6000) => aba.esperar(`window.__somDoJogo?.situacao().musica === ${JSON.stringify(id)}`, `a música "${id}"`, ms).then(() => true, () => false)
 const efeitos = async () => (await som())?.efeitos ?? {}

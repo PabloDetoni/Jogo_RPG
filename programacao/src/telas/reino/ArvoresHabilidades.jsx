@@ -4,9 +4,14 @@ import ConteudoComAbas from '../../componentes/ConteudoComAbas.jsx'
 import Icone from '../../componentes/Icone.jsx'
 import Pentagono from '../../componentes/Pentagono.jsx'
 import Tela from '../../componentes/Tela.jsx'
+import CenaIlustrada from '../../componentes/cenario/CenaIlustrada.jsx'
+import Mudanca from '../../componentes/ui/Mudanca.jsx'
+import { urlDaArte } from '../../arte/indice.js'
+import { telasIlustradas } from '../../arte/telasIlustradas.js'
+import { mudancasDoPonto } from '../../regras/antesEDepois.js'
 import { atributoMaximo } from '../../dados/balanceamento.js'
-import { iconeDoAtributo } from '../../dados/arte.js'
-import { atributos as listaDeAtributos, classes, corDaClasseCss } from '../../dados/classes.js'
+import { heroiGrande, iconeDoAtributo } from '../../dados/arte.js'
+import { atributos as listaDeAtributos, classes, corDaClasseCss, nomeDaClasse } from '../../dados/classes.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
 import { pontosDistribuidos } from '../../regras/arvores.js'
@@ -31,8 +36,10 @@ export default function ArvoresHabilidades() {
     }
   })
 
+  // Partes 56 e 63: a árvore de runas ilustrada ao fundo (dia ou noite), com a ficha por cima, no tom místico
   return (
-    <Tela>
+    <Tela className="tela-ilustrada tela-das-arvores">
+      <CenaIlustrada imagens={telasIlustradas.arvores} noite={estado.preferencias.tema === 'escuro'} areas={[]} className="cena-da-arvore" />
       <ConteudoComAbas pos={pos} abas={abas} semAbas="Nenhum personagem permanente ainda." noTopo />
       <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>
         Voltar ao Reino
@@ -46,6 +53,11 @@ function FichaDoPersonagem({ personagem }) {
   const proximo = xpParaSubir(personagem.nivel)
   return (
     <div className="ficha-da-arvore">
+      {/* Parte 56: o personagem desenhado ao lado da árvore */}
+      <div className="personagem-da-arvore" aria-hidden="true">
+        {urlDaArte(heroiGrande(personagem.classe)) && <img src={urlDaArte(heroiGrande(personagem.classe))} alt="" draggable={false} />}
+        <strong>{nomeDaClasse(personagem.classe)}</strong>
+      </div>
       <div className="botoes-em-linha ficha-da-arvore-topo">
         <Botao selecionado={parte === 'atributos'} onClick={() => setParte('atributos')}>
           Atributos
@@ -69,6 +81,7 @@ function Atributos({ personagem }) {
   const { progresso, mensagem, setMensagem, fazer } = useNoReino()
   const [pendente, setPendente] = useState({})
   const [confirmandoPergaminho, setConfirmandoPergaminho] = useState(false)
+  const [previa, setPrevia] = useState(null) // Parte 56: o atributo com o mouse (ou o foco) no "+": o antes e depois
   const usados = Object.values(pendente).reduce((soma, quantos) => soma + quantos, 0)
   const livres = personagem.pontosDeAtributo - usados
   const valores = Object.fromEntries(listaDeAtributos.map(({ id }) => [id, personagem.atributos[id] + (pendente[id] ?? 0)]))
@@ -109,13 +122,27 @@ function Atributos({ personagem }) {
                 <Botao desativado={!pendente[id]} onClick={() => mudar(id, -1)}>
                   −
                 </Botao>
-                <Botao desativado={livres <= 0 || valores[id] >= atributoMaximo} onClick={() => mudar(id, 1)}>
-                  +
-                </Botao>
+                <span onPointerEnter={() => setPrevia(id)} onPointerLeave={() => setPrevia(null)} onFocus={() => setPrevia(id)} onBlur={() => setPrevia(null)}>
+                  <Botao desativado={livres <= 0 || valores[id] >= atributoMaximo} onClick={() => mudar(id, 1)}>
+                    +
+                  </Botao>
+                </span>
               </span>
             </li>
           ))}
         </ul>
+        <div className="antes-e-depois" aria-live="polite">
+          {previa ? (
+            <>
+              <strong>+1 de {listaDeAtributos.find((a) => a.id === previa)?.nome}:</strong>{' '}
+              {mudancasDoPonto(personagem.classe, valores, previa, personagem.nivel).map((m) => (
+                <Mudanca key={m.id} nome={`${m.nome}:`} antes={m.antes} depois={m.depois} sufixo={m.unidade ?? ''} />
+              ))}
+            </>
+          ) : (
+            <span className="nota">Passe o mouse (ou toque) no + para ver o antes e depois.</span>
+          )}
+        </div>
         <div className="botoes-em-linha">
           <Botao desativado={usados === 0} onClick={aplicar}>
             Aplicar {usados > 0 ? `(${usados})` : ''}

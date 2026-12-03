@@ -21,14 +21,24 @@ export function fortalecer(cena, dono, h) {
   dono.deformar(1.25, 1.25, 70, 180)
 }
 
-// Menos dano recebido por um tempo, no grupo perto do dono (Muralha)
+// Menos dano recebido por um tempo: no próprio dono (Muralha, do Tanque) ou no grupo perto dele (o Escudo sagrado do
+// Sacerdote, Parte 55: só o Sacerdote dá bênçãos ao grupo)
 export function proteger(cena, dono, h) {
   const ate = cena.agora + h.msDeDuracao
-  for (const membro of cena.grupo.filter(pertoDe(dono, h.raio))) {
+  const alvos = h.alvo === 'grupo' ? cena.grupo.filter(pertoDe(dono, h.raio)) : [dono]
+  for (const membro of alvos) {
     membro.efeitos = { ...membro.efeitos, protecao: { multiplicador: 1 - Math.min(0.8, h.reducaoDeDano), ate } }
   }
   anel(cena, dono, h.raio, h.cor ?? 0x9fc5ff)
   numeroFlutuante(cena, dono.x, dono.y - 50, `${h.nome.toUpperCase()}!`, '#cfe2ff', 22)
+}
+
+// Parte 55: a Bênção da Pressa do Sacerdote: o grupo perto anda mais rápido por um tempo (o mesmo efeito do acelerador)
+export function apressar(cena, dono, h) {
+  const ate = cena.agora + h.msDeDuracao
+  for (const membro of cena.grupo.filter(pertoDe(dono, h.raio))) membro.efeitos = { ...membro.efeitos, velocidade: { multiplicador: 1 + h.bonusDeVelocidade, ate } }
+  anel(cena, dono, h.raio, h.cor ?? 0x8fd3ff)
+  numeroFlutuante(cena, dono.x, dono.y - 50, `${h.nome.toUpperCase()}!`, '#cfeeff', 22)
 }
 
 // Há alguém de pé e ferido perto? (a Cura em área sem ninguém para curar não sai)

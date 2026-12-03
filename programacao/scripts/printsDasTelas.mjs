@@ -138,7 +138,7 @@ async function print(nome, { uc, rf, tela = null, manterDica = false }) {
 }
 // O Mercado, a Forja e a Guilda começam pela conversa com o NPC (Parte 9): a primeira opção do menu abre a tela
 async function abrirLoja() {
-  await aba.avaliar(`(() => { document.querySelector('.npc-menu .botao-de-acao')?.click(); return true })()`)
+  await aba.avaliar(`(() => { document.querySelector('.npc-menu .botao-de-acao, .cena-do-lugar .area-da-cena')?.click(); return true })()`)
   await pausa(250)
 }
 // Todas as abas de uma tela, uma por print
@@ -311,8 +311,11 @@ try {
     await irPara('mapa')
   }
   // Parte 31: a justa para 2 jogadores (as teclas antes de começar; depois, as notas caindo e os dois escolhendo)
-  if (await aba.avaliar(`!!document.querySelector('[data-lugar="justa"]')`)) {
-    await aba.avaliar(`(document.querySelector('[data-lugar="justa"]').click(), true)`)
+  if (await aba.avaliar(`!!document.querySelector('[data-lugar="arena"]')`)) {
+    await aba.avaliar(`(document.querySelector('[data-lugar="arena"]').click(), true)`)
+    await pausa(300)
+    await print('arena-escolha', { uc: 'UC57', rf: 'RF76', tela: 'Mapa: a arena do Planalto (a justa ou a partida online)' })
+    await aba.clicar('Justa: 2 jogadores aqui')
     await pausa(700)
     await print('justa_teclas', { uc: 'UC57', rf: 'RF76', tela: 'Justa para 2 jogadores: as teclas antes de começar' })
     const tecla = (code) => aba.avaliar(`(window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', bubbles: true })), true)`)
@@ -335,12 +338,17 @@ try {
   await pausa(1400)
   await print('caravana-viagem', { uc: 'UC44', rf: 'RF75', tela: 'Caravana: a viagem da carroça' })
   await aba.esperarTela('Preparação', 10000)
-  // Duas poções na mochila da partida (a grade da direita e a da partida, com Tab)
+  // Duas poções na mochila da partida (a grade da direita e a da partida, com Tab; Parte 63: abre pela carroça)
+  await print('preparacao', { uc: 'UC29', rf: 'RF33, RF34', tela: 'Preparação: os heróis nos pedestais do portão' })
+  await aba.clicar('Mochila da partida')
+  await pausa(300)
   for (let i = 0; i < 2; i++) {
     await aba.avaliar(`(() => { [...document.querySelectorAll('.mochila-da-preparacao button.slot')].find((b) => (b.getAttribute('aria-label') ?? '').startsWith('Poção de vida'))?.click(); return true })()`)
     await pausa(200)
   }
-  await print('preparacao', { uc: 'UC29', rf: 'RF33' })
+  await print('preparacao-mochila', { uc: 'UC29', rf: 'RF33', tela: 'Preparação: a mochila da partida' })
+  await aba.clicar('Pronto')
+  await pausa(200)
   await comecarPartida({ printDoCarregamento: true })
   await print('partida-comeco', { uc: 'UC31', rf: 'RF35, RF53', tela: 'Partida: o começo, na zona segura' })
   // A pausa (fora de combate) com o mapa inteiro

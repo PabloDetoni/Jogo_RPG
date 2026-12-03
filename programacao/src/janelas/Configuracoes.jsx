@@ -7,11 +7,36 @@ import { telas } from '../dados/telas.js'
 import { useJogo } from '../estado/contexto.js'
 import { ehDaEquipe } from '../regras/administracao.js'
 
-const nomesDoModoLeve = { automatico: 'automático', ligado: 'ligado', desligado: 'desligado' }
-const explicacaoDoModoLeve = {
-  automatico: 'No celular, liga sozinho se o jogo ficar lento (menos partículas e desenho só perto da câmera).',
-  ligado: 'Menos partículas e desenho só perto da câmera, sempre.',
-  desligado: 'O jogo desenha tudo, mesmo se ficar lento.',
+// Parte 57: a Qualidade (o modo leve de antes): Leve (quase estático), Detalhado (tudo ligado) e Automático
+const opcoesDeQualidade = [
+  { valor: 'ligado', nome: 'Leve', explicacao: 'Quase estático: o cenário parado e menos partículas. Para aparelhos mais fracos.' },
+  { valor: 'desligado', nome: 'Detalhado', explicacao: 'Tudo ligado: as animações do cenário e todas as partículas.' },
+  { valor: 'automatico', nome: 'Automático', explicacao: 'Começa no Detalhado e passa para o Leve sozinho se o jogo cair abaixo de 40 quadros por segundo.' },
+]
+// Parte 59: a distância da câmera na partida (o alcance dos ataques não muda)
+const opcoesDaCamera = [
+  { valor: 'perto', nome: 'Perto', explicacao: 'Tudo maior; o alcance dos ataques passa da borda da tela.' },
+  { valor: 'normal', nome: 'Normal', explicacao: 'A tela mostra exatamente até onde os ataques alcançam.' },
+  { valor: 'longe', nome: 'Longe', explicacao: 'Mostra mais o mundo; um círculo no chão marca até onde os ataques alcançam.' },
+  { valor: 'muitoLonge', nome: 'Muito longe', explicacao: 'Mostra ainda mais; o círculo no chão marca o alcance.' },
+]
+
+// Uma escolha entre opções (os botões lado a lado; o escolhido fica marcado) e a explicação da escolhida, numa linha
+function Escolha({ nome, opcoes, valor, aoEscolher }) {
+  const atual = opcoes.find((opcao) => opcao.valor === valor) ?? opcoes[0]
+  return (
+    <div className="escolha-das-configuracoes" role="radiogroup" aria-label={nome}>
+      <span className="escolha-nome">{nome}:</span>
+      <div className="botoes-em-linha">
+        {opcoes.map((opcao) => (
+          <Botao key={opcao.valor} selecionado={opcao.valor === atual.valor} onClick={() => aoEscolher(opcao.valor)}>
+            {opcao.nome}
+          </Botao>
+        ))}
+      </div>
+      <p className="dica-das-configuracoes">{atual.explicacao}</p>
+    </div>
+  )
 }
 
 // Um interruptor no estilo do jogo: o nome, a trilha com a bolinha e o estado ("Música: ligada"). A bolinha muda de
@@ -89,11 +114,10 @@ export default function Configuracoes() {
           <h3>
             <IconeDePixel nome="jogo" /> Jogo
           </h3>
-          {/* Parte 14: menos partículas e desenho só perto da câmera, para o jogo rodar liso no celular */}
-          <Botao selecionado={preferencias.modoLeve === 'ligado'} onClick={() => acoes.alternarPreferencia('modoLeve')}>
-            Modo leve: {nomesDoModoLeve[preferencias.modoLeve] ?? preferencias.modoLeve}
-          </Botao>
-          <p className="dica-das-configuracoes">{explicacaoDoModoLeve[preferencias.modoLeve]}</p>
+          {/* Parte 57: a Qualidade (Parte 14: o modo leve, menos partículas e desenho só perto da câmera) */}
+          <Escolha nome="Qualidade" opcoes={opcoesDeQualidade} valor={preferencias.modoLeve} aoEscolher={(valor) => acoes.escolherPreferencia('modoLeve', valor)} />
+          {/* Parte 59: a distância da câmera */}
+          <Escolha nome="Câmera" opcoes={opcoesDaCamera} valor={preferencias.camera ?? 'normal'} aoEscolher={(valor) => acoes.escolherPreferencia('camera', valor)} />
           {/* Parte 15: só a equipe (dono e ADM). O modo dev é um teste: nada dele vai para a nuvem nem para o ranking */}
           {!naPartida && tipoJogador === 'conta' && ehDaEquipe(conta?.papel) && (
             <>

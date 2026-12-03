@@ -775,16 +775,20 @@
   background: #10131f;
   cursor: pointer;
 }
-.caravana-viagem canvas {
-  width: 72cqw;
-  aspect-ratio: 16 / 9;
-  image-rendering: pixelated;
-  border: 3px solid #000;
-}
+/* Parte 64: a legenda por cima da viagem em camadas, embaixo */
 .caravana-viagem-legenda {
+  position: absolute;
+  left: 50%;
+  bottom: 4cqh;
+  translate: -50% 0;
+  z-index: 2;
   margin: 0;
+  padding: 0.3em 0.9em;
+  border-radius: 4px;
+  background: rgb(11 8 7 / 0.75);
   color: #ffe27a;
   font-size: max(1.3cqw, var(--letra-minima, 0px));
+  white-space: nowrap;
 }
 
 /* Parte 35: o lugar da justa no Mapa fica aqui (o justa.css só chega junto com a tela da justa, carregada à parte) */
@@ -991,4 +995,22 @@
   font-size: max(1.25cqw, var(--letra-minima, 0px));
   line-height: 1.35;
   text-wrap: balance;
+}
+
+/* Partes 57 e 59: as escolhas das Configurações (Qualidade e Câmera) */
+.escolha-das-configuracoes {
+  display: grid;
+  gap: 0.3em;
+}
+
+.escolha-das-configuracoes .escolha-nome {
+  font-weight: 700;
+}
+
+.escolha-das-configuracoes .botoes-em-linha {
+  flex-wrap: wrap;
+}
+
+.escolha-das-configuracoes .dica-das-configuracoes {
+  margin: 0;
 }

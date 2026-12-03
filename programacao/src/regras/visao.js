@@ -11,6 +11,16 @@ export function zoomDaVisao(larguraDaTela = tamanhoDaArena.largura, larguraDoMun
   return larguraDaTela / larguraDoMundo
 }
 
+// Parte 59: a largura do mundo na tela pela opção da câmera (Perto, Normal, Longe, Muito longe) e, no domínio do chefe,
+// afastada pela câmera do chefe. O ALCANCE_VISAO não muda com isto.
+export const opcoesDaCamera = Object.keys(visao.distanciasDaCamera)
+export function larguraDaCamera(opcao = 'normal', noChefe = false) {
+  const base = visao.distanciasDaCamera[opcao] ?? visao.larguraDoMundo
+  return noChefe ? base * visao.cameraDoChefe.vezes : base
+}
+// Em Longe e Muito longe, o círculo do alcance aparece no chão (a tela mostra mais do que os ataques alcançam)
+export const mostraCirculoDoAlcance = (opcao) => (visao.distanciasDaCamera[opcao] ?? 0) > visao.larguraDoMundo
+
 // Os campos de uma ficha de mob (ou de um ataque dela) que são alcance ou visão
 const camposDeAlcance = ['raioDeDeteccao', 'raioDeDesistencia', 'alcanceDoTiro', 'distanciaMaxima', 'alcance']
 // Os ataques do chefe com alcance próprio (pisão, investida, espinhos, arremesso)

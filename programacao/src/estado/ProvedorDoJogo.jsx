@@ -266,6 +266,8 @@ export default function ProvedorDoJogo({ children }) {
       comecarPartidaOnline: ({ lider, bioma }) => despachar({ tipo: 'comecarPartidaOnline', lider, bioma, agora: new Date().toISOString() }),
       escolherPontoPartida: (pontoPartida) => despachar({ tipo: 'escolherPontoPartida', pontoPartida }),
       escolherLider: (classe) => despachar({ tipo: 'escolherLider', classe }),
+      alternarQuemVai: (classe) => despachar({ tipo: 'alternarQuemVai', classe }),
+      escolherPreferencia: (chave, valor) => despachar({ tipo: 'escolherPreferencia', chave, valor }),
       comecarPartida: () => despachar({ tipo: 'comecarPartida', agora: new Date().toISOString() }),
       iniciarRetorno: () => despachar({ tipo: 'iniciarRetorno' }),
       atualizarAndamento: (andamento) => despachar({ tipo: 'atualizarAndamento', andamento }),

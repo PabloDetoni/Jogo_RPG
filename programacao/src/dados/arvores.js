@@ -18,7 +18,7 @@ import { combateDeTeste } from './balanceamento.js'
 const foraDoBeta = (nome, descricao, tipo, ramo, camada) => ({ nome, descricao, tipo, ramo, camada, noBeta: false })
 const { habilidades: raizes } = combateDeTeste
 
-const arvoresPorClasse = {
+export const arvoresPorClasse = {
   guerreiro: {
     giro: { nome: 'Giro', descricao: 'Golpe em volta de si que empurra quem estiver perto.', tipo: 'ativa', ramo: 'raiz', camada: 1, noBeta: true, efeito: 'giro', numeros: raizes.guerreiro },
     golpePesado: {
@@ -95,7 +95,8 @@ const arvoresPorClasse = {
     tremorDeTerra: foraDoBeta('Tremor de terra', 'Atordoa os inimigos em volta.', 'ativa', 'a', 4),
     muralha: {
       nome: 'Muralha',
-      descricao: 'O grupo perto do Tanque leva menos dano por alguns segundos.',
+      // Parte 55: só o Sacerdote dá bênçãos ao grupo; a Muralha protege só o Tanque
+      descricao: 'O Tanque leva menos dano por alguns segundos.',
       tipo: 'ativa',
       ramo: 'b',
       camada: 2,
@@ -123,18 +124,38 @@ const arvoresPorClasse = {
     },
     renovacao: foraDoBeta('Renovação', 'Cura um pouco por segundo, durante um tempo.', 'ativa', 'a', 3),
     milagre: foraDoBeta('Milagre', 'Cura todo o grupo, em qualquer lugar do mapa.', 'ativa', 'a', 4),
+    // Parte 55: o Sacerdote é o único que dá bênçãos ao grupo (a Força, a Pressa e o Escudo sagrado)
     bencao: {
-      nome: 'Bênção',
+      nome: 'Bênção da Força',
       descricao: 'O grupo perto causa mais dano por alguns segundos.',
       tipo: 'ativa',
       ramo: 'b',
       camada: 2,
       noBeta: true,
       efeito: 'fortalecer',
-      numeros: { custoDeMana: 35, recargaMs: 20000, msDeDuracao: 6000, bonusDeDano: 0.2, raio: 250, alvo: 'grupo', cor: 0xffe08a },
+      numeros: { custoDeMana: 35, recargaMs: 20000, msDeDuracao: 6000, bonusDeDano: 0.15, raio: 250, alvo: 'grupo', cor: 0xffe08a },
     },
-    escudoSagrado: foraDoBeta('Escudo sagrado', 'Um aliado fica imune por um instante.', 'ativa', 'b', 3),
-    luzDivina: foraDoBeta('Luz divina', 'Feixe de luz que machuca os inimigos.', 'ativa', 'b', 4),
+    escudoSagrado: {
+      nome: 'Escudo sagrado',
+      descricao: 'O grupo perto leva menos dano por alguns segundos.',
+      tipo: 'ativa',
+      ramo: 'b',
+      camada: 3,
+      noBeta: true,
+      efeito: 'proteger',
+      numeros: { custoDeMana: 40, recargaMs: 24000, msDeDuracao: 4000, reducaoDeDano: 0.3, raio: 250, alvo: 'grupo', cor: 0xfff3c4 },
+    },
+    // (a Luz divina, que machucava, saiu: o Sacerdote não ataca)
+    bencaoDaPressa: {
+      nome: 'Bênção da Pressa',
+      descricao: 'O grupo perto anda mais rápido por alguns segundos.',
+      tipo: 'ativa',
+      ramo: 'b',
+      camada: 4,
+      noBeta: true,
+      efeito: 'apressar',
+      numeros: { custoDeMana: 30, recargaMs: 22000, msDeDuracao: 6000, bonusDeVelocidade: 0.25, raio: 250, cor: 0x8fd3ff },
+    },
     fe: { nome: 'Fé', descricao: 'Todas as curas do Sacerdote curam mais.', tipo: 'passiva', ramo: 'c', camada: 2, noBeta: true, efeito: 'cura', porNivel: 0.08 },
     serenidade: foraDoBeta('Serenidade', 'A mana volta mais rápido.', 'passiva', 'c', 3),
     devocao: foraDoBeta('Devoção', 'A Ressurreição recarrega mais rápido.', 'passiva', 'c', 4),

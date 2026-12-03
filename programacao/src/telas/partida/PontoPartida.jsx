@@ -5,8 +5,10 @@ import Tela from '../../componentes/Tela.jsx'
 import BotaoDeAcao from '../../componentes/ui/BotaoDeAcao.jsx'
 import Mudanca from '../../componentes/ui/Mudanca.jsx'
 import Npc from '../../componentes/ui/Npc.jsx'
+import ViagemDaCaravana from '../../componentes/cenario/ViagemDaCaravana.jsx'
+import { useReduzirMovimento } from '../../componentes/cenario/useReduzirMovimento.js'
+import { animacoesLigadas } from '../../regras/cenario.js'
 import { biomas } from '../../dados/biomas.js'
-import { corDaClasseCss } from '../../dados/classes.js'
 import { coresDoMinimapa, coresDaDificuldade } from '../../dados/mundo/minimapa.js'
 import { floresta } from '../../dados/mundo/floresta.js'
 import { npcDoLugar } from '../../dados/npcs.js'
@@ -156,11 +158,12 @@ function MapaDaCaravana({ idDoBioma, paradas, descobertas, ouro, aoEscolher }) {
   )
 }
 
-// A cena da viagem (Parte 25): a carroça com o grupo andando pela estrada até a parada (de 3 a 5 s, pelo tamanho da
-// viagem; um clique ou uma tecla pula) e o grupo descendo na zona segura. 8-bit, num canvas de 320 × 180; o tema decide
-// o céu (claro = dia, escuro = noite).
+// A cena da viagem (Parte 25; Parte 64: a arte nova em camadas, componentes/cenario/ViagemDaCaravana.jsx): a carroça com
+// o grupo andando pela estrada até a parada (de 3 a 5 s, pelo tamanho da viagem; um clique ou uma tecla pula); o tema
+// decide o dia ou a noite.
 function CenaDaViagem({ parada, classes, noite, aoChegar }) {
-  const tela = useRef(null)
+  const { estado } = useJogo()
+  const parado = !animacoesLigadas(estado.preferencias.animacoesDoCenario, useReduzirMovimento(), estado.preferencias.modoLeve)
   const chegou = useRef(false)
   const ms = parada.preco > 0 ? viagemDaCaravana.msLonga : viagemDaCaravana.msCurta
   useEffect(() => {
@@ -169,104 +172,24 @@ function CenaDaViagem({ parada, classes, noite, aoChegar }) {
       chegou.current = true
       aoChegar()
     }
-    let pedido = 0
-    const inicio = performance.now()
-    const quadro = (agora) => {
-      const t = (agora - inicio) / ms
-      desenharViagem(tela.current, t, agora, classes, noite)
-      if (t >= 1.25) chegar()
-      else pedido = requestAnimationFrame(quadro)
-    }
-    pedido = requestAnimationFrame(quadro)
+    const relogio = setTimeout(chegar, ms * 1.25)
     const pular = (evento) => {
       if (evento.type === 'keydown' && evento.key === 'Tab') return
       chegar()
     }
     window.addEventListener('keydown', pular)
     return () => {
-      cancelAnimationFrame(pedido)
+      clearTimeout(relogio)
       window.removeEventListener('keydown', pular)
     }
-  }, [ms, classes, noite, aoChegar])
+  }, [ms, aoChegar])
   return (
     <div className="caravana-viagem" onClick={() => !chegou.current && ((chegou.current = true), aoChegar())} role="button" tabIndex={0} aria-label={`A viagem da Caravana até ${parada.nome}. Clique para pular.`}>
-      <canvas ref={tela} width={320} height={180} />
-      <p className="caravana-viagem-legenda">
-        A caminho de <strong>{parada.nome}</strong> · clique para pular
-      </p>
+      <ViagemDaCaravana classes={classes} noite={noite} parado={parado}>
+        <p className="caravana-viagem-legenda">
+          A caminho de <strong>{parada.nome}</strong> · clique para pular
+        </p>
+      </ViagemDaCaravana>
     </div>
   )
-}
-
-function desenharViagem(canvas, t, agora, classes, noite) {
-  const g = canvas?.getContext('2d')
-  if (!g) return
-  g.imageSmoothingEnabled = false
-  const ceu = noite ? ['#0b1440', '#2a3570'] : ['#7cc8ff', '#c8ecff']
-  for (let i = 0; i < 6; i++) {
-    g.fillStyle = i < 3 ? ceu[0] : ceu[1]
-    g.fillRect(0, i * 18, 320, 18)
-  }
-  if (noite) {
-    g.fillStyle = '#fff6c8'
-    for (let i = 0; i < 20; i++) g.fillRect((i * 67) % 320, (i * 29) % 60, 1, 1)
-  }
-  // as árvores do fundo passando (paralaxe) e a estrada
-  const andou = t * 420
-  g.fillStyle = noite ? '#1f4a2a' : '#2f8a40'
-  for (let i = -1; i < 9; i++) {
-    const x = Math.round(((i * 46 - andou * 0.4) % 368) + 368) % 368 - 24
-    g.fillRect(x, 96, 22, 26)
-    g.fillRect(x + 4, 88, 14, 10)
-    g.fillStyle = noite ? '#4a321d' : '#7a5230'
-    g.fillRect(x + 9, 120, 4, 10)
-    g.fillStyle = noite ? '#1f4a2a' : '#2f8a40'
-  }
-  g.fillStyle = noite ? '#2f6a35' : '#5cc85a'
-  g.fillRect(0, 126, 320, 54)
-  g.fillStyle = noite ? '#6b5a3f' : '#c8a46a'
-  g.fillRect(0, 140, 320, 16)
-  g.fillStyle = noite ? '#55462f' : '#a8844a'
-  for (let i = 0; i < 12; i++) g.fillRect(Math.round(((i * 30 - andou) % 320) + 320) % 320, 147, 8, 2)
-  // a carroça: entra pela esquerda e para no meio; no fim, o grupo desce
-  const x = Math.round(-80 + Math.min(1, t) * 190)
-  const passo = Math.floor(agora / 140) % 2
-  const parada = t >= 1
-  // o cavalo
-  g.fillStyle = '#7a4a26'
-  g.fillRect(x + 62, 122, 22, 10)
-  g.fillRect(x + 80, 114, 6, 10)
-  g.fillRect(x + 84, 112, 8, 6)
-  g.fillStyle = '#4a2a14'
-  g.fillRect(x + 64 + (parada ? 0 : passo * 2), 132, 3, 9)
-  g.fillRect(x + 78 - (parada ? 0 : passo * 2), 132, 3, 9)
-  // a carroça com o toldo
-  g.fillStyle = '#8a5a2b'
-  g.fillRect(x, 118, 58, 14)
-  g.fillStyle = '#f0e2c0'
-  g.fillRect(x + 4, 100, 50, 18)
-  g.fillStyle = '#d8c8a0'
-  g.fillRect(x + 4, 100, 50, 3)
-  g.fillStyle = '#3a2a12'
-  for (const rx of [x + 10, x + 44]) {
-    g.fillRect(rx - 5, 130, 10, 10)
-    g.fillStyle = '#c8a46a'
-    g.fillRect(rx - 1, 134, 2, 2)
-    g.fillStyle = '#3a2a12'
-  }
-  // o cocheiro (chapéu) e o grupo: na carroça viajando; descendo ao chegar
-  g.fillStyle = '#8a6438'
-  g.fillRect(x + 54, 108, 8, 3)
-  g.fillStyle = '#f2c79a'
-  g.fillRect(x + 56, 111, 5, 5)
-  classes.forEach((classe, i) => {
-    const cor = corDaClasseCss(classe) ?? '#888888'
-    const desce = parada ? Math.min(1, (t - 1) * 4 + i * -0.2) : 0
-    const hx = parada ? x + 10 + i * 9 + Math.max(0, desce) * (14 + i * 8) : x + 8 + i * 9
-    const hy = parada ? 104 + Math.max(0, desce) * 36 : 104
-    g.fillStyle = cor
-    g.fillRect(hx, hy + 5, 6, 7)
-    g.fillStyle = '#f2c79a'
-    g.fillRect(hx + 1, hy, 4, 5)
-  })
 }

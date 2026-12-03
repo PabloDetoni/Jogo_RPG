@@ -3,7 +3,7 @@ import { comContratadosNoTipo, tiposDePartida } from '../regras/tipoDePartida.js
 import { motivosDoFim, resultados } from '../dados/resultados.js'
 import { montarFimDaPartida } from '../regras/fimDaPartida.js'
 import { aplicarFimNoProgresso } from '../regras/ganhosDaPartida.js'
-import { contratarPermanente, contratarTemporario } from '../regras/guilda.js'
+import { contratarPermanente, contratarTemporario, protetorDoSacerdote } from '../regras/guilda.js'
 import { aplicarConquistas, avisoDaConquista } from '../regras/conquistas.js'
 import { aplicarNoReino } from '../regras/reino.js'
 import { capacidadeDaPartida } from '../regras/grupoDaPartida.js'
@@ -12,7 +12,7 @@ import { comPedido, controleInicialDaPartida } from './controleDaPartida.js'
 import { contratarTodasAsClasses, definirAtributo, itensDeTeste, mudarNivel, quaseSubir } from './ferramentasDeDev.js'
 import { navegar } from './navegacao.js'
 import { novoPersonagem, progressoInicial } from './progresso.js'
-import { modosLeves, volumeValido } from './preferencias.js'
+import { modosLeves, opcoesDeCamera, volumeValido } from './preferencias.js'
 import { ehDaEquipe, ferramentasDeDevLigadas } from '../regras/administracao.js'
 import { dicasDasTelas } from '../dados/ajuda.js'
 import { dicaVisivel, registrarItensVistos, telaDeCima } from '../regras/interface.js'
@@ -376,12 +376,16 @@ function atualizarSemConquistas(estado, acao) {
       return navegar({ ...estado, tipoJogador: 'conta', conta: { ...(estado.conta ?? { id: 'dev', email: null, apelido: 'Dev' }), papel: 'dono', titulo: 'Teste' } }, 'escolherModo')
 
     // A classe inicial é permanente e vira o primeiro Líder (RF07). A escolha não se repete.
-    case 'escolherClasseInicial':
+    // Parte 55: quem começa com o Sacerdote (que não ataca) ganha o protetor: um Guerreiro com contrato temporário de
+    // graça por algumas partidas (a Igreja paga a Guilda; regras/guilda.js, protetorDoSacerdote).
+    case 'escolherClasseInicial': {
       if (estado.progresso.personagens.length > 0) return navegar(estado, 'reino')
+      const comProtetor = acao.classe === 'sacerdote' ? { contratosTemporarios: [protetorDoSacerdote()] } : {}
       return navegar(
-        pedirEnvioAoBanco(pedirSalvamento(comProgresso(estado, { personagens: [novoPersonagem(acao.classe)], lider: acao.classe }))),
+        pedirEnvioAoBanco(pedirSalvamento(comProgresso(estado, { personagens: [novoPersonagem(acao.classe)], lider: acao.classe, ...comProtetor }))),
         'reino',
       )
+    }
 
     // A Caravana (RF56, Parte 7) aparece sempre: só o preço barra (as regiões descobertas ficam para o minimapa e as
     // conquistas). A arena de teste (só no npm run dev) vai direto para a Preparação.
@@ -409,9 +413,22 @@ function atualizarSemConquistas(estado, acao) {
       )
 
     // O Líder é sempre um personagem permanente (RF33)
-    case 'escolherLider':
+    case 'escolherLider': {
       if (!estado.progresso.personagens.some((p) => p.classe === acao.classe)) return estado
-      return comProgresso(estado, { lider: acao.classe })
+      // Parte 54: o Líder sempre vai na partida (se estava marcado para ficar no Reino, passa a ir)
+      const ficam = (estado.escolhasDaPartida.ficam ?? []).filter((classe) => classe !== acao.classe)
+      return comProgresso({ ...estado, escolhasDaPartida: { ...estado.escolhasDaPartida, ficam } }, { lider: acao.classe })
+    }
+
+    // Parte 54: "Quem vai nesta partida?": marca e desmarca um personagem permanente (o Líder sempre vai; os contratados
+    // temporários vão sempre). Por padrão, todos vão.
+    case 'alternarQuemVai': {
+      const { progresso, escolhasDaPartida } = estado
+      if (acao.classe === progresso.lider || !progresso.personagens.some((p) => p.classe === acao.classe)) return estado
+      const ficam = escolhasDaPartida.ficam ?? []
+      const novos = ficam.includes(acao.classe) ? ficam.filter((c) => c !== acao.classe) : [...ficam, acao.classe]
+      return { ...estado, escolhasDaPartida: { ...escolhasDaPartida, ficam: novos } }
+    }
 
     // Preparação (TASK-073): o que vai da Mochila do Reino para a da partida (quantidade negativa = deixar no Reino).
     // Só o que se usa na partida, até o que existe e até caber na capacidade (a Força do grupo); senão, nada muda e a
@@ -500,6 +517,13 @@ function atualizarSemConquistas(estado, acao) {
 
     // Música, som e mudo ligam/desligam (o mudo também pela tecla M); o tema alterna entre claro e escuro.
     // Parte 16: os controles deslizantes do volume (0 a 100)
+    // Partes 57 e 59: escolher uma opção das Configurações (a Qualidade, que é o modo leve, e a distância da câmera)
+    case 'escolherPreferencia': {
+      const validas = { modoLeve: modosLeves, camera: opcoesDeCamera }[acao.chave]
+      if (!validas?.includes(acao.valor)) return estado
+      return { ...estado, preferencias: { ...estado.preferencias, [acao.chave]: acao.valor } }
+    }
+
     case 'definirVolume': {
       if (acao.chave !== 'volumeMusica' && acao.chave !== 'volumeSom') return estado
       return { ...estado, preferencias: { ...estado.preferencias, [acao.chave]: volumeValido(Number(acao.valor), estado.preferencias[acao.chave]) } }

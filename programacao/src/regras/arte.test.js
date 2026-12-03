@@ -175,7 +175,7 @@ describe('arte: a lista do que falta (npm run conferir:arte)', () => {
     }
     for (const item of Object.values(itens).filter((um) => um.raridade !== 'teste')) expect(nomes).toContain(`item-${item.id}`)
     expect(nomes).toContain('guardiao-aviso-baixo')
-    expect(nomes).toContain('fundo-reino')
+    expect(nomes).toContain('cena-reino-dia') // Parte 61: as telas ilustradas
     for (const imagem of cutsceneDeDerrota.imagens) expect(nomes).toContain(imagem)
     expect(new Set(nomes.map(chaveDaArte)).size).toBe(nomes.length) // nenhum nome repetido
   })

@@ -109,11 +109,9 @@ export function pensarAliados(cena, agora) {
   aliados.forEach((aliado, indice) => {
     const plano = planos.get(aliado)
     if (plano && !aliado.caido) executar(aliado, plano, { ...contexto, indice, total: aliados.length })
-    // A aura também machuca (Parte 3): ela existe sempre que houver inimigo perto do Sacerdote, mesmo com o grupo de
-    // vida cheia (Pablo, 22/11), para o Sacerdote sozinho conseguir lutar. A cura continua só em quem não está cheio.
-    if (plano && !aliado.caido && aliado.classe === 'sacerdote' && plano.tipo !== 'curar' && temInimigoNaAura(aliado, cena.inimigos)) {
-      cena.usarAtaque(aliado, aliado.anguloDaMira)
-    }
+    // Parte 55: o Sacerdote não ataca (a aura não machuca mais); com o grupo em combate, ele solta as bênçãos que tiver
+    // nas teclas (a Força, a Pressa e o Escudo sagrado), uma por vez, quando a recarga e a mana deixam
+    if (plano && !aliado.caido && aliado.classe === 'sacerdote' && inimigos.length > 0) usarBencaos(aliado, contexto)
   })
 
   // Tremor: quem vai e volta sem sair do lugar fica quieto um pouco (parado em volta do Líder: até ele sair)
@@ -127,10 +125,17 @@ export function pensarAliados(cena, agora) {
   }
 }
 
-// Algum inimigo hostil (ou provocado) dentro do raio da aura do Sacerdote?
-function temInimigoNaAura(sacerdote, inimigos) {
-  const raio = ataques.sacerdote.raio
-  return inimigos.some((i) => !i.morto && (i.config?.hostil !== false || i.perseguindo) && distancia(i, sacerdote) <= raio + i.tamanho / 2)
+// Parte 55: as bênçãos do Sacerdote aliado em combate (os efeitos de apoio ao grupo; a raiz, a Ressurreição, tem plano
+// próprio). Uma por quadro, só a que a recarga e a mana deixam.
+const efeitosDeBencao = new Set(['fortalecer', 'apressar', 'proteger'])
+function usarBencaos(aliado, { cena, agora, lider }) {
+  aliado.habilidades.some((habilidade, indice) => {
+    if (!habilidade || habilidade.raiz || !efeitosDeBencao.has(habilidade.efeito)) return false
+    const ultimo = aliado.ultimoUsoDaHabilidade[indice]
+    if (Number.isFinite(ultimo) && agora - ultimo < habilidade.recargaMs) return false
+    if ((aliado.mana ?? 0) < (habilidade.custoDeMana ?? 0)) return false
+    return cena.usarHabilidade(aliado, indice, mirandoEm(aliado, lider))
+  })
 }
 
 // A cada poucos segundos (um pouco diferente para cada um), sorteia os erros do momento.
@@ -216,6 +221,13 @@ function planoDeCombate(aliado, perfil, inimigos, { cena, lider, formacao }) {
   // Parte 6b: na IA média e avançada, o Guerreiro, o Arqueiro e o Mago vão primeiro no xamã (o Tanque segura os outros)
   const prioridade = alvoPrioritario(aliado, inimigos, errou ? 'basica' : perfil.id)
 
+  // Parte 55: o protetor do Sacerdote (o Guerreiro do contrato que a Igreja paga): fica perto do Sacerdote, entra na
+  // frente dos monstros que vão até ele e nunca o deixa sozinho
+  if (aliado.membro?.protetor) {
+    const plano = planoDoProtetor(aliado, inimigos, cena)
+    if (plano) return plano
+  }
+
   if (aliado.classe === 'guerreiro') {
     if (prioridade) return { tipo: 'corpoACorpo', alvo: prioridade, inimigos }
     if (avancada && formacao) {
@@ -254,6 +266,18 @@ function planoDeCombate(aliado, perfil, inimigos, { cena, lider, formacao }) {
   return { ...base, alvo: arqueiro ? maisProximo(aliado, inimigos) : alvoDoMago(), faixa: errou ? faixaCurta : faixaNormal, respeitaLinha: true }
 }
 
+// O plano do protetor: o monstro que ameaça o Sacerdote (que o persegue ou está perto dele) primeiro; longe demais do
+// Sacerdote, volta para perto dele antes de lutar
+function planoDoProtetor(aliado, inimigos, cena) {
+  const sacerdote = cena.grupo.find((membro) => membro.classe === 'sacerdote' && !membro.caido && membro !== aliado)
+  if (!sacerdote) return null
+  const { raioDaAmeaca, raioMaximo } = ia.protetor
+  const ameacas = inimigos.filter((inimigo) => inimigo.alvo === sacerdote || distancia(inimigo, sacerdote) <= raioDaAmeaca)
+  const alvo = maisProximo(sacerdote, ameacas.length ? ameacas : inimigos)
+  if (!alvo || (distancia(aliado, sacerdote) > raioMaximo && !ameacas.length) || distancia(alvo, sacerdote) > raioMaximo * 1.5) return { tipo: 'pertoDoSacerdote', sacerdote }
+  return { tipo: 'corpoACorpo', alvo, inimigos }
+}
+
 function executar(aliado, plano, contexto) {
   const { cena, lider, indice, total } = contexto
   switch (plano.tipo) {
@@ -290,6 +314,14 @@ function executar(aliado, plano, contexto) {
       } else if (ate <= raio * 0.6) aliado.parar()
       else irPara(aliado, plano.alvo, contexto, 1)
       if (ate <= raio * 0.8) cena.usarAtaque(aliado, anguloEntre(aliado, plano.alvo))
+      break
+    }
+    case 'pertoDoSacerdote': {
+      // o protetor volta para o lado do Sacerdote (do lado de onde vêm os monstros, se houver)
+      const { sacerdote } = plano
+      const perigo = maisProximo(sacerdote, contexto.inimigos)
+      const lado = perigo ? Math.atan2(perigo.y - sacerdote.y, perigo.x - sacerdote.x) : Math.atan2(aliado.y - sacerdote.y, aliado.x - sacerdote.x)
+      irComFolga(aliado, { x: sacerdote.x + Math.cos(lado) * 55, y: sacerdote.y + Math.sin(lado) * 55 }, contexto, 20, 45)
       break
     }
     case 'sacerdoteParado':

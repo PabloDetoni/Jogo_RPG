@@ -5,6 +5,7 @@ import { alvoDoInimigo, maisProximo } from '../../regras/iaDosAliados.js'
 import { dentroDoTerritorio, passoNaArea } from '../../regras/mobs.js'
 import { zonaNoTerreno } from '../../regras/terreno.js'
 import { fichaNaVisao } from '../../regras/visao.js'
+import { alcanceDoMob, chegouEmCasa, conferirPerseguicao, limiteDePerseguicao } from '../../regras/voltaParaCasa.js'
 import { dentroDaLeva, dentroDoAcampamento } from '../../regras/acampamento.js'
 import { bichosEmBlocos } from '../../dados/bonecos.js'
 import { escalaDoBicho, pecasDoBicho } from '../../regras/bonecos.js'
@@ -51,7 +52,41 @@ export default class Inimigo extends Entidade {
     this.bando = null // os mobs do mesmo bando (lista compartilhada), ou null
     this.acampamento = null // o acampamento goblin de quem mora nele (Parte 6b), ou null
     this.leva = null // a parte do forte (Parte 11: Portão, Pátio ou Torre), ou null
+    // Parte 58: a volta para casa (regras/voltaParaCasa.js): o que ele lembra da perseguição e se está voltando
+    this.perseguicao = { foraDoAlcanceDesde: null, ultimoAlcance: null, ultimoGolpeRecebido: null, inicioDaPerseguicao: null }
+    this.voltandoParaCasa = false
+    this.avisoDeVoltandoEm = 0
     this.corpo.body.setCollideWorldBounds(true)
+  }
+
+  // Parte 58: o mob desiste e volta para casa (sem levar dano até chegar; lá, recupera a vida e esquece quem atacou)
+  voltarParaCasa(agora) {
+    this.desistir(agora)
+    this.voltandoParaCasa = true
+    this.voltandoAte = Infinity
+    this.perseguicao = { foraDoAlcanceDesde: null, ultimoAlcance: null, ultimoGolpeRecebido: null, inicioDaPerseguicao: null }
+    this.avisarVoltando(agora)
+  }
+
+  avisarVoltando(agora) {
+    if (agora - this.avisoDeVoltandoEm < 1200) return
+    this.avisoDeVoltandoEm = agora
+    numeroFlutuante(this.cena, this.x, this.y - this.tamanho, 'Voltando', '#d8e6ff', 18)
+  }
+
+  // A cada decisão, perseguindo: o alvo passou do limite, ou ficou fora do alcance tempo demais? (só com casa fixa,
+  // na Floresta; na arena de teste, não)
+  conferirVolta(agora, alvo) {
+    if (!this.casaFixa) return false
+    const regra = mundo.voltaParaCasa
+    const situacao = alvo
+      ? { distancia: this.distanciaAte(alvo), naArea: this.naMinhaArea(alvo), distanciaDeCasa: Math.hypot(alvo.x - this.casaFixa.x, alvo.y - this.casaFixa.y) }
+      : null
+    this.perseguicao.inicioDaPerseguicao ??= agora
+    const { estado, voltar } = conferirPerseguicao(this.perseguicao, { agora, alvo: situacao, alcance: alcanceDoMob(this.config), limite: limiteDePerseguicao(this.config, regra) }, regra)
+    this.perseguicao = estado
+    if (voltar) this.voltarParaCasa(agora)
+    return voltar
   }
 
   // Quanto bate (a IA avançada do Arqueiro foca o inimigo mais forte)
@@ -104,7 +139,7 @@ export default class Inimigo extends Entidade {
     if (!this.bando || !alvo) return
     for (const outro of this.bando) {
       const longe = !this.acampamento && this.distanciaAte(outro) > mundo.bando.raioDoAlerta
-      if (outro === this || outro.morto || outro.perseguindo || longe) continue
+      if (outro === this || outro.morto || outro.perseguindo || outro.voltandoParaCasa || longe) continue
       outro.provocadoAte = agora + mundo.msProvocado
       outro.voltandoAte = 0
       outro.alvo = alvo
@@ -115,6 +150,8 @@ export default class Inimigo extends Entidade {
 
   // Decide quem perseguir (ou voltar a passear). Devolve o alvo, ou null se está passeando.
   decidirAlvo(agora) {
+    // Parte 58: voltando para casa, não olha para ninguém
+    if (this.voltandoParaCasa) return null
     const perseguia = this.perseguindo
     const provocado = agora < this.provocadoAte
     // Voltando para casa (ou não hostil sem ter sido atacado), não olha para o grupo
@@ -137,7 +174,9 @@ export default class Inimigo extends Entidade {
       raioDaProvocacao: combateDeTeste.habilidades.tanque.raio,
     })
     this.alvo = alvo
+    if (alvo && perseguia && this.conferirVolta(agora, alvo)) return null
     if (alvo && !perseguia) {
+      this.perseguicao.inicioDaPerseguicao = agora
       this.estado = 'perseguindo'
       numeroFlutuante(this.cena, this.x, this.y - this.tamanho, '!', '#ffe14a', 30)
       this.alertarBando(alvo, agora)
@@ -163,6 +202,9 @@ export default class Inimigo extends Entidade {
   // Apanhou: se estava à toa, vai atrás de quem do grupo estiver mais perto (até o não hostil revida), mesmo fora
   // do território por um tempo
   aoApanhar(agora) {
+    // Parte 58: voltando para casa, não reage (e não leva dano: CenaArena.acertar)
+    if (this.voltandoParaCasa) return
+    this.perseguicao.ultimoGolpeRecebido = agora ?? this.cena.agora
     this.provocadoAte = (agora ?? this.cena.agora) + mundo.msProvocado
     this.voltandoAte = 0
     const alvo = maisProximo(this, this.cena.membrosDePe)
@@ -180,6 +222,21 @@ export default class Inimigo extends Entidade {
   }
 
   passear(agora) {
+    // Parte 58: voltando para casa (depois de não alcançar quem batia): anda direto, mais rápido; chegando, recupera a
+    // vida e esquece quem o atacou (o "reset" dos RPGs; não é cura)
+    if (this.voltandoParaCasa) {
+      if (chegouEmCasa(this, this.casaFixa ?? this.casa, this.config.raioDoPasseio ?? 60)) {
+        this.voltandoParaCasa = false
+        this.voltandoAte = agora + 600
+        this.vida = this.vidaMaxima
+        this.provocadoAte = 0
+        this.parar()
+        return
+      }
+      this.avisarVoltando(agora)
+      this.andar(this.velocidadeAte(this.casaFixa ?? this.casa, this.config.velocidade * mundo.voltaParaCasa.velocidadeDaVolta))
+      return
+    }
     // Longe de casa (desistiu de perseguir): volta andando, pelo caminho em volta das pedras
     if (this.casaFixa && this.distanciaAte(this.casa) > this.config.raioDoPasseio * 1.6) {
       this.andar(this.velocidadeAte(this.casa, this.config.velocidade * 0.85))

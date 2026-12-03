@@ -139,6 +139,8 @@ describe('limites do combate de teste (Fase 1, parte 5a)', () => {
       for (const [chave, valor] of Object.entries(objeto)) {
         if (typeof valor === 'string') continue // nomes (ex.: dos níveis da IA)
         if (typeof valor === 'object') conferir(valor, `${caminho}.${chave}`)
+        // Parte 55: o Sacerdote não ataca (o dano da aura é zero de propósito)
+        else if (`${caminho}.${chave}` === 'combateDeTeste.ataques.sacerdote.danoPorPulso') expect(valor).toBe(0)
         else expect(Number.isFinite(valor) && valor > 0, `${caminho}.${chave} = ${valor}`).toBe(true)
       }
     }

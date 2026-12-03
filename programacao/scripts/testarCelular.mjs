@@ -92,21 +92,12 @@ async function listasRolamComODedo(nome) {
   }
 }
 // Toca num lugar do Reino (a placa) ou do Mapa (o desenho do lugar, onde fica o nome dele)
-const tocarNoLugarDoReino = (id) => aba.tocarNoElemento(`.placa-do-reino[data-lugar="${id}"]`)
-const tocarNoLugarDoMapa = async (id) => {
-  const centro = await aba.avaliar(`(() => {
-    const botao = document.querySelector('[data-lugar="${id}"]')
-    const placa = botao?.closest('.regiao-do-mapa')?.querySelector('.placa-do-lugar')
-    if (!placa) return null
-    const r = placa.getBoundingClientRect()
-    return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
-  })()`)
-  if (!centro) throw new Error(`não achei o lugar ${id} no Mapa`)
-  await aba.tocar(centro.x, centro.y)
-}
+// (Partes 60 e 61: as áreas de clique são botões no formato do desenho; o meio de cada uma cai dentro dela)
+const tocarNoLugarDoReino = (id) => aba.tocarNoElemento(`.cena-do-reino .area-da-cena[data-lugar="${id}"]`)
+const tocarNoLugarDoMapa = (id) => aba.tocarNoElemento(`.cena-do-mapa .area-da-cena[data-lugar="${id}"]`)
 // O Mercado, a Forja e a Guilda começam pela conversa com o NPC: a primeira opção abre a tela
 async function abrirLojaPeloNpc() {
-  const centro = await aba.centroDe('.npc-menu .botao-de-acao')
+  const centro = await aba.centroDe('.cena-do-lugar .area-da-cena')
   if (centro) await aba.tocar(centro.x, centro.y)
 }
 const tocarNoBotaoDoToque = (rotulo) => aba.tocarNoElemento(`.controles-de-toque [aria-label="${rotulo}"]`)
@@ -213,7 +204,7 @@ async function jogarNoAparelho(aparelho, primeiro) {
   }
   await tocarNoLugarDoReino('configuracoes')
   await aba.esperar(`[...document.querySelectorAll('.janela h2')].some((h) => h.textContent.includes('Configurações'))`, 'as Configurações')
-  conferir('as Configurações têm a opção do Modo leve', await aba.temBotao('Modo leve'))
+  conferir('as Configurações têm a Qualidade (Leve, Detalhado, Automático)', await aba.temBotao('Leve'))
   await telaInteira('Configurações (janela)')
   await aba.tocarNoBotao('Fechar')
 
@@ -224,7 +215,7 @@ async function jogarNoAparelho(aparelho, primeiro) {
   await telaInteira('Mapa')
   // no toque, os nomes dos lugares do Mapa aparecem sempre (não há "mouse em cima") e não se encavalam
   const placas = await aba.avaliar(`(() => {
-    const r = [...document.querySelectorAll('.placa-do-lugar')].map((p) => ({ nome: p.querySelector('strong')?.textContent, ...p.getBoundingClientRect().toJSON(), opacidade: getComputedStyle(p).opacity }))
+    const r = [...document.querySelectorAll('.placa-da-area')].map((p) => ({ nome: p.querySelector('strong')?.textContent, ...p.getBoundingClientRect().toJSON(), opacidade: getComputedStyle(p).opacity }))
     const juntas = []
     for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
       const a = r[i], b = r[j]
@@ -255,7 +246,9 @@ async function jogarNoAparelho(aparelho, primeiro) {
 
   // Parte 31: a justa para 2 jogadores no mesmo aparelho (a tela em duas metades: as 4 pistas e o Atacar e o Defender)
   console.log('5b. A justa com o toque (dois jogadores no mesmo aparelho)')
-  await aba.tocarNoElemento('[data-lugar="justa"]')
+  await tocarNoLugarDoMapa('arena')
+  await pausa(300)
+  await aba.tocarNoBotao('Justa: 2 jogadores aqui')
   await aba.esperarTela('Justa')
   await pausa(300)
   const controlesDaJusta = await aba.avaliar(`({ pistas: document.querySelectorAll('button.justa-pista').length, atacar: document.querySelectorAll('.justa-botao-atacar').length, defender: document.querySelectorAll('.justa-botao-defender').length, teclas: !!document.querySelector('.justa-teclas') })`)
@@ -432,7 +425,7 @@ async function jogarNoAparelho(aparelho, primeiro) {
     // o aviso do Modo leve fica só alguns segundos na tela: olha de pouco em pouco
     let avisou = false
     for (let t = 0; t < 12000 && !avisou; t += 400) {
-      avisou = await aba.avaliar(`document.body.innerText.includes('Modo leve ligado')`)
+      avisou = await aba.avaliar(`document.body.innerText.includes('Qualidade Leve ligada')`)
       await pausa(400)
     }
     const lento = await medirFps(2000)

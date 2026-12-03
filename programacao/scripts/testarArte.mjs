@@ -202,12 +202,17 @@ try {
   await passo('Jogar')
   await passo('Floresta')
   await aba.passarPelaCaravana()
+  // Parte 63: a mochila da partida abre pela carroça
+  await aba.clicar('Mochila da partida')
+  await pausa(300)
   conferir(
     'Preparação: o retrato no botão do Líder e o ícone da poção no quadradinho; a barra de peso usa as imagens',
     (await icones('.tela')) >= 1 &&
       (await aba.avaliar(`document.querySelectorAll('.mochila-da-preparacao .slot img.slot-icone').length`)) >= 1 &&
       (await aba.avaliar(`getComputedStyle(document.querySelector('.barra')).backgroundImage.includes('barra-fundo')`)),
   )
+  await aba.clicar('Pronto')
+  await pausa(200)
   await passo('Começar partida')
   await aba.esperar(`!!${CENA}?.lider`, 'a partida', 20000)
   await pausa(1200)

@@ -1,42 +1,42 @@
-import { lazy, Suspense } from 'react'
 import Botao from '../../componentes/Botao.jsx'
-import CenaDaFogueira from '../../componentes/cenario/CenaDaFogueira.jsx'
 import Tela from '../../componentes/Tela.jsx'
+import CenaIlustrada from '../../componentes/cenario/CenaIlustrada.jsx'
 import { estiloPosicao } from '../../componentes/posicao.js'
 import { pedirTelaCheia } from '../../componentes/telaCheia.js'
+import { telasIlustradas } from '../../arte/telasIlustradas.js'
+import { cenaDaTelaInicial, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
 import { jogo } from '../../dados/jogo.js'
 import { posicoes } from '../../dados/posicoes.js'
-import { propostaPedida } from '../../dados/propostasDaTelaInicial.js'
 import { useJogo } from '../../estado/contexto.js'
+import { useReduzirMovimento } from '../../componentes/cenario/useReduzirMovimento.js'
+import { animacoesLigadas } from '../../regras/cenario.js'
 
 const pos = posicoes.telaInicial
+const emPorcentagem = (r) => ({
+  left: `${(r.x / tamanhoDasTelas.largura) * 100}%`,
+  top: `${(r.y / tamanhoDasTelas.altura) * 100}%`,
+  width: `${(r.largura / tamanhoDasTelas.largura) * 100}%`,
+  height: `${(r.altura / tamanhoDasTelas.altura) * 100}%`,
+})
 
-// Parte 41: as 3 propostas de tela inicial, só no npm run dev, em /?tela-inicial=1, 2 ou 3 (carregadas à parte; no
-// jogo publicado esta parte some). A tela de sempre continua sendo a da fogueira.
-const Proposta = import.meta.env.DEV ? escolherProposta() : null
-function escolherProposta() {
-  const n = propostaPedida(typeof window === 'undefined' ? '' : window.location.search, true)
-  if (n === 1) return lazy(() => import('./propostas/PropostaDosHerois.jsx'))
-  if (n === 2) return lazy(() => import('./propostas/PropostaDoMapa.jsx'))
-  if (n === 3) return lazy(() => import('./propostas/PropostaDoPortao.jsx'))
-  return null
-}
-
+// Parte 61: o acampamento com os 5 heróis e a fogueira (a arte nova, de dia no tema claro e de noite no escuro). O nome
+// do jogo fica no céu e os botões no chão de terra, do React. A fogueira tremula por cima (um brilho em código) e, à
+// noite, algumas estrelas piscam. As 3 propostas de tela inicial da Parte 41 saíram.
 export default function TelaInicial() {
   const { estado, acoes } = useJogo()
+  const noite = estado.preferencias.tema === 'escuro'
+  const animada = animacoesLigadas(estado.preferencias.animacoesDoCenario, useReduzirMovimento(), estado.preferencias.modoLeve)
 
-  if (Proposta) {
-    return (
-      <Suspense fallback={null}>
-        <Proposta />
-      </Suspense>
-    )
-  }
   return (
     // O nome do jogo grande no lugar do título da tela (Parte 13: o professor pede a Tela inicial com o nome)
-    <Tela tituloOculto className="tela-inicial-com-fogueira">
-      {/* Parte 20: o acampamento com os heróis do Pablo em volta da fogueira (de noite no tema escuro, de dia no claro) */}
-      <CenaDaFogueira noite={estado.preferencias.tema === 'escuro'} />
+    <Tela tituloOculto className="tela-inicial-com-fogueira tela-inicial-ilustrada">
+      <CenaIlustrada imagens={telasIlustradas.telaInicial} noite={noite} areas={[]} className={`cena-da-tela-inicial${animada ? '' : ' cena-parada'}`}>
+        <div className="brilho-da-fogueira" style={emPorcentagem(cenaDaTelaInicial.fogueira)} aria-hidden="true" />
+        {noite &&
+          cenaDaTelaInicial.estrelas.map(([x, y], n) => (
+            <span key={n} className="estrela-que-pisca" style={{ left: `${(x / tamanhoDasTelas.largura) * 100}%`, top: `${(y / tamanhoDasTelas.altura) * 100}%`, animationDelay: `${(n * 0.37) % 2.4}s` }} aria-hidden="true" />
+          ))}
+      </CenaIlustrada>
       <div className="nome-do-jogo posicionado" style={estiloPosicao(pos.nome)}>
         <p className="nome-do-jogo-titulo" role="heading" aria-level="2">
           {jogo.nome}

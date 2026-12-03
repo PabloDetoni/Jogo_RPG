@@ -1,4 +1,4 @@
-import { alguemFeridoPerto, curar, fortalecer, proteger } from './apoio.js'
+import { alguemFeridoPerto, apressar, curar, fortalecer, proteger } from './apoio.js'
 import { giro } from './giro.js'
 import Meteoro from './meteoro.js'
 import { provocar } from './provocacao.js'
@@ -15,6 +15,7 @@ export const efeitosDasHabilidades = {
   ressurreicao: (cena, dono, mira, h) => ressuscitar(cena, dono, h),
   fortalecer: (cena, dono, mira, h) => fortalecer(cena, dono, h),
   proteger: (cena, dono, mira, h) => proteger(cena, dono, h),
+  apressar: (cena, dono, mira, h) => apressar(cena, dono, h),
   curar: (cena, dono, mira, h) => curar(cena, dono, h),
 }
 

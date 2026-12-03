@@ -97,18 +97,7 @@ async function rodada(aba, rotulo, { completa }) {
   await aba.clicar('Como jogar')
   await aba.print(`${rotulo}-tela-inicial-como-jogar`)
   await fecharComEsc(aba)
-  // as propostas de tela inicial (Parte 41), onde existem (no ramo extra, só no npm run dev)
-  for (const n of [1, 2, 3]) {
-    await aba.abrir(`${vite.site}?tela-inicial=${n}`)
-    await pausa(900)
-    if (!(await aba.avaliar(`!!document.querySelector('.tela-inicial-proposta')`))) break
-    await janelasDaTela(aba, `${rotulo} · proposta ${n}`, { comoJogar: true })
-    if (n === 1) {
-      await aba.clicar('Como jogar')
-      await aba.print(`${rotulo}-proposta-1-como-jogar`)
-      await fecharComEsc(aba)
-    }
-  }
+  // (as 3 propostas de tela inicial da Parte 41 saíram na Parte 61: a Tela inicial é a do acampamento ilustrado)
   await aba.abrir(vite.site)
   await pausa(500)
   await aba.clicar('Iniciar jogo')

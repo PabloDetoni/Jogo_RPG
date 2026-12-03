@@ -1,29 +1,21 @@
 import { useState } from 'react'
-import { urlDaArte } from '../../arte/indice.js'
 import Botao from '../../componentes/Botao.jsx'
 import Tela from '../../componentes/Tela.jsx'
-import CamadaAnimada from '../../componentes/cenario/CamadaAnimada.jsx'
-import { useReduzirMovimento } from '../../componentes/cenario/useReduzirMovimento.js'
-import CenaEmCamadas from '../../componentes/cenario/CenaEmCamadas.jsx'
-import Noite from '../../componentes/cenario/Noite.jsx'
-import { luzesDoMapa } from '../../dados/noite.js'
-import { pontoEmPorcentagem } from '../../componentes/cenario/naImagem.js'
-import { desenharMapa, imagensDoMapa, prepararMapa } from '../../componentes/cenario/desenhoDoMapa.js'
-import { estiloPosicao } from '../../componentes/posicao.js'
+import CenaIlustrada from '../../componentes/cenario/CenaIlustrada.jsx'
+import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
 import { useAgora } from '../../componentes/useAgora.js'
-import { animacoesDoCenario } from '../../dados/animacoesDoCenario.js'
-import { camadasDoMapa } from '../../dados/arte.js'
+import { useToque } from '../../componentes/useToque.js'
+import { telasIlustradas } from '../../arte/telasIlustradas.js'
 import { biomas } from '../../dados/biomas.js'
+import { cenaDoMapa } from '../../dados/cenasIlustradas.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
-import { animacoesLigadas } from '../../regras/cenario.js'
 import { podeJogarRodada, textoDasRodadas } from '../../regras/rodadasDoDia.js'
 
 const pos = posicoes.mapa
-const oceano = urlDaArte(camadasDoMapa.oceano)
-const nomesDoPlanalto = { reino: 'Voltar ao Reino', fazenda: 'Fazenda', mina: 'Mina', lago: 'Lago' }
+const nomesDoPlanalto = { reino: 'Voltar ao Reino', fazenda: 'Fazenda', mina: 'Mina', lago: 'Lago', arena: 'Arena' }
 
-// O cadeado dos biomas fora do beta, desenhado em pixels (SVG), como as placas do Reino
+// O cadeado dos biomas fora do beta, desenhado em pixels (SVG)
 function Cadeado() {
   return (
     <svg className="cadeado" viewBox="0 0 8 9" aria-hidden="true" shapeRendering="crispEdges">
@@ -34,122 +26,63 @@ function Cadeado() {
   )
 }
 
-// O estandarte da justa (Parte 31), em pixels (SVG): o mastro, a bandeira com as cores dos dois cavaleiros e duas lanças
-function Estandarte() {
-  return (
-    <svg viewBox="0 0 12 12" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="5" y="1" width="1" height="10" fill="#5c3a1f" />
-      <rect x="6" y="2" width="4" height="2" fill="#3b7dd8" />
-      <rect x="6" y="4" width="4" height="2" fill="#d8473b" />
-      <rect x="9" y="6" width="1" height="1" fill="#d8473b" />
-      <rect x="4" y="1" width="3" height="1" fill="#ffd54a" />
-      <path d="M1 10h1v-1h1v-1h1v-1h1v1h-1v1h-1v1h-1v1h-1z" fill="#e8d2a0" />
-      <path d="M11 10h-1v-1h-1v-1h-1v1h1v1h1v1h1z" fill="#e8d2a0" />
-    </svg>
-  )
-}
-
-// Mapa em ovo (RF30). Em camadas com as peças do Pablo (21/10): o oceano (com ondas), os 4 biomas, o chão do Planalto
-// e o anel de montanhas (enfeites) e, por cima, os lugares do Planalto. Cada lugar clica no formato do desenho dele e,
-// com o mouse em cima (ou o foco do teclado), ganha o contorno dourado e a placa com o nome. Tundra, Vulcânico e
-// Deserto ficam com as cores normais e só ao passar o mouse mostram o cadeado e "Em breve" (não abrem). O castelo volta
-// ao Reino; Fazenda, Mina e Lago são os minijogos (RF54), com as rodadas de hoje; sem rodadas, a placa diz o motivo e
-// o lugar não abre.
+// Mapa em ovo (RF30). Parte 61: a imagem nova do mundo (os 4 biomas quase se encostando e a arena no Planalto). Cada
+// bioma e cada lugar do Planalto é uma área de clique no formato do desenho (dados/cenasIlustradas.js), com o contorno
+// dourado e a placa com o nome ao passar o mouse (no toque, as placas aparecem sempre). Tundra, Vulcânico e Deserto
+// ficam com o cadeado por cima e não abrem. O castelo volta ao Reino; Fazenda, Mina e Lago são os minijogos (RF54),
+// com as rodadas de hoje; a arena abre a escolha: a justa (2 jogadores aqui) ou a partida online.
 export default function Mapa() {
   const { estado, acoes } = useJogo()
   const agora = useAgora()
-  const [emFoco, setEmFoco] = useState(null)
-  const reduzirMovimento = useReduzirMovimento()
-  const ligada = animacoesLigadas(estado.preferencias.animacoesDoCenario, reduzirMovimento)
+  const toque = useToque()
+  const [naArena, setNaArena] = useState(false)
 
-  const doPlanalto = Object.entries(pos.planalto).map(([id, r]) => {
-    if (id === 'reino') return { id, ...r, nome: nomesDoPlanalto.reino, detalhe: 'o castelo', aoAbrir: () => acoes.irPara('reino') }
+  const dosBiomas = Object.entries(cenaDoMapa.biomas).map(([id, pontos]) => {
+    const bioma = biomas.find((b) => b.id === id)
+    return {
+      id,
+      nome: bioma.nome,
+      pontos,
+      bloqueado: !bioma.noBeta,
+      aoAbrir: () => acoes.escolherBioma(id),
+      placa: { ...cenaDoMapa.placasDosBiomas[id], detalhe: bioma.noBeta ? 'Jogar' : 'Em breve', icone: bioma.noBeta ? null : <Cadeado /> },
+    }
+  })
+  const doPlanalto = Object.entries(cenaDoMapa.planalto).map(([id, pontos]) => {
+    const placa = cenaDoMapa.placasDoPlanalto[id]
+    if (id === 'reino') return { id, nome: nomesDoPlanalto.reino, pontos, aoAbrir: () => acoes.irPara('reino'), placa: { ...placa, detalhe: 'o castelo' } }
+    if (id === 'arena') return { id, nome: nomesDoPlanalto.arena, pontos, aoAbrir: () => setNaArena(true), placa: { ...placa, detalhe: 'contra ou com outros jogadores', icone: <IconeDePixel nome="arena" /> } }
     const pode = podeJogarRodada(estado.progresso.minijogosDoDia, id, agora)
     return {
       id,
-      ...r,
       nome: nomesDoPlanalto[id],
-      minijogo: true,
+      pontos,
       bloqueado: !pode.ok,
-      motivo: pode.ok ? null : pode.motivo,
-      rodadas: textoDasRodadas(estado.progresso.minijogosDoDia, id, agora),
       aoAbrir: () => acoes.irPara(id),
+      placa: { ...placa, detalhe: [textoDasRodadas(estado.progresso.minijogosDoDia, id, agora), pode.ok ? null : pode.motivo].filter(Boolean).join(' · ') },
     }
   })
-  const dosBiomas = Object.entries(pos.biomas).map(([id, r]) => {
-    const bioma = biomas.find((b) => b.id === id)
-    return { id, ...r, nome: bioma.nome, bloqueado: !bioma.noBeta, detalhe: bioma.noBeta ? 'Jogar' : 'Em breve', aoAbrir: () => acoes.escolherBioma(id) }
-  })
-  // Da peça de cima para a de baixo: os lugares do Planalto, o anel de montanhas e o chão (sem clique) e os biomas
-  const enfeites = Object.entries(pos.enfeites).map(([id, r]) => ({ id, ...r, clicavel: false }))
-  const lugares = [...doPlanalto, ...enfeites, ...dosBiomas]
-  const pecas = lugares.map((lugar) => ({ ...lugar, url: oceano ? urlDaArte(lugar.peca) : null }))
-  const abrir = (id) => lugares.find((lugar) => lugar.id === id)?.aoAbrir?.()
+  // os biomas primeiro (embaixo); os lugares do Planalto por cima
+  const areas = [...dosBiomas, ...doPlanalto]
+  const floresta = biomas.find((b) => b.id === 'floresta')
 
   return (
-    <Tela className="tela-ilustrada tela-mapa" imagemDeFundo={oceano}>
-      <CenaEmCamadas
-        imagem={pos.imagem}
-        pecas={pecas}
-        emFoco={emFoco}
-        aoFocar={setEmFoco}
-        aoAbrir={abrir}
-        className={`cena-do-mapa${ligada ? ' cena-animada' : ''}`}
-        estilo={{ '--periodo-das-ondas': `${animacoesDoCenario.ondas.periodo}s` }}
-        atras={oceano && <div className="oceano-do-mapa" style={{ backgroundImage: `url("${oceano}")` }} aria-hidden="true" />}
-        frente={
-          oceano && (
-            <>
-              <CamadaAnimada imagem={pos.imagem} imagens={imagensDoMapa} preparar={prepararMapa} desenhar={desenharMapa} ligada={ligada} />
-              {estado.preferencias.tema === 'escuro' && <Noite imagem={pos.imagem} luzes={luzesDoMapa} />}
-            </>
-          )
-        }
-      >
-        {/* Parte 31: a justa para 2 jogadores (não gasta rodada do dia; sempre abre). O duelo da Parte 27 ficou guardado, sem botão */}
-        <button type="button" className="justa-no-mapa" data-lugar="justa" style={{ left: `${pontoEmPorcentagem(pos.justa, pos.imagem).x}%`, top: `${pontoEmPorcentagem(pos.justa, pos.imagem).y}%` }} onClick={() => acoes.irPara('justa')} title="Justa — 2 jogadores">
-          <Estandarte />
-          <span className="placa-da-justa">Justa — 2 jogadores</span>
-        </button>
-        {lugares
-          .filter((lugar) => lugar.clicavel !== false)
-          .map((lugar) => (
-            <div
-              key={lugar.id}
-              className={`regiao-do-mapa${lugar.minijogo ? ' minijogo-no-mapa' : ''}${emFoco === lugar.id ? ' regiao-em-foco' : ''}${lugar.bloqueado ? ' regiao-bloqueada' : ''}`}
-            >
-              {/* O botão de verdade (teclado e leitor de tela); o mouse clica pelo desenho da peça */}
-              <button
-                type="button"
-                data-lugar={lugar.id}
-                className="regiao-area so-leitor"
-                aria-disabled={lugar.bloqueado || undefined}
-                onClick={() => !lugar.bloqueado && lugar.aoAbrir()}
-                onFocus={() => setEmFoco(lugar.id)}
-                onBlur={() => setEmFoco(null)}
-                title={[lugar.nome, lugar.detalhe, lugar.rodadas, lugar.motivo].filter(Boolean).join(' · ')}
-              >
-                {lugar.nome}
-              </button>
-              {/* No toque (Parte 14) não há "mouse em cima": as placas aparecem sempre e tocar nelas também abre */}
-              <div
-                className="placa-do-lugar posicionado"
-                style={estiloPosicao({
-                  ...pontoEmPorcentagem(lugar.placa, pos.imagem),
-                  toque: lugar.placa.toque ? pontoEmPorcentagem({ ...lugar.placa, ...lugar.placa.toque }, pos.imagem) : undefined,
-                })}
-                aria-hidden="true"
-                onClick={() => !lugar.bloqueado && lugar.aoAbrir()}
-              >
-                {lugar.bloqueado && !lugar.minijogo && <Cadeado />}
-                <strong>{lugar.nome}</strong>
-                {lugar.detalhe && <span className="placa-do-lugar-detalhe">{lugar.detalhe}</span>}
-                {lugar.rodadas && <span className="rodadas-do-dia">{lugar.rodadas}</span>}
-                {lugar.motivo && <span className="placa-do-lugar-detalhe">{lugar.motivo}</span>}
-              </div>
-            </div>
-          ))}
-      </CenaEmCamadas>
+    <Tela className="tela-ilustrada tela-mapa tela-mapa-ilustrada">
+      <CenaIlustrada imagens={telasIlustradas.mapa} noite={estado.preferencias.tema === 'escuro'} areas={areas} placasSempre={toque} className="cena-do-mapa" />
+      {/* Parte 61: a arena do Planalto: a justa para 2 jogadores aqui (Parte 31) ou a partida online (Parte 45) */}
+      {naArena && (
+        <div className="escolha-da-arena posicionado" role="dialog" aria-label="Arena" style={{ left: '50%', top: '72%' }}>
+          <strong>
+            <IconeDePixel nome="arena" /> Arena
+          </strong>
+          <p>Lute contra outro jogador ou junte-se a amigos.</p>
+          <div className="linha">
+            <Botao onClick={() => acoes.irPara('justa')}>Justa: 2 jogadores aqui</Botao>
+            {floresta?.noBeta && <Botao onClick={() => acoes.escolherBioma('floresta')}>Partida online (Floresta)</Botao>}
+            <Botao onClick={() => setNaArena(false)}>Fechar</Botao>
+          </div>
+        </div>
+      )}
       {/* Só no npm run dev: a arena da Fase 1, para testar o combate (e o roteiro do navegador) */}
       {import.meta.env.DEV && (
         <Botao em={pos.arenaDeTeste} onClick={() => acoes.escolherBioma('arena')}>

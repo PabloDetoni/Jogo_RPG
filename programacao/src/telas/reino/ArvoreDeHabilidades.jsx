@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import Botao from '../../componentes/Botao.jsx'
 import Icone from '../../componentes/Icone.jsx'
+import Mudanca from '../../componentes/ui/Mudanca.jsx'
+import { mudancasDaHabilidade } from '../../regras/antesEDepois.js'
 import { iconeDaHabilidade } from '../../dados/arte.js'
 import { arvoreDaClasse } from '../../dados/arvores.js'
 import { evolucaoDasHabilidades } from '../../dados/balanceamento.js'
@@ -22,6 +24,7 @@ function numerosEmTexto(numeros) {
   if (numeros.dano) partes.push(`dano ${Math.round(numeros.dano)}`)
   if (numeros.cura) partes.push(`cura ${Math.round(numeros.cura)}`)
   if (numeros.bonusDeDano) partes.push(`+${porcento(numeros.bonusDeDano)} de dano`)
+  if (numeros.bonusDeVelocidade) partes.push(`+${porcento(numeros.bonusDeVelocidade)} de velocidade`)
   if (numeros.reducaoDeDano) partes.push(`−${porcento(Math.min(0.8, numeros.reducaoDeDano))} de dano recebido`)
   if (numeros.msDeDuracao) partes.push(`por ${Math.round(numeros.msDeDuracao / 100) / 10} s`)
   return partes.join(' · ')
@@ -103,7 +106,7 @@ export default function ArvoreDeHabilidades({ personagem }) {
           <div className="grade-da-arvore-raiz">{raiz && <No habilidade={raiz} personagem={personagem} arvore={arvore} escolhida={atual.id} aoEscolher={escolher} />}</div>
           <div className="grade-da-arvore-ramos">
             {ramos.map((ramo, indice) => (
-              <div key={indice} className="grade-da-arvore-ramo">
+              <div key={indice} className={`grade-da-arvore-ramo${ramo.some((h) => (personagem.habilidades[h.id] ?? 0) > 0) ? ' ramo-com-runa' : ''}`}>
                 {ramo.map((habilidade) => (
                   <No key={habilidade.id} habilidade={habilidade} personagem={personagem} arvore={arvore} escolhida={atual.id} aoEscolher={escolher} />
                 ))}
@@ -123,6 +126,15 @@ export default function ArvoreDeHabilidades({ personagem }) {
               {nivel > 0 ? `Agora: ${numerosEmTexto(numerosNoNivel(atual.numeros, nivel))}` : `No nível 1: ${numerosEmTexto(numerosNoNivel(atual.numeros, 1))}`}
               {nivel > 0 && nivel < nivelMaximoDaHabilidade && <br />}
               {nivel > 0 && nivel < nivelMaximoDaHabilidade && `No nível ${nivel + 1}: ${numerosEmTexto(numerosNoNivel(atual.numeros, nivel + 1))}`}
+            </p>
+          )}
+          {/* Parte 56: o antes e depois do próximo nível ("Dano: 26 → 29", "Recarga: 8 s → 7 s") */}
+          {atual.noBeta && atual.tipo === 'ativa' && nivel > 0 && nivel < nivelMaximoDaHabilidade && (
+            <p className="antes-e-depois">
+              <strong>No nível {nivel + 1}:</strong>{' '}
+              {mudancasDaHabilidade(numerosNoNivel(atual.numeros, nivel), numerosNoNivel(atual.numeros, nivel + 1)).map((m) => (
+                <Mudanca key={m.id} nome={`${m.nome}:`} antes={m.antes} depois={m.depois} sufixo={m.unidade} maiorEhMelhor={!m.menorEhMelhor} />
+              ))}
             </p>
           )}
           {atual.noBeta && atual.tipo === 'passiva' && (

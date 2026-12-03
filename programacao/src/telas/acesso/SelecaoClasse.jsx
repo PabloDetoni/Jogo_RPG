@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { contratos } from '../../dados/balanceamento.js'
 import Area from '../../componentes/Area.jsx'
 import Botao from '../../componentes/Botao.jsx'
 import Icone from '../../componentes/Icone.jsx'
@@ -35,6 +36,12 @@ export default function SelecaoClasse() {
           <h2>{classe.nome}</h2>
           <p className="papel-da-classe">{classe.papel}</p>
           <p>{classe.descricao}</p>
+          {/* Parte 55: quem começa com o Sacerdote ganha o protetor (contrato temporário de graça) */}
+          {classe.id === 'sacerdote' && (
+            <p className="nota aviso-do-protetor">
+              O Sacerdote não ataca. Por ser tão valioso, a Igreja e a Guilda mandam um protetor (um Guerreiro) para as suas primeiras {contratos.protetor.partidas} aventuras.
+            </p>
+          )}
         </div>
       </Area>
       <Botao em={pos.escolher} onClick={() => acoes.escolherClasseInicial(classe.id)}>

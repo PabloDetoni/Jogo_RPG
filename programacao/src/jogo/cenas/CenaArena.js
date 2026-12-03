@@ -2,7 +2,7 @@ import { ligarRedeNaCena } from '../redeNaCena.js'
 import * as Phaser from 'phaser'
 import { coresDaArena, faixaDeBaixo, faixas, tamanhoDaArena } from '../../dados/arenaDeTeste.js'
 import { arteDaFloresta } from '../../dados/arte.js'
-import { ALCANCE_VISAO, combateDeTeste, critico, mundo } from '../../dados/balanceamento.js'
+import { ALCANCE_VISAO, combateDeTeste, critico, mundo, visao } from '../../dados/balanceamento.js'
 import { nomeDaClasse } from '../../dados/classes.js'
 import { controlesDeToque } from '../../dados/interface.js'
 import { noiteNaPartida } from '../../dados/noite.js'
@@ -49,7 +49,7 @@ import { avancarComEventos, avisoDaMissao } from '../../regras/missoes.js'
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { capacidadeDaMochila, descartarDaMochilaDaPartida, guardarNaMochila, itensLevados, pesoTotal } from '../../regras/mochila.js'
 import { espalharMobs, fichaDoMob, pontosEmVolta } from '../../regras/mobs.js'
-import { fichaNaVisao, zoomDaVisao } from '../../regras/visao.js'
+import { fichaNaVisao, larguraDaCamera, mostraCirculoDoAlcance, zoomDaVisao } from '../../regras/visao.js'
 import { levaEm, lugaresNaLeva, lugaresNoAcampamento, raioExterno } from '../../regras/acampamento.js'
 import { areaEm, codificarNevoa, criarNevoa, criarSorteio, decodificarNevoa, inicioDoPontoDePartida, marcarCelula, regiaoEm, revelarEmVolta } from '../../regras/mundo.js'
 import { idsDosNiveisDaIA, nivelDaIA, nivelParaTestar } from '../../regras/nivelDaIA.js'
@@ -300,6 +300,8 @@ export default class CenaArena extends Phaser.Scene {
     const pararDeOuvir = [
       this.ponte.ouvir('comando', (comando) => this.executarComando(comando)),
       this.ponte.ouvir('pausa', (pausado) => this.definirPausa(pausado)),
+      // Parte 59: trocar a distância da câmera nas Configurações (abrem sem pausar) muda o zoom na hora, devagar
+      this.ponte.ouvir('camera', () => this.ajustarCamera()),
     ]
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => pararDeOuvir.forEach((parar) => parar()))
     this.events.once(Phaser.Scenes.Events.DESTROY, () => pararDeOuvir.forEach((parar) => parar()))
@@ -362,10 +364,39 @@ export default class CenaArena extends Phaser.Scene {
     camera.setBackgroundColor(this.mapa.borda ? this.mapa.cores.mar : this.mapa.cores.mata)
     // Parte 24: a câmera mais perto, com os pixels inteiros; Parte 29: o zoom mostra sempre a mesma largura do mundo
     // (regras/visao.js), que é também o limite de todo alcance
-    camera.setZoom(zoomDaVisao())
+    camera.setZoom(zoomDaVisao(undefined, larguraDaCamera(this.ponte?.camera, this.noDominioDoChefe())))
     camera.setRoundPixels(true)
     camera.startFollow(this.lider.corpo, true, mundo.camera.suavidade, mundo.camera.suavidade)
     camera.centerOn(this.lider.x, this.lider.y)
+    this.desenharCirculoDoAlcance()
+  }
+
+  // Parte 59: o Líder está no domínio do chefe? (a câmera do chefe afasta)
+  noDominioDoChefe() {
+    return Boolean(this.lider && this.regiaoEm?.(this.lider)?.dominioDeBoss)
+  }
+
+  // Parte 59: o zoom pela opção da câmera e pelo domínio do chefe, devagar; e o círculo do alcance (Longe e Muito longe)
+  ajustarCamera() {
+    if (!this.mapa?.comCamera) return
+    const camera = this.cameras.main
+    const alvo = zoomDaVisao(undefined, larguraDaCamera(this.ponte?.camera, this.noDominioDoChefe()))
+    this.tweens.killTweensOf(camera)
+    this.tweens.add({ targets: camera, zoom: alvo, duration: visao.cameraDoChefe.ms, ease: 'Sine.InOut' })
+    this.desenharCirculoDoAlcance()
+  }
+
+  desenharCirculoDoAlcance() {
+    const mostrar = mostraCirculoDoAlcance(this.ponte?.camera)
+    if (!mostrar) {
+      this.circuloDoAlcance?.setVisible(false)
+      return
+    }
+    if (!this.circuloDoAlcance) {
+      const { cor, alfa, espessura } = visao.circuloDoAlcance
+      this.circuloDoAlcance = this.add.circle(0, 0, ALCANCE_VISAO).setStrokeStyle(espessura, cor, alfa).setFillStyle(cor, alfa * 0.12).setDepth(camadas.sombras - 2)
+    }
+    this.circuloDoAlcance.setVisible(true)
   }
 
   // Dia e noite pelo tema (Parte 20): de noite, um véu azul-escuro por cima do mundo (preso à câmera, embaixo do HUD
@@ -788,6 +819,7 @@ export default class CenaArena extends Phaser.Scene {
     lider.atualizarMira(this.anguloDaMira)
     this.atualizarLider(agora)
     this.acompanharRegiao()
+    if (this.circuloDoAlcance?.visible) this.circuloDoAlcance.setPosition(this.lider.x, this.lider.y)
     this.explorar()
     pensarAliados(this, agora)
     this.trazerAliadosDeVolta(agora, ms)
@@ -901,7 +933,10 @@ export default class CenaArena extends Phaser.Scene {
   acompanharRegiao() {
     const regiao = this.regiaoEm(this.lider)
     if (!regiao || regiao === this.regiaoDoLider) return
+    const eraDoChefe = Boolean(this.regiaoDoLider?.dominioDeBoss)
     this.regiaoDoLider = regiao
+    // Parte 59: a câmera do chefe: entrando no domínio dele, a câmera afasta devagar; saindo, volta
+    if (eraDoChefe !== Boolean(regiao.dominioDeBoss)) this.ajustarCamera()
     // No domínio do Boss, a taxa da fuga e dos perdidos sobe (RF48): o jogador fica sabendo ao entrar
     this.mensagem(regiao.dominioDeBoss ? 'Domínio do Boss: aqui a fuga e os perdidos custam mais' : `Região: ${regiao.nome}`, regiao.dominioDeBoss ? 'alerta' : 'aviso')
   }
@@ -1659,6 +1694,11 @@ export default class CenaArena extends Phaser.Scene {
       return
     }
     const agora = this.agora
+    // Parte 58: o mob voltando para casa não leva dano (o aviso "Voltando" aparece em cima dele)
+    if (alvo.voltandoParaCasa) {
+      alvo.avisarVoltando?.(agora)
+      return
+    }
     const fortalecido =
       (autor?.fortalecido ? dano * (1 + combateDeTeste.habilidades.sacerdote.bonusDeDano) : dano) * multiplicadorAtivo(autor?.efeitos, 'dano', agora) // Fúria e Bênção (Fase 4)
     const golpe = rolarCritico(fortalecido, autor?.chanceDeCritico ?? 0, critico.multiplicador)

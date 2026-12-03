@@ -1,17 +1,15 @@
 import { urlDaArte } from '../../arte/indice.js'
-import { camadasDoMapa, camadasDoReino } from '../../dados/arte.js'
-import { posicoes } from '../../dados/posicoes.js'
+import { nomesDasTelasIlustradas } from '../../dados/arte.js'
 
-// As imagens do Reino e do Mapa (as peças do Pablo, sem perda: uns 14 MB e 10 MB) carregam antes de a tela abrir:
-// as do Reino enquanto o jogador está nas outras telas (a de entrada, o login...); as do Mapa a partir do Reino.
-// Ficam guardadas aqui para o navegador não jogar fora; cada uma é pedida uma vez só. Na partida, nada (o jogo pesa).
-const { reino, mapa } = posicoes
-const doReino = [camadasDoReino.fundo, ...Object.keys(reino.pecas).map(camadasDoReino.peca), ...reino.animacoes.nuvens.lista.map((_, i) => camadasDoReino.nuvem(i))]
-const doMapa = [
-  camadasDoMapa.oceano,
-  ...[mapa.biomas, mapa.enfeites, mapa.planalto].flatMap((grupo) => Object.values(grupo).map((lugar) => lugar.peca)),
-  mapa.animacoes.fumaca.peca,
-]
+// Partes 60 a 64: as imagens das telas ilustradas (uns 500 KB cada) carregam antes de a tela abrir: a do Reino
+// enquanto o jogador está nas telas de entrada; do Reino, as do Mapa e dos lugares; do Mapa, a da Preparação. Só as do
+// tema de agora (dia ou noite). Ficam guardadas aqui para o navegador não jogar fora; cada uma é pedida uma vez só. Na
+// partida, nada (o jogo pesa).
+const seguintes = {
+  reino: ['mapa', 'mercado', 'forja', 'guilda', 'salao', 'arvores'],
+  mapa: ['preparacao'],
+  pontoPartida: ['preparacao'],
+}
 const guardadas = new Map()
 
 function pedir(nomes) {
@@ -24,9 +22,10 @@ function pedir(nomes) {
   }
 }
 
-export function preCarregarCenario(tela) {
+export function preCarregarCenario(tela, noite = false) {
   if (tela === 'partida') return
-  const nomes = tela === 'reino' ? doMapa : doReino
+  const telas = seguintes[tela] ?? ['reino']
+  const nomes = telas.map((id) => nomesDasTelasIlustradas[id]).map((n) => (noite && n.noite ? n.noite : n.dia))
   if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => pedir(nomes), { timeout: 3000 })
   else window.setTimeout(() => pedir(nomes), 500)
 }

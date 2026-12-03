@@ -169,6 +169,8 @@ export function normalizarProgresso(dados) {
       classe: contrato.classe,
       partidasRestantes: contrato.partidasRestantes,
       nivel: inteiroEntre(contrato.nivel, nivelInicial, nivelMaximo, nivelInicial),
+      // Parte 55: o protetor do Sacerdote (a IA dele fica perto do Sacerdote)
+      ...(contrato.protetor === true ? { protetor: true } : {}),
     })
   }
 

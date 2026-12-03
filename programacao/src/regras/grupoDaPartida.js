@@ -58,8 +58,9 @@ export function membroDeTeste(classe, lider = false) {
 // escolhido na Preparação em primeiro. Sem ninguém (tela aberta pelo painel de desenvolvimento),
 // entra um membro de teste para a arena funcionar.
 // Parte 44: na "Partida normal" (comContratados: false), os contratados da Guilda ficam no Reino.
-export function montarGrupoDaPartida(progresso, lider, { comContratados = true } = {}) {
-  const permanentes = progresso.personagens.map((personagem) => ({
+// Parte 54: "ficam" são as classes que o jogador deixou no Reino na Preparação (o Líder sempre vai).
+export function montarGrupoDaPartida(progresso, lider, { comContratados = true, ficam = [] } = {}) {
+  const permanentes = progresso.personagens.filter((personagem) => personagem.classe === lider || !ficam.includes(personagem.classe)).map((personagem) => ({
     classe: personagem.classe,
     atributos: { ...atributosIniciaisDaClasse(personagem.classe), ...personagem.atributos },
     equipamento: personagem.equipamento ?? {},
@@ -78,6 +79,7 @@ export function montarGrupoDaPartida(progresso, lider, { comContratados = true }
       nivel: contrato.nivel ?? contratos.nivelDoTemporario,
       xp: 0,
       temporario: true,
+      protetor: contrato.protetor === true,
     }))
   const grupo = [...permanentes, ...temporarios].map((membro) => ({
     classe: membro.classe,
@@ -86,6 +88,7 @@ export function montarGrupoDaPartida(progresso, lider, { comContratados = true }
     ...numerosDoMembro(membro.atributos, membro.equipamento, membro.arvore),
     lider: membro.classe === lider,
     temporario: membro.temporario,
+    ...(membro.protetor ? { protetor: true } : {}),
   }))
 
   if (grupo.length === 0) return [membroDeTeste(lider ?? classes[0].id, true)]

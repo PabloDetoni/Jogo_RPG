@@ -13,6 +13,7 @@ import Duelo from './partida/Duelo.jsx'
 import Justa from './partida/Justa.jsx'
 import PartidaOnline from './partida/PartidaOnline.jsx'
 import SalaoGloria from './reino/SalaoGloria.jsx'
+import { MochilaDaPartida } from './partida/Preparacao.jsx'
 
 // Parte 35: no jogo, estas telas são carregadas à parte (lazy); aqui, os componentes diretos, para desenhar na hora
 const componentesDasTelas = { ...telasDoJogo, fazenda: Minijogo, mina: Minijogo, lago: Minijogo, duelo: Duelo, justa: Justa, partidaOnline: PartidaOnline, salaoGloria: SalaoGloria }
@@ -121,8 +122,11 @@ describe('o que cada tela mostra', () => {
 
   it('Preparação: o Líder salvo vem selecionado', () => {
     const html = desenhar('preparacao', 'convidado')
-    expect(html).toContain('aria-pressed="true">Tanque')
-    expect(html).toMatch(/aria-pressed="false">(<img[^>]*>)?Mago/) // com a arte, o retrato vem antes do nome
+    // Parte 63: os heróis nos pedestais; o Líder com aria-pressed (o desenho vem antes do nome para o leitor de tela)
+    const pedaco = html.slice(html.indexOf('data-classe="tanque"'), html.indexOf('data-classe="tanque"') + 900)
+    expect(pedaco, pedaco).toContain('aria-pressed="true"')
+    expect(pedaco).toContain('<span class="so-leitor">Líder: Tanque</span>')
+    expect(html).toMatch(/aria-pressed="false"[^>]*>(<img[^>]*>)?(<span class="heroi-sem-desenho">[^<]*<\/span>)?<span class="so-leitor">Líder: Mago/)
   })
 
   it('Resumo: Retorno forçado em amarelo, com o bioma', () => {
@@ -251,17 +255,16 @@ describe('telas de acesso com contas (Fase 2)', () => {
 
   it('Salão da Glória: as 6 abas do ranking (Parte 53: nomes de RPG) para todos (até sem login); Minhas partidas só com conta (RF15, RF16)', () => {
     const semLogin = desenhar('salaoGloria', 'nenhum')
-    for (const aba of ['Experientes', 'Poderosos', 'De cada classe', 'Ricos', 'Caçadores', 'Sobreviventes']) {
-      expect(semLogin).toContain(`>${aba}</button>`)
+    // Parte 63: cada pedestal desenhado é uma aba (um botão no formato dele, com o nome de RPG para o leitor de tela)
+    for (const aba of ['Aventureiros mais experientes', 'Equipes mais poderosas', 'Os maiores de cada classe', 'Os mais ricos', 'Os maiores caçadores', 'Os maiores sobreviventes']) {
+      expect(semLogin).toContain(`<span class="so-leitor">${aba}</span></button>`)
     }
-    expect(semLogin).toContain('Carregando o ranking...')
-    expect(semLogin).toContain('Só jogadores com conta aparecem no ranking.')
-    expect(semLogin).not.toContain('>Minhas partidas</button>')
-    expect(semLogin).not.toContain('>Conquistas</button>')
-    const conta = desenhar('salaoGloria', 'conta')
-    expect(conta).toContain('>Minhas partidas</button>')
-    expect(conta).toContain('>Conquistas</button>')
-    expect(conta).not.toContain('Só jogadores com conta aparecem')
+    expect(semLogin).toContain('Clique num pedestal para ver a lista')
+    expect(semLogin).not.toContain('Minhas partidas</button>')
+    expect(semLogin).not.toContain('Conquistas</button>')
+    const conta = desenhar('salaoGloria', 'conta').replace(/<!-- -->/g, '')
+    expect(conta).toContain('Minhas partidas</button>')
+    expect(conta).toContain('Conquistas</button>')
   })
 
   it('jogo publicado (fora do npm run dev): sem a faixa de baixo nem botões de teste (as teclas ficam no HUD, ajustes de 14/10)', () => {
@@ -373,9 +376,11 @@ describe('Guilda: contratos (TASK-079) e Preparação', () => {
   it('Preparação: o temporário vai junto, mas não aparece como opção de Líder (critério do card)', () => {
     const Preparacao = componentesDasTelas.preparacao
     const html = desenharCom(<Preparacao />, 'preparacao')
-    expect(html).toContain('Também vão: Arqueiro (temporário, 2 partidas)')
-    expect(html).not.toContain('>Arqueiro</button>')
-    expect(html).toContain('>Tanque</button>')
+    // Parte 63: o temporário aparece no pedestal, marcado "temporário", e o botão dele não faz Líder (desativado)
+    expect(html).toMatch(/data-classe="arqueiro"/)
+    expect(html).toContain('temporário')
+    expect(html).toMatch(/<button type="button" class="heroi-no-pedestal-botao" aria-pressed="false" disabled=""[^>]*>(<img[^>]*>)?(<span class="heroi-sem-desenho">[^<]*<\/span>)?<span class="so-leitor">Líder: Arqueiro/)
+    expect(html).toMatch(/<span class="so-leitor">Líder: Tanque/)
   })
 })
 
@@ -509,13 +514,15 @@ describe('Mochila do Reino (Fase 4, TASK-072)', () => {
 
 describe('Preparação: mochila da partida (Fase 4, TASK-073)', () => {
   it('mostra a barra de peso e as duas grades (o que dá para levar → o que vai); o que não é usável não aparece', () => {
+    // Parte 63: a mochila da partida abre pela carroça (uma janela); aqui, o conteúdo dela
     const html = desenhar('preparacao', 'convidado', null, {
+      componente: MochilaDaPartida,
       mudancas: {
         progresso: { ...progresso, mochila: [{ id: 'pocaoDeVida', quantidade: 3 }, { id: 'peleDeLobo', quantidade: 2 }] },
         escolhasDaPartida: { bioma: 'floresta', pontoPartida: 'inicio', levar: { pocaoDeVida: 2 } },
       },
     }).replace(/<!-- -->/g, '')
-    expect(html).toContain('Mochila da partida')
+    expect(html).toContain('Clique num item da sua Mochila para levar')
     expect(html).toMatch(/Peso 2 de \d+/)
     expect(html).toContain('Poção de vida: tem 1 (clique para levar 1)')
     expect(html).toContain('Poção de vida: levando 2 (clique para devolver 1)')
@@ -523,7 +530,9 @@ describe('Preparação: mochila da partida (Fase 4, TASK-073)', () => {
   })
 
   it('sem poções, explica onde comprar', () => {
-    expect(desenhar('preparacao', 'convidado')).toContain('Dá para comprar no Mercado')
+    expect(desenhar('preparacao', 'convidado', null, { componente: MochilaDaPartida })).toContain('Dá para comprar no Mercado')
+    // e a recomendação na Preparação
+    expect(desenhar('preparacao', 'convidado')).toContain('compre poções de vida no Mercado')
   })
 })
 
@@ -564,9 +573,10 @@ describe('os NPCs do Reino (Parte 9, RF57)', () => {
     expect(html).toContain('Bartolomeu')
     expect(html).toContain('Ora, ora! Um cliente novo!')
     expect(html).toContain('Continuar (1 de 3)')
-    for (const opcao of ['Comprar', 'Vender', 'Trocar', 'Ir embora']) expect(html).toContain(`${opcao}</button>`)
-    // o NPC em pixel art (Parte 18) ou, sem o desenho, o boneco em blocos
-    expect(html.includes('class="npc-pixel"') || html.includes('<svg class="boneco-em-blocos')).toBe(true)
+    // Parte 62: as placas desenhadas são os botões (o nome fica para o leitor de tela); o NPC já está no desenho
+    for (const opcao of ['Comprar', 'Vender', 'Trocar']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
+    expect(html).toContain('Ir embora</button>')
+    expect(html).toContain('cena-ilustrada-primeira-visita')
   })
 
   it('o NPC conhecido não se apresenta de novo: diz uma das falas dele', () => {
@@ -574,13 +584,16 @@ describe('os NPCs do Reino (Parte 9, RF57)', () => {
     const html = desenhar('forja', 'convidado', null, { mudancas }).replace(/<!-- -->/g, '')
     expect(html).toContain('Gunnar')
     expect(html).not.toContain('Continuar (')
-    for (const opcao of ['Equipar', 'Comprar', 'Vender', 'Fabricar', 'Ir embora']) expect(html).toContain(`${opcao}</button>`)
+    expect(html).toContain('O que vai ser hoje?')
+    for (const opcao of ['Equipar', 'Comprar', 'Vender', 'Fabricar']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
+    expect(html).toContain('Ir embora</button>')
   })
 
   it('a Guilda começa pela mestra, com Missões e Contratos', () => {
     const html = desenhar('guilda', 'convidado').replace(/<!-- -->/g, '')
     expect(html).toContain('Mestra Isolda')
-    for (const opcao of ['Missões', 'Contratos', 'Ir embora']) expect(html).toContain(`${opcao}</button>`)
+    for (const opcao of ['Missões', 'Contratos']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
+    expect(html).toContain('Ir embora</button>')
   })
 })
 

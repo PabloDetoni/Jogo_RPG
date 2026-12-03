@@ -51,8 +51,8 @@ export default function Partida() {
   const online = Boolean(estado.partidaAtual?.online)
   const [sala] = useState(() => (online ? sessaoDeRede.situacao : null))
   const grupo = useMemo(
-    () => (sala?.grupo ? grupoParaACena(sala.grupo, sala.meuIndice, sala.papel) : montarGrupoDaPartida(estado.progresso, lider, { comContratados })),
-    [estado.progresso, lider, comContratados, sala],
+    () => (sala?.grupo ? grupoParaACena(sala.grupo, sala.meuIndice, sala.papel) : montarGrupoDaPartida(estado.progresso, lider, { comContratados, ficam: estado.partidaAtual?.ficam ?? [] })),
+    [estado.progresso, lider, comContratados, sala, estado.partidaAtual?.ficam],
   )
   // O mapa (bioma) e onde o grupo nasce (ponto de partida), escolhidos antes de começar
   const bioma = estado.partidaAtual?.bioma ?? 'floresta'
@@ -91,6 +91,9 @@ export default function Partida() {
   const [leveSozinho, setLeveSozinho] = useState(false)
   const leve = modoLeveAtivo({ opcao: opcaoDoModoLeve, ligouSozinho: leveSozinho })
   useEffect(() => ponte.definirModoLeve(leve), [ponte, leve])
+  // Parte 59: a distância da câmera (as Configurações abrem sem pausar: muda na hora)
+  const camera = estado.preferencias.camera ?? 'normal'
+  useEffect(() => ponte.definirCamera(camera), [ponte, camera])
   // Parte 20: o tema escuro é noite também na partida (a cena escurece devagar)
   const noite = estado.preferencias.tema === 'escuro'
   useEffect(() => ponte.definirNoite(noite), [ponte, noite])
@@ -185,7 +188,7 @@ export default function Partida() {
   }, [])
   useEffect(() => ponte.ouvir('mensagem', mostrar), [ponte, mostrar])
   useEffect(() => {
-    if (leveSozinho) mostrar({ texto: 'Modo leve ligado: o jogo estava lento (dá para mudar nas Configurações)', tipo: 'alerta' })
+    if (leveSozinho) mostrar({ texto: 'Qualidade Leve ligada: o jogo estava lento (dá para mudar nas Configurações)', tipo: 'alerta' })
   }, [leveSozinho, mostrar])
 
   // Esc em combate não pausa (RF44): o estado conta a recusa e aqui aparece o aviso
@@ -361,6 +364,9 @@ export default function Partida() {
           saindo={mundoPronto}
           aoTentarDeNovo={tentarDeNovo}
           aoVoltar={() => acoes.irPara('reino')}
+          classes={grupo.map((membro) => membro.classe)}
+          noite={estado.preferencias.tema === 'escuro'}
+          parado={estado.preferencias.modoLeve === 'ligado' || estado.preferencias.animacoesDoCenario === false}
         />
       )}
     </Tela>

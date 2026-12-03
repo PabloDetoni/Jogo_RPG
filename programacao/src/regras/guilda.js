@@ -130,6 +130,14 @@ export function classesParaContratar(progresso) {
     }))
 }
 
+// Parte 55: o protetor do Sacerdote. O Sacerdote não ataca; por ser tão valioso, a Igreja paga a Guilda para mandar um
+// Guerreiro com ele nas primeiras aventuras: um contrato temporário de graça, de contratos.protetor.partidas partidas
+// (o padrão é contratos.partidasDoTemporario). A IA dele fica perto do Sacerdote e entra na frente dos monstros.
+export function protetorDoSacerdote() {
+  const { classe, partidas, nivel } = contratos.protetor
+  return { classe, partidasRestantes: partidas, nivel, protetor: true }
+}
+
 // Temporário: paga ouro, dura algumas partidas, tem nível fixo, não ganha XP e não pode ser Líder (RF29)
 export function contratarTemporario(progresso, classe) {
   if (temPermanente(progresso, classe)) return recusar('Você já tem um personagem permanente desta classe.')
