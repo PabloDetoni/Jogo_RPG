@@ -1,5 +1,6 @@
 import Botao from '../componentes/Botao.jsx'
 import Janela from '../componentes/Janela.jsx'
+import IconeDePixel from '../componentes/ui/IconeDePixel.jsx'
 import { pedirTelaCheia, sairDaTelaCheia, telaCheiaSuportada } from '../componentes/telaCheia.js'
 import { useReduzirMovimento } from '../componentes/cenario/useReduzirMovimento.js'
 import { telas } from '../dados/telas.js'
@@ -51,7 +52,9 @@ export default function Configuracoes() {
     <Janela titulo="Configurações">
       <div className="configuracoes-grupos">
         <section className="configuracoes-grupo" aria-label="Som">
-          <h3>♪ Som</h3>
+          <h3>
+            <IconeDePixel nome="som" /> Som
+          </h3>
           <Interruptor nome="Música" ligado={preferencias.musica} texto={preferencias.musica ? 'ligada' : 'desligada'} aoMudar={() => acoes.alternarPreferencia('musica')} />
           <Volume nome="Volume da música" valor={preferencias.volumeMusica ?? 100} desativado={!preferencias.musica || preferencias.mudo} aoMudar={(valor) => acoes.definirVolume('volumeMusica', valor)} />
           <Interruptor nome="Som" ligado={preferencias.som} aoMudar={() => acoes.alternarPreferencia('som')} />
@@ -60,7 +63,9 @@ export default function Configuracoes() {
         </section>
 
         <section className="configuracoes-grupo" aria-label="Tela">
-          <h3>▣ Tela</h3>
+          <h3>
+            <IconeDePixel nome="tela" /> Tela
+          </h3>
           <Interruptor nome="Tema" ligado={preferencias.tema === 'escuro'} texto={preferencias.tema} aoMudar={() => acoes.alternarPreferencia('tema')} />
           {/* Ajustes de 14/10: liga e desliga a tela cheia dos botões principais; desligar também sai dela agora */}
           {telaCheiaSuportada() && (
@@ -81,7 +86,9 @@ export default function Configuracoes() {
         </section>
 
         <section className="configuracoes-grupo" aria-label="Jogo">
-          <h3>⚔ Jogo</h3>
+          <h3>
+            <IconeDePixel nome="jogo" /> Jogo
+          </h3>
           {/* Parte 14: menos partículas e desenho só perto da câmera, para o jogo rodar liso no celular */}
           <Botao selecionado={preferencias.modoLeve === 'ligado'} onClick={() => acoes.alternarPreferencia('modoLeve')}>
             Modo leve: {nomesDoModoLeve[preferencias.modoLeve] ?? preferencias.modoLeve}
@@ -111,7 +118,9 @@ export default function Configuracoes() {
         </section>
 
         <section className="configuracoes-grupo" aria-label="Conta">
-          <h3>☺ Conta</h3>
+          <h3>
+            <IconeDePixel nome="conta" /> Conta
+          </h3>
           {/* Na partida, sem opções de conta: não há atalho para sair dela */}
           {naPartida && <p>As opções de conta não aparecem durante a partida.</p>}
           {!naPartida && tipoJogador === 'nenhum' && <p>Você ainda não entrou no jogo.</p>}

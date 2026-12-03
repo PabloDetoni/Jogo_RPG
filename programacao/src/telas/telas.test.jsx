@@ -249,9 +249,9 @@ describe('telas de acesso com contas (Fase 2)', () => {
     expect(desenhar('escolherApelido', 'nenhum')).toContain('>Confirmar apelido</button>')
   })
 
-  it('Salão da Glória: as 6 abas do ranking para todos (até sem login); Minhas partidas só com conta (RF15, RF16)', () => {
+  it('Salão da Glória: as 6 abas do ranking (Parte 53: nomes de RPG) para todos (até sem login); Minhas partidas só com conta (RF15, RF16)', () => {
     const semLogin = desenhar('salaoGloria', 'nenhum')
-    for (const aba of ['Melhores pontuações', 'Nível total', 'Por classe', 'Ouro', 'Monstros', 'Maior duração']) {
+    for (const aba of ['Experientes', 'Poderosos', 'De cada classe', 'Ricos', 'Caçadores', 'Sobreviventes']) {
       expect(semLogin).toContain(`>${aba}</button>`)
     }
     expect(semLogin).toContain('Carregando o ranking...')

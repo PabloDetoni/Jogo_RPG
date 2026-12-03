@@ -272,6 +272,15 @@ export function criarServicoDeConta(cliente, { origem = '', endereco = null, cha
         return error ? falhou(error) : { ok: true, linhas: data ?? [] }
       }),
 
+    // Parte 53: a build do 1º de cada classe (SQL 011). Sem o 011, o banco não conhece a função: codigo 'semBuild'
+    buildDoRanking: (apelido, classe) =>
+      tentar(async () => {
+        const { data, error } = await cliente.rpc('build_do_ranking', { p_apelido: apelido, p_classe: classe })
+        if (error && /build_do_ranking|PGRST202|42883/i.test(`${error.message} ${error.code}`)) return { ok: false, codigo: 'semBuild', mensagem: 'A build dos campeões chega com a próxima atualização do Salão.' }
+        if (error) return falhou(error)
+        return data ? { ok: true, build: data } : { ok: false, codigo: 'semBuild', mensagem: 'Este campeão ainda não tem uma build para mostrar.' }
+      }),
+
     // Página 1, 2, 3... (20 por página), as mais novas primeiro, com o total para a paginação
     historico: (pagina = 1) =>
       tentar(async () => {

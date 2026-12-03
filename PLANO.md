@@ -4,6 +4,11 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 ## Onde parei
 
+- **Agora (02/12/2026, noite): Partes 52 a 60** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-52-a-57.md`, que vai até a 60; a visão do Pablo em `documentacao/visao-do-pablo-2026-12-01.md`). Entrega: 03/12, 23h59. Plano: um grupo de partes por vez, com os roteiros e o envio ao site no fim de cada grupo (52 a 54; 55 a 57; 58 e 59; 60).
+  - **52 feita:** a fonte própria "Numeros do Jogo" (0 a 9, A a Z com as acentuadas, c, e, ç; 5 × 7 pixels com as larguras da Pixelify; `scripts/gerarFonteDosNumeros.mjs`, `npm run gerar:fonte`), na frente da Pixelify só para esses caracteres; a página `letras.html` só no dev (`npm run prints:letras`, prints em `documentacao/letras/`); os ícones em pixel (`componentes/ui/IconeDePixel.jsx`, `dados/iconesDePixel.js`) nos grupos das Configurações ("Tela" virava "Tcla").
+  - **53 feita:** o Salão com nomes de RPG, ícones, o título e a explicação de cada aba (`dados/salaoDaGloria.js`), a transição curta; "Ver a build" no 1º de cada classe (SQL **011** `build_do_ranking`, **falta o Claude do chat rodar**); as boas-vindas de Criar conta e de Esqueci minha senha.
+  - **Próximo passo:** 54 (a Preparação como a escolha de campeão), depois os roteiros (botões, celular, janelas, Reino, Floresta) e o envio do grupo 52 a 54.
+
 - **Agora (02/12/2026, madrugada): Partes 48 a 51 FEITAS E NO SITE** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-48-a-51.md`). **A Fase Extra acabou:** cada parte pronta e testada vai para o `main`. Relatório: `mensagens-claude/2026-12-01-relatorio-partes-48-a-51.md`.
   - 48: o `extra` inteiro no `main` (38 a 47) e no site; o online conferido no site com 2 contas (`testar:rede:publicado`).
   - 49: o mapa descoberto salvo de verdade (o limite da névoa), as zonas neutras descobertas (as paradas da Caravana), o rastro no mapa grande; `testar:caravana`.

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Area from '../../componentes/Area.jsx'
 import Botao from '../../componentes/Botao.jsx'
 import Campo from '../../componentes/Campo.jsx'
 import MensagemDoAcesso from '../../componentes/MensagemDoAcesso.jsx'
@@ -18,6 +19,10 @@ export default function EsqueciSenha() {
 
   return (
     <Tela>
+      {/* Parte 53: no tom do jogo */}
+      <Area em={pos.boasVindas} className="boas-vindas-do-reino">
+        Perdeu o caminho de volta? Recupere a sua conta e prove as suas conquistas. Mandamos um link para o seu e-mail.
+      </Area>
       <Campo em={pos.email} rotulo="E-mail da conta" tipo="email" valor={email} aoMudar={setEmail} aoConfirmar={enviar} autoComplete="email" />
       <Botao em={pos.enviar} onClick={enviar} desativado={ocupado}>
         {ocupado ? 'Aguarde...' : 'Enviar link'}

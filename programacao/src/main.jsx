@@ -31,7 +31,8 @@ carregarCriacoesAprovadas()
 // depois, os botões mudariam de largura e os vizinhos sairiam do lugar. Sem a fonte em 2,5 s, segue com a do sistema.
 const esperaPelaFonte = 2500
 const fontePronta = Promise.race([
-  document.fonts?.load('16px "Pixelify Sans"', 'Jogar Á') ?? Promise.resolve(),
+  // Parte 52: e a dos números e do C (estilo/identidade.css), para "Criar conta" e o ouro não trocarem de letra depois
+  Promise.all([document.fonts?.load('16px "Pixelify Sans"', 'Jogar Á'), document.fonts?.load('16px "Numeros do Jogo"', '0C')]),
   new Promise((resolver) => setTimeout(resolver, esperaPelaFonte)),
 ]).catch(() => {})
 

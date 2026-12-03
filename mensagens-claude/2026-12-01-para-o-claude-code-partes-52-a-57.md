@@ -1,4 +1,4 @@
-# Para o Claude Code: Partes 52 a 57 (depois da 48 à 51)
+# Para o Claude Code: Partes 52 a 60 (depois da 48 à 51)
 
 **Modelo:** Opus 5.5, esforço **alto**. Faça esta mensagem **depois de terminar a 48 à 51** (o `CLAUDE.md` já manda seguir para o
 próximo arquivo). Cada parte pronta e testada vai para o `main` e para o site. Trabalhe sem perguntar.
@@ -122,23 +122,24 @@ O Pablo achou um jeito de trapacear: muitos mobs param na borda da área deles, 
    volta ao sair. Prepare isso para o chefe novo da Floresta (ver a seção 1 da visão) e use já no Ogro.
 4. Confira o desempenho em Muito longe, que mostra mais coisas na tela, no computador e no celular.
 
-## Parte 60: o Reino volta para a imagem antiga, com a árvore mística
-O Pablo prefere **a imagem antiga do Reino**, a "estática" (o print `10-reino-antigo-qualidade-que-o-pablo-quer.png` em
-`documentacao/referencias-visuais/2026-12-01-pablo/`; o arquivo original deve estar em `documentacao/Telas/`, procure).
-1. Volte a tela do Reino para essa imagem inteira, como fundo. As áreas de clique são **polígonos desenhados sobre o próprio desenho**
-   (o prédio da Guilda, as bancas do Mercado, a Forja, a mochila, o castelo sem clique, o JOGAR, o Salão e as Configurações).
-   O destaque ao passar o mouse é um contorno dourado que segue o polígono.
-2. **A Árvore de Habilidades:** coloque a **árvore mística de agora** (a peça separada que já existe, a de runas azuis) por cima do
-   lugar da árvore comum da imagem antiga, no canto direito de baixo, do tamanho certo e encaixada no chão. Se sobrar um pedaço da
-   árvore antiga aparecendo, cubra com um recorte da grama em volta. O Pablo disse que, se precisar, ele mesmo acerta no
-   Photoshop depois: deixe a camada separada para isso.
-3. As placas e os ícones da imagem antiga ficam (a coroa, a tendinha, a bigorna). O que estiver duplicado com componentes do React,
-   esconda.
-4. Mantenha o que já funciona: o celular, as animações leves que fizerem sentido por cima (bandeiras e fumaça; se ficarem
-   estranhas na imagem nova, desligue) e o tema escuro, que **por enquanto** continua escurecendo. A noite de verdade vem da arte do
-   ChatGPT.
-5. Print do Reino no claro, no escuro e no celular, para o Pablo.
+## Parte 60: o Reino com a imagem NOVA aprovada pelo Pablo
+O ChatGPT fez uma imagem nova do Reino, e o Pablo aprovou: **`documentacao/arte-chatgpt/telas/reino-dia-FINAL.png`**. É a imagem
+antiga melhorada, com a muralha certa, a árvore mística e as placas com ícone e texto já desenhadas.
+1. Ela tem uma **borda escura em volta** (veio de um print). Recorte só a borda, sem cortar a imagem. Se o Pablo colocar na pasta
+   uma versão sem borda (`reino-dia-FINAL-original.png` ou parecida), use essa.
+2. Use a imagem inteira como fundo do Reino. As **placas da imagem já têm o texto e o ícone**, então tire os botões do React que
+   ficariam duplicados (Salão da Glória, Configurações, Mochila, Mercado, Guilda, Forja, Árvores de Habilidades e JOGAR).
+   - Cada placa e cada prédio (a Guilda, as bancas do Mercado, a Forja, a mochila e a árvore mística) vira uma **área de clique
+     em polígono** sobre o desenho, com contorno dourado brilhando ao passar o mouse e com o foco do teclado.
+   - O castelo não tem clique.
+   - O "?" de ajuda e a barra de cima (Líder, Ouro e Missão) continuam do React, num canto que não cubra as placas.
+3. A tela tem que se ajustar ao tamanho da janela **sem esticar** (`cover`, com as áreas de clique acompanhando) e funcionar no celular.
+4. A **noite de verdade** vem depois (o ChatGPT está fazendo `reino-noite`). Até lá, o tema escuro escurece a imagem como hoje.
+   Deixe o código pronto para trocar de imagem pelo tema, quando a da noite chegar.
+5. Tire a imagem velha e as peças antigas do Reino que não forem mais usadas, os testes de camada que não fizerem mais sentido, e
+   ajuste o `testar:camadas`, o `testar:reino` e o celular.
+6. Prints no claro, no escuro e no celular.
 
 ## No fim
-Um relatório só, curto, para a 48 à 60: `mensagens-claude/2026-12-02-relatorio-partes-48-a-57.md`, com o que está no site, os prints
+Um relatório só, curto, para a 48 à 60: `mensagens-claude/2026-12-02-relatorio-partes-48-a-60.md`, com o que está no site, os prints
 e o que o Pablo precisa testar.

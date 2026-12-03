@@ -410,15 +410,15 @@ try {
   await aba1.abrir()
   await aba1.clicar('Salão da Glória')
   await aba1.esperarTela('Salão da Glória')
-  for (const nomeDaAba of ['Melhores pontuações', 'Nível total', 'Por classe', 'Ouro', 'Monstros', 'Maior duração']) {
+  for (const nomeDaAba of ['Experientes', 'Poderosos', 'De cada classe', 'Ricos', 'Caçadores', 'Sobreviventes']) {
     await aba1.clicar(nomeDaAba)
     await aba1.esperar(`!document.body.innerText.includes('Carregando o ranking')`, `a aba ${nomeDaAba} carregar`, 15000)
     const texto = await aba1.texto()
     // Parte 16: com até 3 jogadores, todos ficam no pódio (sem a tabela)
     const temPodio = await aba1.avaliar(`!!document.querySelector('.podio-lugar')`)
     conferir(`aba "${nomeDaAba}" carrega sem login`, (texto.includes('Jogador') || texto.includes('Ninguém no ranking') || temPodio) && !texto.includes('Tentar de novo'))
-    if (nomeDaAba === 'Por classe') {
-      conferir('a aba "Por classe" tem a escolha da classe', await aba1.temBotao('Sacerdote', true))
+    if (nomeDaAba === 'De cada classe') {
+      conferir('a aba "De cada classe" tem a escolha da classe', await aba1.temBotao('Sacerdote', true))
       await aba1.clicar('Sacerdote')
       await aba1.esperar(`!document.body.innerText.includes('Carregando o ranking')`, 'o ranking do Sacerdote', 15000)
       conferir('trocar a classe carrega o ranking dela', !(await aba1.texto()).includes('Tentar de novo'))
@@ -515,7 +515,7 @@ try {
   const historico = await aba1.texto()
   conferir('Minhas partidas mostra a partida, com data, bioma, resultado, tempo, pontuação e ouro', ['Vitória', 'Floresta', 'Tempo ativo', 'Pontuação', 'Página 1 de'].every((t) => historico.includes(t)))
   await aba1.print('04-minhas-partidas')
-  await aba1.clicar('Melhores pontuações')
+  await aba1.clicar('Experientes')
   await aba1.esperar(`!document.body.innerText.includes('Carregando o ranking')`, 'o ranking', 15000)
   // a própria linha na tabela ou o próprio lugar no pódio (Parte 16)
   const destaque = await aba1.avaliar(`document.querySelector('.linha-minha, .podio-meu')?.innerText ?? ''`)

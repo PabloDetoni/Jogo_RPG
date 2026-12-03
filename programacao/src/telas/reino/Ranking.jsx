@@ -1,7 +1,12 @@
 import { useEffect, useState } from 'react'
 import Botao from '../../componentes/Botao.jsx'
+import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
+import { arvoreDaClasse } from '../../dados/arvores.js'
 import { biomas } from '../../dados/biomas.js'
-import { classes } from '../../dados/classes.js'
+import { atributos, classes } from '../../dados/classes.js'
+import { espacosDeEquipamento } from '../../dados/equipamento.js'
+import { itemDoCatalogo } from '../../dados/itens.js'
+import { abasDoSalao, titulosDasClasses } from '../../dados/salaoDaGloria.js'
 import { partidasPorPaginaNoHistorico } from '../../dados/regras.js'
 import { resultados } from '../../dados/resultados.js'
 import { useJogo } from '../../estado/contexto.js'
@@ -47,6 +52,83 @@ function FalhaAoCarregar({ resposta, tentarDeNovo }) {
   )
 }
 
+// Parte 53: o nome grande da aba (com o ícone) e a linha que explica o que ela mostra
+export function CabecalhoDaAba({ titulo, explicacao, icone }) {
+  return (
+    <header className="cabecalho-do-salao">
+      <h2>
+        {icone && <IconeDePixel nome={icone} />}
+        {titulo}
+      </h2>
+      <p>{explicacao}</p>
+    </header>
+  )
+}
+
+// Parte 53: a build do 1º de uma classe (SQL 011): o nível, os atributos, as habilidades da árvore e o equipamento
+function BuildDoCampeao({ apelido, classe }) {
+  const { acoes } = useJogo()
+  const { resposta, tentarDeNovo } = useBusca(() => acoes.buildDoRanking(apelido, classe), `${apelido}:${classe}`)
+  if (!resposta) return <p className="build-do-campeao">Abrindo a build de {apelido}...</p>
+  if (!resposta.ok)
+    return (
+      <div className="build-do-campeao">
+        <p>{resposta.mensagem ?? 'Não deu para abrir a build agora.'}</p>
+        {resposta.codigo !== 'semBuild' && <Botao onClick={tentarDeNovo}>Tentar de novo</Botao>}
+      </div>
+    )
+  const { build } = resposta
+  const arvore = arvoreDaClasse(classe)
+  const habilidades = Object.entries(build.habilidades ?? {})
+    .map(([id, nivel]) => ({ habilidade: arvore.find((h) => h.id === id), nivel }))
+    .filter((h) => h.habilidade)
+  const equipados = espacosDeEquipamento.map((espaco) => ({ espaco, item: itemDoCatalogo(build.equipamento?.[espaco.id]) })).filter((e) => e.item)
+  return (
+    <div className="build-do-campeao" aria-label={`A build de ${apelido}`}>
+      <h3>
+        A build de {apelido}: {classes.find((c) => c.id === classe)?.nome} nível {build.nivel}
+      </h3>
+      <div className="build-colunas">
+        <section>
+          <h4>Atributos</h4>
+          <ul>
+            {atributos.map((a) => (
+              <li key={a.id}>
+                {a.nome}: <strong>{build.atributos?.[a.id] ?? '-'}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h4>Habilidades</h4>
+          <ul>
+            {habilidades.map(({ habilidade, nivel }) => (
+              <li key={habilidade.id}>
+                {habilidade.nome} <strong>nível {nivel}</strong>
+                {build.ativas?.includes(habilidade.id) && <span className="selo">na tecla {build.ativas.indexOf(habilidade.id) + 1}</span>}
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h4>Equipamento</h4>
+          {equipados.length ? (
+            <ul>
+              {equipados.map(({ espaco, item }) => (
+                <li key={espaco.id}>
+                  {espaco.nome}: <strong>{item.nome}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Nada equipado: só a força da build.</p>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
 // Uma aba do ranking: aberto para todos, até sem login; só contas aparecem; o próprio apelido fica em destaque.
 export function RankingDaAba({ aba }) {
   const { estado, acoes } = useJogo()
@@ -56,6 +138,8 @@ export function RankingDaAba({ aba }) {
   const colunas = colunasDoRanking[aba]
   const formatar = colunas.formato ?? ((valor) => valor)
   const meuApelido = estado.tipoJogador === 'conta' ? estado.conta?.apelido?.toLowerCase() : null
+  const [buildAberta, setBuildAberta] = useState(null)
+  const sobreAba = abasDoSalao.find((a) => a.id === aba)
 
   let corpo
   if (!resposta) corpo = <p>Carregando o ranking...</p>
@@ -82,6 +166,11 @@ export function RankingDaAba({ aba }) {
                     {linha.adm && <span className="marca-adm">{linha.titulo ? `ADM · ${linha.titulo}` : 'ADM'}</span>}
                     {minha && <span className="selo selo-forte selo-voce">você</span>}
                     <span className="podio-valor">{formatar(linha.valor)}</span>
+                    {porClasse && linha.posicao === 1 && (
+                      <Botao className="botao-ver-build" selecionado={buildAberta === `${linha.apelido}:${classe}`} onClick={() => setBuildAberta((atual) => (atual === `${linha.apelido}:${classe}` ? null : `${linha.apelido}:${classe}`))}>
+                        {buildAberta === `${linha.apelido}:${classe}` ? 'Fechar a build' : 'Ver a build'}
+                      </Botao>
+                    )}
                   </>
                 ) : (
                   <span className="podio-nome">lugar vago</span>
@@ -91,6 +180,7 @@ export function RankingDaAba({ aba }) {
             )
           })}
         </div>
+        {porClasse && buildAberta === `${podio[0]?.apelido}:${classe}` && <BuildDoCampeao apelido={podio[0].apelido} classe={classe} />}
         {resposta.linhas.length === 0 && <p className="nota ranking-vazio">Ninguém no ranking ainda: a primeira partida com conta já entra no pódio.</p>}
         {resposta.linhas.length > 0 && resto.length === 0 && <p className="nota ranking-vazio">Só {resposta.linhas.length} no ranking por enquanto: ainda há lugar no pódio e na lista.</p>}
         {meuApelido && !euNaLista && resposta.linhas.length > 0 && <p className="nota">Você ainda não aparece nesta lista: jogue uma partida com a conta.</p>}
@@ -134,6 +224,7 @@ export function RankingDaAba({ aba }) {
 
   return (
     <div className="lista ranking-da-aba">
+      {sobreAba && <CabecalhoDaAba titulo={porClasse ? titulosDasClasses[classe] : sobreAba.titulo} explicacao={sobreAba.explicacao} icone={sobreAba.icone} />}
       {porClasse && (
         <div className="linha">
           {classes.map((opcao) => (

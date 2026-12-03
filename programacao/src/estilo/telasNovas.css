@@ -269,6 +269,18 @@
 
 .configuracoes-grupo h3 {
   margin: 0;
+  /* Parte 52: o ícone em pixel ao lado do nome do grupo, alinhado ao meio */
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* Parte 52: os ícones pequenos em pixel (componentes/ui/IconeDePixel.jsx) */
+.icone-de-pixel {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.12em;
+  image-rendering: pixelated;
 }
 
 .configuracoes-grupo .dica-das-configuracoes {
@@ -331,7 +343,7 @@
 
 .controle-deslizante {
   display: grid;
-  grid-template-columns: 9em minmax(6em, 1fr) 3em;
+  grid-template-columns: 10em minmax(6em, 1fr) 3em;
   align-items: center;
   gap: 0.5em;
   width: 100%;
@@ -877,4 +889,106 @@
 .cartao-cinza {
   filter: grayscale(1);
   opacity: 0.7;
+}
+
+/* ---------- Parte 53: o Salão da Glória com nomes de RPG ---------- */
+.abas .botao .icone-de-pixel {
+  margin-right: 0.35em;
+}
+
+/* na aba escolhida (fundo dourado), o dourado do ícone vira a cor do texto, para não sumir */
+.abas .botao[aria-selected='true'] .icone-de-pixel {
+  --cor-do-destaque-do-icone: currentColor;
+}
+
+.cabecalho-do-salao {
+  display: grid;
+  gap: 0.15em;
+  text-align: center;
+  margin-bottom: 0.3em;
+}
+
+.cabecalho-do-salao h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  font-size: max(1.9cqw, var(--letra-minima, 0px));
+  color: var(--titulo, inherit);
+  text-wrap: balance;
+}
+
+.cabecalho-do-salao p {
+  margin: 0;
+  font-size: max(1.1cqw, var(--letra-minima, 0px));
+  opacity: 0.85;
+}
+
+/* a troca de aba: o conteúdo novo entra subindo um pouco (curta; nada com transform nos botões) */
+.salao-da-gloria .ranking-da-aba {
+  animation: entrar-na-aba-do-salao 220ms ease-out;
+}
+
+@keyframes entrar-na-aba-do-salao {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .salao-da-gloria .ranking-da-aba {
+    animation: none;
+  }
+}
+
+.botao-ver-build {
+  font-size: max(0.85em, var(--letra-minima, 0px));
+  padding: 0.15em 0.6em;
+}
+
+.build-do-campeao {
+  border: 2px solid var(--ouro);
+  border-radius: 6px;
+  padding: 0.5em 0.8em;
+  background: var(--painel);
+  color: var(--texto);
+}
+
+.build-do-campeao h3 {
+  margin: 0 0 0.3em;
+  text-align: center;
+}
+
+.build-colunas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12em, 1fr));
+  gap: 0.6em 1.2em;
+}
+
+.build-colunas h4 {
+  margin: 0 0 0.2em;
+}
+
+.build-colunas ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.build-colunas .selo {
+  margin-left: 0.4em;
+}
+
+/* Parte 53: as boas-vindas de Criar conta e de Esqueci minha senha, no tom do jogo */
+.boas-vindas-do-reino {
+  max-width: 62cqw;
+  text-align: center;
+  font-size: max(1.25cqw, var(--letra-minima, 0px));
+  line-height: 1.35;
+  text-wrap: balance;
 }

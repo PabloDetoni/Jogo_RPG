@@ -145,7 +145,7 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
   // o aviso em cima da boia: "!" na hora de puxar, "…" quando o peixe se assustou
   const aviso = estado === 'fisgando' ? '!' : estado === 'assustado' ? '…' : null
   if (aviso && !(fracao !== null && puxao.ponto)) {
-    ctx.font = `700 ${pesca.tamanhoDoAviso}px "Pixelify Sans", system-ui, sans-serif`
+    ctx.font = `700 ${pesca.tamanhoDoAviso}px "Numeros do Jogo", "Pixelify Sans", system-ui, sans-serif`
     ctx.textAlign = 'center'
     ctx.fillStyle = estado === 'fisgando' ? cores.avisoFisgando : cores.avisoAssustado
     ctx.strokeStyle = cores.contorno

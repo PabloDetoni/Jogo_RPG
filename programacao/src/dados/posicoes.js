@@ -57,6 +57,7 @@ export const posicoes = {
     voltarAoLogin: { x: 10, y: 90 },
   },
   esqueciSenha: {
+    boasVindas: { x: 50, y: 23 }, // Parte 53
     email: { x: 50, y: 36 },
     enviar: { x: 50, y: 50 },
     mensagem: { x: 50, y: 62 },

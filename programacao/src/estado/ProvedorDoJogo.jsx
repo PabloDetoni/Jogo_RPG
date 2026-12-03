@@ -241,6 +241,7 @@ export default function ProvedorDoJogo({ children }) {
       pedirNovaSenha: (email) => fluxo.pedirNovaSenha(email),
       trocarSenha: (senha) => umDeCadaVez(() => fluxo.trocarSenha(senha)),
       ranking: (aba, classe) => servico.ranking(aba, classe),
+      buildDoRanking: (apelido, classe) => servico.buildDoRanking(apelido, classe),
       historico: (pagina) => servico.historico(pagina),
 
       // Sair (RF08): o convidado salva no navegador; a conta também envia ao banco e fecha a sessão.

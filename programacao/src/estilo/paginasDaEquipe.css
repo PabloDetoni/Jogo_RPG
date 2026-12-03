@@ -7,7 +7,7 @@
   flex-direction: column;
   background: #1c2230;
   color: #f4e6c4;
-  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-family: 'Numeros do Jogo', 'Pixelify Sans', system-ui, sans-serif;
 }
 .atelie-barra {
   display: flex;
@@ -80,7 +80,7 @@
 }
 .pagina-da-equipe-carregando {
   padding: 2em;
-  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-family: 'Numeros do Jogo', 'Pixelify Sans', system-ui, sans-serif;
   color: #f4e6c4;
 }
 /* "Página não permitida": a mensagem no meio da tela, por 2 segundos, antes de voltar para o jogo */
@@ -93,7 +93,7 @@
   text-align: center;
   background: #1c2230;
   color: #f4e6c4;
-  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-family: 'Numeros do Jogo', 'Pixelify Sans', system-ui, sans-serif;
   padding: 1em;
 }
 .pagina-nao-permitida strong {
@@ -112,7 +112,7 @@
   display: grid;
   place-items: center;
   background: rgb(0 0 0 / 0.55);
-  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  font-family: 'Numeros do Jogo', 'Pixelify Sans', system-ui, sans-serif;
 }
 .aviso-ao-sair-caixa {
   display: flex;

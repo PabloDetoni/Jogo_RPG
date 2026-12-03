@@ -30,7 +30,14 @@ export default function CriarConta() {
 
   return (
     <Tela>
-      <MensagemDoAcesso em={pos.mensagem} mensagem={comoMensagem(resposta)} />
+      {/* Parte 53: as boas-vindas no tom do jogo; a resposta do banco aparece no lugar delas */}
+      {resposta ? (
+        <MensagemDoAcesso em={pos.mensagem} mensagem={comoMensagem(resposta)} />
+      ) : (
+        <Area em={pos.mensagem} className="boas-vindas-do-reino">
+          Bem-vindo ao nosso Reino, aventureiro. Aqui começa uma história que pode virar lenda. Crie a sua conta para registrar as suas conquistas.
+        </Area>
+      )}
       <Campo
         em={pos.email}
         rotulo="E-mail"
