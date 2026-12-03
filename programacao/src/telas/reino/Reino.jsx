@@ -8,6 +8,7 @@ import { telasIlustradas } from '../../arte/telasIlustradas.js'
 import { iconeDoOuro } from '../../dados/arte.js'
 import { cenaDoReino, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
 import { nomeDaClasse } from '../../dados/classes.js'
+import { lugaresDoReino } from '../../dados/interface.js'
 import { useJogo } from '../../estado/contexto.js'
 import { ehDaEquipe } from '../../regras/administracao.js'
 import { missaoEmUmaLinha } from '../../regras/missoes.js'
@@ -55,6 +56,7 @@ export default function Reino() {
     nome: nomes[id],
     pontos,
     aoAbrir: abrir[id],
+    dica: lugaresDoReino[id]?.legenda, // o que é o lugar, ao parar o mouse em cima
   }))
 
   return (

@@ -42,7 +42,7 @@ try {
     await passo('Escolher Arqueiro')
   }
   await aba.esperarTela('Reino', 15000)
-  conferir('Reino: os lugares têm a linha que diz o que são, e há o "?"', (await aba.avaliar(`document.querySelectorAll('.legenda-do-lugar').length`)) === 6 && (await aba.avaliar(`!!document.querySelector('.botao-ajuda')`)))
+  conferir('Reino: os lugares têm a linha que diz o que são, e há o "?"', (await aba.avaliar(`[...document.querySelectorAll('.cena-do-reino .area-da-cena')].filter((b) => (b.title ?? '').includes(': ')).length`)) >= 6 && (await aba.avaliar(`!!document.querySelector('.botao-ajuda')`)))
   await aba.print('01-reino')
   await passo('Mochila')
   conferir('Mochila: a grade (vazia para o convidado novo, com a explicação)', await aba.avaliar(`!!document.querySelector('.balcao .vazio, .balcao .grade')`))

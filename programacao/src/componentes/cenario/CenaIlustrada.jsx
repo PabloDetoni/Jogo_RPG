@@ -48,7 +48,7 @@ export default function CenaIlustrada({ imagens, noite = false, tamanho = { larg
                 clipPath: recorteDoPoligono(area.pontos, caixa),
               }}
               aria-disabled={area.bloqueado || undefined}
-              title={[area.nome, area.placa?.detalhe].filter(Boolean).join(' · ')}
+              title={[area.nome, area.dica ?? area.placa?.detalhe].filter(Boolean).join(': ')}
               onClick={() => !area.bloqueado && area.aoAbrir?.()}
               onPointerEnter={() => acender(area.id)}
               onPointerLeave={() => acender(null)}
