@@ -6,9 +6,9 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
 
 - **Agora (03/12/2026, dia da entrega): Partes 52 a 64** (as mensagens `2026-12-01-para-o-claude-code-partes-52-a-57.md`, que vai até a 60, e `2026-12-02-para-o-claude-code-partes-61-a-64.md`). As duas se cruzam e foram feitas juntas (a 60 é a 61; a Preparação da 54 ganhou o portão da 63; a árvore da 56 ganhou o fundo da 63; a Caravana da 57 é a da 64). Relatório: `mensagens-claude/2026-12-03-relatorio-partes-52-a-64.md`.
   - **No site:** 52 e 53 (`c4dff95`, `bb7001b`; `conferir:site` 11/11).
-  - **Feitas, no commit `97175fd` (e o que vier depois):** 54 a 64 (as telas ilustradas de dia e de noite, o Sacerdote como suporte e o protetor, os monstros voltam para casa, o antes e depois da Árvore, a Qualidade, a câmera); a 21.18 no Conceito.
+  - **No site também (`97175fd`, `cbbd357`, `3044a5e`, `2ae4d4f`):** 54 a 64 (as telas ilustradas de dia e de noite, o Sacerdote como suporte e o protetor, os monstros voltam para casa, o antes e depois da Árvore, a Qualidade, a câmera); a 21.18 no Conceito. Site: conferir:site 11/11, celular publicado 171/171. Página do grupo: https://claude.ai/artifact/FptZrk2rykmB3qhgbwK8wc
   - **Falta o Claude do chat:** rodar o SQL **011** (`build_do_ranking`, o "Ver a build" do Salão).
-  - **Próximo passo:** com os roteiros passando, push e conferência do site; depois o relatório e a página do grupo. Entrega: hoje, 23h59.
+  - **Próximo passo:** só correções do que o Pablo e o grupo acharem no site, até 23h59 de hoje.
 
 - **Agora (02/12/2026, madrugada): Partes 48 a 51 FEITAS E NO SITE** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-48-a-51.md`). **A Fase Extra acabou:** cada parte pronta e testada vai para o `main`. Relatório: `mensagens-claude/2026-12-01-relatorio-partes-48-a-51.md`.
   - 48: o `extra` inteiro no `main` (38 a 47) e no site; o online conferido no site com 2 contas (`testar:rede:publicado`).

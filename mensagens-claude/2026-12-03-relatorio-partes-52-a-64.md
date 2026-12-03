@@ -13,16 +13,16 @@ Elas se cruzavam e foram feitas juntas:
 |---|---|---|
 | 52 | Letras e números legíveis | no site |
 | 53 | Salão com nomes de RPG; textos de Criar conta e Esqueci a senha | no site (o "Ver a build" espera o SQL 011) |
-| 54 + 63 | A Preparação como a escolha de campeão, no portão | ESTADO_DO_SITE |
-| 55 | O Sacerdote como suporte e o protetor | ESTADO_DO_SITE |
-| 56 + 63 | A Árvore mística com o antes e depois | ESTADO_DO_SITE |
-| 57 | A Qualidade nas Configurações; a arena no Mapa | ESTADO_DO_SITE |
-| 58 | Os monstros voltam para casa | ESTADO_DO_SITE |
-| 59 | A distância da câmera | ESTADO_DO_SITE |
-| 60 + 61 | Reino, Mapa e Tela inicial com a arte nova, de dia e de noite | ESTADO_DO_SITE |
-| 62 | Mercado, Forja e Guilda como lugares | ESTADO_DO_SITE |
-| 63 | Salão com os pedestais | ESTADO_DO_SITE |
-| 64 | A Caravana em camadas (também no carregamento) | ESTADO_DO_SITE |
+| 54 + 63 | A Preparação como a escolha de campeão, no portão | no site |
+| 55 | O Sacerdote como suporte e o protetor | no site |
+| 56 + 63 | A Árvore mística com o antes e depois | no site |
+| 57 | A Qualidade nas Configurações; a arena no Mapa | no site |
+| 58 | Os monstros voltam para casa | no site |
+| 59 | A distância da câmera | no site |
+| 60 + 61 | Reino, Mapa e Tela inicial com a arte nova, de dia e de noite | no site |
+| 62 | Mercado, Forja e Guilda como lugares | no site |
+| 63 | Salão com os pedestais | no site |
+| 64 | A Caravana em camadas (também no carregamento) | no site |
 
 ## O que mudou, parte por parte
 
@@ -96,7 +96,19 @@ Elas se cruzavam e foram feitas juntas:
 
 ## Testes
 
-TESTES
+| Teste | Resultado |
+|---|---|
+| Unitários | 1.267 passando. Novos: a fonte, os ícones, as telas ilustradas, a Preparação, as curas ("ninguém cura melhor que o Sacerdote"), a volta para casa e o antes e depois |
+| Lint e build | ok; o site caiu de 30 MB para 14 MB |
+| Roteiros no computador | telas ilustradas (`testar:camadas`, reescrito) 18/18, Reino 88/88, Floresta 109/109, janelas 46/46, botões 62/62, justa 22/22, Caravana 28/28, arte 39/39, rotas 23/23 |
+| Celular | 259/259 (em 640 × 360 e 932 × 430, com o dedo nas listas) |
+| No site | `conferir:site` 11/11, celular no site 171/171 |
+
+**O que os roteiros acharam, e eu corrigi:**
+- a fonte em negrito carregava depois da primeira tela, e um botão mudava de largura;
+- no celular, o balão do NPC descia além da tela, os nomes do Planalto se encostavam e a faixa da Preparação era larga demais;
+- as Configurações ficavam mais altas que a tela na Administração;
+- o botão da mochila cobria a placa do Arqueiro (saiu: a carroça é o botão).
 
 ## Como você testa (no site)
 
@@ -124,4 +136,10 @@ TESTES
 
 ## Commits
 
-COMMITS
+- `c4dff95` e `bb7001b`: as Partes 52 e 53;
+- `97175fd`: as Partes 54 a 64;
+- `cbbd357`: os roteiros nas telas novas e os ajustes do celular;
+- `3044a5e`: a dica de cada lugar do Reino;
+- `2ae4d4f`: o pentágono legível na Árvore.
+
+A página do grupo, com os prints: https://claude.ai/artifact/FptZrk2rykmB3qhgbwK8wc (privada; compartilhe pelo botão Share).
