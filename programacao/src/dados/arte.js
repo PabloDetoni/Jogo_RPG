@@ -139,7 +139,7 @@ export const heroiGrande = (classe) => `heroi-grande-${classe}`
 // nome do dia e o da noite de cada tela (sem a da noite, o tema escuro escurece a do dia)
 export const nomesDasTelasIlustradas = {
   reino: { dia: 'cena-reino-dia', noite: 'cena-reino-noite' },
-  mapa: { dia: 'cena-mapa-dia', noite: null },
+  mapa: { dia: 'cena-mapa-dia', noite: 'cena-mapa-noite' }, // a noite do Mapa ainda não veio: sem o arquivo, escurece
   telaInicial: { dia: 'cena-tela-inicial-dia', noite: 'cena-tela-inicial-noite' },
   mercado: { dia: 'cena-mercado-dia', noite: 'cena-mercado-noite' },
   forja: { dia: 'cena-forja-dia', noite: 'cena-forja-noite' },

@@ -1014,3 +1014,9 @@
 .escolha-das-configuracoes .dica-das-configuracoes {
   margin: 0;
 }
+
+/* Partes 57 e 59: com a Qualidade e a Câmera, as Configurações ficaram mais altas: rolam por dentro se não couberem */
+.configuracoes-grupos {
+  max-height: 72vh;
+  overflow-y: auto;
+}

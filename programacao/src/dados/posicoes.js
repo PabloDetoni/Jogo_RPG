@@ -24,9 +24,9 @@ export const posicoes = {
   // ---------- Acesso ----------
   telaInicial: {
     // Parte 61: o nome no céu e os botões no chão de terra do acampamento (os heróis e a fogueira ficam no meio)
-    nome: { x: 50, y: 19 }, // o nome do jogo, grande (Parte 13: dados/jogo.js), abaixo da dica da primeira visita
-    iniciarJogo: { x: 50, y: 87, grande: true }, // o botão principal (vermelho e dourado, como o JOGAR)
-    comoJogar: { x: 50, y: 96 },
+    nome: { x: 50, y: 19, toque: { y: 33 } }, // o nome do jogo, grande (Parte 13: dados/jogo.js), abaixo da dica da primeira visita
+    iniciarJogo: { x: 50, y: 87, grande: true, toque: { y: 76 } }, // o botão principal (vermelho e dourado, como o JOGAR)
+    comoJogar: { x: 50, y: 96, toque: { y: 90 } },
   },
   // Fase 2: as mensagens (e-mail confirmado, senha errada, conta em uso...) ficam logo abaixo do título
   login: {
@@ -177,7 +177,6 @@ export const posicoes = {
     comecarPartida: { x: 80, y: 88, grande: true },
     voltarAoReino: { x: 10, y: 90 },
     voltarAoMapa: { x: 27, y: 90, toque: { x: 33 } },
-    abrirMochila: { x: 87, y: 79 }, // Parte 63: embaixo da carroça "MOCHILA DA PARTIDA" (que também abre)
   },
   // HUD (faixa de cima) e barra de teste (faixa de baixo) têm a altura de dados/arenaDeTeste.js.
   // Configurações fica dentro da faixa do HUD, no canto direito (menor que nas outras telas), para não cobrir a área

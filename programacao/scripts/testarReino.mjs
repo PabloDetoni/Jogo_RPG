@@ -616,7 +616,8 @@ try {
     await aba.esperarTela('Mapa')
     if (i === 0) await passo('Lago')
   }
-  const semRodadas = await aba.avaliar(`(() => { const caixa = [...document.querySelectorAll('.minijogo-no-mapa')].find((c) => c.textContent.startsWith('Lago')); return { apagado: caixa?.querySelector('button')?.getAttribute('aria-disabled') === 'true', texto: caixa?.querySelector('.rodadas-do-dia')?.textContent ?? '' } })()`)
+  // (Parte 61: o Lago é uma área do Mapa ilustrado; as rodadas ficam na placa dele)
+  const semRodadas = await aba.avaliar(`(() => { const placa = [...document.querySelectorAll('.placa-da-area')].find((p) => p.querySelector('strong')?.textContent === 'Lago'); return { apagado: document.querySelector('.area-da-cena[data-lugar="lago"]')?.getAttribute('aria-disabled') === 'true', texto: placa?.querySelector('span')?.textContent ?? '' } })()`)
   conferir('sair no meio também gasta; depois das 3 do dia, o Lago fica apagado no Mapa ("0 de 3"), e a Mina continua com 3', semRodadas.apagado === true && semRodadas.texto.startsWith('Rodadas hoje: 0 de 3') && (await aba.texto()).includes('Rodadas hoje: 3 de 3'), semRodadas)
 
   console.log('10b. A Fazenda e a Mina desenhadas (Parte 11b)')

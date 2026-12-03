@@ -218,7 +218,7 @@ Valores da arena de teste da etapa 5 (TASK-004 e TASK-042). Servem para sentir o
 | Guerreiro | 120 | Espada: varre um arco na frente | 21 | 0,4 s | arco de 120°, alcance 70 |
 | Mago | 80 | Bola mágica: explode em área | 40 | 1,5 s | cresce de 6.5 a 17; explosão de raio 58 |
 | Tanque | 180 | Escudo: bloqueia; o clique empurra | 9 | 0,6 s | escudo de 70 px; empurrão até 90; segura golpe de frente até 10 + 1,5 × Força de dano (Força 15: 32,5; 50: 85,0; 100: 160,0); acima, rompe e o Tanque leva o dano inteiro |
-| Sacerdote | 80 | Aura: cura quem está dentro | cura 5 por pulso | 3 s | raio 150; pulso a cada 0,5 s por 3 s |
+| Sacerdote | 80 | Aura: cura quem está dentro | cura 5 por pulso | 3 s | raio 150; pulso a cada 0,65 s por 3 s |
 | Arqueiro | 60 | Arco que carrega: segura e solta (ver abaixo) | 30% a 100% de 62 + 1,2 × Força | 60% da carga cheia | 450 a 1.000 px/s, até 130 a 370 px |
 
 - Andar: **220 px/s**, igual na diagonal.
@@ -342,9 +342,9 @@ Layout em `src/dados/mundo/floresta.js` (PROVISÓRIO – substituir pelo do grup
 | Campo dos Cervos | 1.120 × 1.005 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 3 coelho |
 | Pouso do Caçador | 1.169 × 984 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 3 cervo, 3 coelho |
 | Fácil | 20.258 × 14.695 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | no máximo 165 px/s | 30 | 20 lobo, 5 loboAlfa, 10 aranha |
-| Média | 22.776 × 10.276 | ×2,2 | ×1,2 | ×2,2 | ×7,7 | no mínimo 205 px/s | 50 | 12 lobo, 16 aranha, 4 aranhaMae, 12 javali, Acampamento do Riacho (3 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama), Acampamento da Pedra (4 goblinLanceiro, 3 goblinArqueiro, 1 goblinXama) |
-| Difícil | 18.083 × 8.874 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 80 | 12 lobo, 16 aranha, 4 aranhaMae, 20 javali, 4 orc, Forte Goblin, em 3 partes que acordam uma de cada vez (Portão: 3 goblinLanceiro; Pátio: 2 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama; Torre: 1 orc; e 4 goblinArqueiro nas torres, 2 do Portão e 2 da Torre) |
-| Domínio do Boss | 2.438 × 2.522 | ×6,5 | ×3,0 | ×3,0 | ×26,0 | no mínimo 220 px/s | 120 | 4 lobo |
+| Média | 22.776 × 10.276 | ×2,2 | ×1,2 | ×1,1 | ×7,7 | no mínimo 205 px/s | 50 | 12 lobo, 16 aranha, 4 aranhaMae, 12 javali, Acampamento do Riacho (3 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama), Acampamento da Pedra (4 goblinLanceiro, 3 goblinArqueiro, 1 goblinXama) |
+| Difícil | 18.083 × 8.874 | ×6,5 | ×3,0 | ×1,4 | ×26,0 | no mínimo 220 px/s | 80 | 12 lobo, 16 aranha, 4 aranhaMae, 20 javali, 4 orc, Forte Goblin, em 3 partes que acordam uma de cada vez (Portão: 3 goblinLanceiro; Pátio: 2 goblinLanceiro, 2 goblinArqueiro, 1 goblinXama; Torre: 1 orc; e 4 goblinArqueiro nas torres, 2 do Portão e 2 da Torre) |
+| Domínio do Boss | 2.438 × 2.522 | ×6,5 | ×3,0 | ×1,4 | ×26,0 | no mínimo 220 px/s | 120 | 4 lobo |
 | Campos da Floresta | 36.960 × 22.288 | ×1,0 | ×1,0 | ×1,0 | ×1,0 | — | 10 | 18 cervo, 22 coelho |
 
 ### Mobs (TASK-012, provisório)
@@ -359,7 +359,7 @@ A ficha de cada mob na Fácil, na Média e na Difícil (Parte 8: a vida e o ouro
 | loboAlfa | corpo a corpo | 440 / 968 / 2860 | 32 / 38 / 96 | 45 / 347 / 1170 | 150 / 205 / 220 | 25 / 163 | 320 px | 700 px | peleDeLobo (100%), pelagemDoAlfa (35%) |
 | goblinLanceiro | corpo a corpo | 280 / 616 / 1820 | 24 / 29 / 72 | 26 / 200 / 676 | 165 / 205 / 220 | 14 / 91 | 300 px | 900 px | orelhaDeGoblin (60%) |
 | goblinArqueiro | atira de longe | 200 / 440 / 1300 | 20 / 24 / 60 | 24 / 185 / 624 | 150 / 205 / 220 | 14 / 91 | 340 px | 900 px | orelhaDeGoblin (60%) |
-| goblinXama | atira de longe e cura 125 a cada 2.2 s | 240 / 528 / 1560 | 14 / 17 / 42 | 40 / 308 / 1040 | 140 / 205 / 220 | 22 / 143 | 340 px | 900 px | orelhaDeGoblin (100%), totemDoXama (30%) |
+| goblinXama | atira de longe e cura 8 a cada 2.2 s | 360 / 792 / 2340 | 18 / 22 / 54 | 40 / 308 / 1040 | 140 / 205 / 220 | 22 / 143 | 340 px | 900 px | orelhaDeGoblin (100%), totemDoXama (30%) |
 | orc | corpo a corpo | 600 / 1320 / 3900 | 45 / 54 / 135 | 90 / 693 / 2340 | 150 / 205 / 220 | 50 / 325 | 300 px | 800 px | presaDeOrc (60%), orelhaDeGoblin (50%) |
 | aranhaMae | atira teia que prende por 1.3 s | 450 / 990 / 2925 | 26 / 31 / 78 | 60 / 462 / 1560 | 110 / 205 / 220 | 30 / 195 | 340 px | 800 px | teiaDeAranha (100%), sedaDaMae (35%) |
 | cervo | pacífico (nunca ataca, foge) | 45 / 99 / 293 | 1 / 1 / 1 | 1 / 8 / 26 | 175 / 175 / 175 | 1 / 7 | foge a 260 px | 900 px | chifreDeCervo (40%) |
@@ -521,7 +521,9 @@ Cada nível custa **1 ponto** de habilidade. A cada nível acima do 1: dano e cu
 | Tanque | Pele de ferro | passiva (defesa) | — | — | +2 defesa → +10 defesa |
 | Sacerdote | Ressurreição | ativa | 60 | 180,0 s → 151,2 s | +20% → +28% de dano |
 | Sacerdote | Cura em área | ativa | 30 | 8,0 s → 6,7 s | cura 30 → 48 |
-| Sacerdote | Bênção | ativa | 35 | 20,0 s → 16,8 s | +20% → +28% de dano |
+| Sacerdote | Bênção da Força | ativa | 35 | 20,0 s → 16,8 s | +15% → +21% de dano |
+| Sacerdote | Escudo sagrado | ativa | 40 | 24,0 s → 20,2 s | −30% → −40% de dano recebido |
+| Sacerdote | Bênção da Pressa | ativa | 30 | 22,0 s → 18,5 s | levanta os caídos |
 | Sacerdote | Fé | passiva (cura) | — | — | +8% → +40% |
 | Arqueiro | Tiro perfurante | ativa | 25 | 6,0 s → 5,0 s | dano 60 → 96 |
 | Arqueiro | Chuva de flechas | ativa | 30 | 9,0 s → 7,6 s | dano 40 → 64 |
@@ -577,7 +579,7 @@ Rodada de **30 s**, no máximo 60 pontos; **3 rodadas por dia** em cada minijogo
 
 ## Atributos no combate e simulador (Parte 3, 11/2026, provisório)
 
-O dano da arma (Força: espada, escudo e Giro; Inteligência: bola mágica e Meteoro; Sabedoria: a aura) e a força da cura (Sabedoria) são multiplicados por **fator = (1 + efeito(valor) ÷ 30) ÷ (1 + efeito(valor inicial da classe) ÷ 30)**, com o efeito da curva acima. No valor inicial da classe o fator é 1: o nível 1 continua como era. O Arqueiro continua com a Força no arco (sem fator a mais). A aura do Sacerdote também tira **4 de vida por pulso** dos inimigos dentro dela. A velocidade de andar é **170 + 1,5 × Agilidade** (px/s). A imunidade depois de apanhar (500 ms) vale **só contra o mesmo atacante**.
+O dano da arma (Força: espada, escudo e Giro; Inteligência: bola mágica e Meteoro; Sabedoria: a aura) e a força da cura (Sabedoria) são multiplicados por **fator = (1 + efeito(valor) ÷ 30) ÷ (1 + efeito(valor inicial da classe) ÷ 30)**, com o efeito da curva acima. No valor inicial da classe o fator é 1: o nível 1 continua como era. O Arqueiro continua com a Força no arco (sem fator a mais). A aura do Sacerdote também tira **0 de vida por pulso** dos inimigos dentro dela. A velocidade de andar é **170 + 1,5 × Agilidade** (px/s). A imunidade depois de apanhar (500 ms) vale **só contra o mesmo atacante**.
 
 | Atributo | Fator (referência 14, o Guerreiro) | Velocidade com essa Agilidade (px/s) |
 | --- | --- | --- |
@@ -597,7 +599,7 @@ O ataque de clique de cada classe no nível 1, com a média do crítico (o Arque
 | arqueiro | 54,6 | 1 | 26,0% |
 | mago | 27,9 | 3 | 9,0% |
 | tanque | 15,6 | 2 | 8,5% |
-| sacerdote | 8,0 | todos na aura | 8,5% |
+| sacerdote | 0,0 | todos na aura | 8,5% |
 
 ### Simulador (npm run simular)
 
@@ -609,26 +611,26 @@ Modelo simplificado (sem física nem IA; detalhes em src/regras/simulador.js e s
 | 1 | Guerreiro sozinho | media | perde em 2,2 s | 0 | 0 | não |
 | 1 | Guerreiro sozinho | dificil | perde em 1,0 s | 0 | 0 | não |
 | 1 | Guerreiro sozinho | boss | perde em 2,4 s | 0 | 0 | sim |
-| 1 | grupo de 5 | facil | vence em 3,8 s | 7 | 665 | sim |
-| 1 | grupo de 5 | media | vence em 8,2 s | 3 | 2454 | não |
+| 1 | grupo de 5 | facil | vence em 3,8 s | 7 | 645 | sim |
+| 1 | grupo de 5 | media | vence em 9,1 s | 3 | 2349 | não |
 | 1 | grupo de 5 | dificil | perde em 6,1 s | 0 | 0 | não |
-| 1 | grupo de 5 | boss | perde em 6,9 s | 0 | 0 | sim |
+| 1 | grupo de 5 | boss | perde em 5,4 s | 0 | 0 | sim |
 | 10 | Guerreiro sozinho | facil | perde em 7,0 s | 2 | 225 | sim |
 | 10 | Guerreiro sozinho | media | perde em 4,8 s | 1 | 635 | não |
 | 10 | Guerreiro sozinho | dificil | perde em 1,2 s | 0 | 0 | não |
 | 10 | Guerreiro sozinho | boss | perde em 3,9 s | 0 | 0 | sim |
-| 10 | grupo de 5 | facil | vence em 3,1 s | 12 | 1049 | sim |
-| 10 | grupo de 5 | media | vence em 6,7 s | 7 | 4594 | não |
-| 10 | grupo de 5 | dificil | perde em 14,2 s | 0 | 0 | não |
+| 10 | grupo de 5 | facil | vence em 3,1 s | 12 | 1029 | sim |
+| 10 | grupo de 5 | media | vence em 6,5 s | 8 | 4783 | não |
+| 10 | grupo de 5 | dificil | perde em 24,6 s | 1 | 2235 | não |
 | 10 | grupo de 5 | boss | perde em 14,4 s | 0 | 0 | sim |
 | 30 | Guerreiro sozinho | facil | vence em 5,5 s | 6 | 568 | sim |
 | 30 | Guerreiro sozinho | media | vence em 12,3 s | 3 | 2039 | sim |
 | 30 | Guerreiro sozinho | dificil | perde em 3,5 s | 0 | 0 | não |
 | 30 | Guerreiro sozinho | boss | perde em 6,9 s | 0 | 0 | sim |
 | 30 | grupo de 5 | facil | vence em 1,9 s | 12 | 1265 | sim |
-| 30 | grupo de 5 | media | vence em 4,3 s | 12 | 7989 | não |
-| 30 | grupo de 5 | dificil | vence em 11,5 s | 3 | 7118 | não |
-| 30 | grupo de 5 | boss | vence em 42,7 s | 0 | 0 | sim |
+| 30 | grupo de 5 | media | vence em 3,9 s | 12 | 7618 | não |
+| 30 | grupo de 5 | dificil | vence em 10,9 s | 4 | 8312 | não |
+| 30 | grupo de 5 | boss | vence em 40,3 s | 0 | 0 | sim |
 
 ## Ainda sem valor (a decidir)
 

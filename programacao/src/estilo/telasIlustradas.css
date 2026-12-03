@@ -243,7 +243,8 @@
 
 .balao-do-npc-no-lugar {
   position: absolute;
-  translate: -50% -50%;
+  bottom: 2.5cqh;
+  translate: -50% 0;
   z-index: 3;
   display: grid;
   gap: 0.35em;
@@ -266,7 +267,7 @@
 
 .balao-do-npc-no-lugar .nota {
   margin: 0;
-  font-size: 0.85em;
+  font-size: max(0.85em, var(--letra-minima, 0px));
 }
 
 /* ---------- Parte 63: o Salão da Glória com os pedestais ---------- */
@@ -294,7 +295,7 @@
 
 .podio-vago-no-salao {
   opacity: 0.75;
-  font-size: 0.85em;
+  font-size: max(0.85em, var(--letra-minima, 0px));
 }
 
 .placa-do-ranking-escolhido {
@@ -312,7 +313,7 @@
 }
 
 .placa-do-ranking-escolhido span {
-  font-size: 0.8em;
+  font-size: max(0.8em, var(--letra-minima, 0px));
   opacity: 0.85;
 }
 
@@ -765,4 +766,32 @@
 .cena-parada .brilho-da-fogueira,
 .cena-parada .estrela-que-pisca {
   animation: none;
+}
+
+/* ---------- No toque (o celular): as letras são maiores (--letra-minima), então menos texto em volta das cenas ---------- */
+/* no Mapa, só o nome de cada lugar (o detalhe fica no título do botão e na tela do lugar) */
+.moldura[data-toque] .placa-da-area span {
+  display: none;
+}
+
+.moldura[data-toque] .placa-da-area {
+  padding: 0.15em 0.5em;
+}
+
+/* na Preparação, a faixa das instruções sai (a dica da primeira visita explica) e o Começar vai para a direita dos Voltar */
+.moldura[data-toque] .faixa-da-preparacao {
+  display: none;
+}
+
+.moldura[data-toque] .comecar-na-preparacao {
+  left: 66% !important;
+}
+
+.moldura[data-toque] .comecar-na-preparacao .nota {
+  display: none;
+}
+
+/* no Salão, a placa de cima mostra só o nome do ranking escolhido */
+.moldura[data-toque] .placa-do-ranking-escolhido span {
+  display: none;
 }

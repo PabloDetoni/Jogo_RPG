@@ -31,7 +31,7 @@ function BalaoDoNpc({ id, conhecido, aoConhecer, aoSair, ponto }) {
     if (proxima >= npc.apresentacao.length - 1) aoConhecer()
   }
   return (
-    <div className="balao-do-npc-no-lugar" style={{ left: `${(ponto.x / tamanhoDasTelas.largura) * 100}%`, top: `${(ponto.y / tamanhoDasTelas.altura) * 100}%` }}>
+    <div className="balao-do-npc-no-lugar" style={{ left: `${(ponto.x / tamanhoDasTelas.largura) * 100}%` }}>
       <span className="npc-nome">
         {npc.nome}, {npc.oficio}
       </span>

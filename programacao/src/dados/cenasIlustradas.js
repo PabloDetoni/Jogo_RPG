@@ -215,10 +215,10 @@ export const cenaDoMapa = {
     ],
   },
   placasDoPlanalto: {
-    reino: { x: 880, y: 478 },
-    lago: { x: 800, y: 296 },
-    fazenda: { x: 625, y: 352 },
-    mina: { x: 985, y: 352 },
+    reino: { x: 905, y: 470 },
+    lago: { x: 800, y: 268 },
+    fazenda: { x: 600, y: 362 },
+    mina: { x: 1010, y: 362 },
     arena: { x: 742, y: 562 },
   },
 }

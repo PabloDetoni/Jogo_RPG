@@ -189,6 +189,9 @@ try {
   await aba.print('03-mochila')
   await passo('Voltar ao Reino')
   await passo('Mercado')
+  // Parte 62: a placa COMPRAR (desenhada) abre a aba; o botão "Comprar por ..." de lá usa o símbolo da imagem
+  await aba.clicar('Comprar')
+  await pausa(300)
   conferir('interface: o botão Comprar usa o símbolo da imagem (acao-comprar)', await aba.avaliar(`!!document.querySelector('.botao-de-acao img.simbolo-com-arte')`))
   await aba.print('03b-mercado')
   await passo('Voltar ao Reino')
@@ -206,8 +209,8 @@ try {
   await aba.clicar('Mochila da partida')
   await pausa(300)
   conferir(
-    'Preparação: o retrato no botão do Líder e o ícone da poção no quadradinho; a barra de peso usa as imagens',
-    (await icones('.tela')) >= 1 &&
+    'Preparação: o herói desenhado no pedestal e o ícone da poção no quadradinho; a barra de peso usa as imagens',
+    (await aba.avaliar(`document.querySelectorAll('.heroi-no-pedestal img').length`)) >= 1 &&
       (await aba.avaliar(`document.querySelectorAll('.mochila-da-preparacao .slot img.slot-icone').length`)) >= 1 &&
       (await aba.avaliar(`getComputedStyle(document.querySelector('.barra')).backgroundImage.includes('barra-fundo')`)),
   )

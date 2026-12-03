@@ -58,7 +58,7 @@ export default function SalaoGloria() {
           </div>
         ))}
       </CenaIlustrada>
-      <div className="placa-do-ranking-escolhido posicionado" style={{ left: '50%', top: '4.5%' }}>
+      <div className="placa-do-ranking-escolhido posicionado" style={{ left: '50%', top: '12%' }}>
         {sobreAba && <IconeDePixel nome={sobreAba.icone} />}
         <strong>{aba === 'porClasse' ? `${sobreAba.titulo}: ${classes.find((c) => c.id === classe)?.nome}` : sobreAba?.titulo}</strong>
         <span>Clique num pedestal para ver a lista</span>

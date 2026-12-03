@@ -97,7 +97,7 @@ export default function Preparacao() {
         })}
       </CenaIlustrada>
 
-      <div className="faixa-da-preparacao posicionado" style={{ left: '50%', top: '5.5%' }}>
+      <div className="faixa-da-preparacao posicionado" style={{ left: '50%', top: '12%' }}>
         <strong>1. Quem vai nesta partida?</strong> Marque <em>Vai</em> ou <em>Fica</em> embaixo de cada herói. <strong>2. Quem é o Líder?</strong> Clique no herói que você vai controlar.
       </div>
       {recomendacoes.length > 0 && (
@@ -126,6 +126,7 @@ export default function Preparacao() {
           {pronto.ok
             ? `${biomas.find((b) => b.id === estado.escolhasDaPartida.bioma)?.nome ?? 'Bioma'} · ${parada?.nome ?? 'Início do bioma'} · Líder: ${nomeDaClasse(lider)}`
             : pronto.motivo}
+          {` · Mochila: ${pesoDeLevar(estado.escolhasDaPartida.levar ?? {})} de peso`}
           {preco > 0 && (
             <>
               {' '}
@@ -139,9 +140,6 @@ export default function Preparacao() {
       </Botao>
       <Botao em={pos.voltarAoMapa} onClick={() => acoes.irPara('mapa')}>
         Voltar ao Mapa
-      </Botao>
-      <Botao em={pos.abrirMochila} className="botao-mochila-da-partida" onClick={() => setMochilaAberta(true)}>
-        Mochila ({pesoDeLevar(estado.escolhasDaPartida.levar ?? {})} de peso)
       </Botao>
       {mochilaAberta && (
         <Janela titulo="Mochila da partida" aoFechar={() => setMochilaAberta(false)}>
