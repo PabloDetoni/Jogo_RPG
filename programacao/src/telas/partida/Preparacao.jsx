@@ -13,9 +13,9 @@ import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
 import Painel from '../../componentes/ui/Painel.jsx'
 import Simbolo from '../../componentes/ui/Simbolo.jsx'
 import { telasIlustradas } from '../../arte/telasIlustradas.js'
-import { heroiGrande } from '../../dados/arte.js'
+import { heroiGrande, heroiNaCena } from '../../dados/arte.js'
 import { biomas } from '../../dados/biomas.js'
-import { cenaDaPreparacao, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
+import { cenaDaPreparacao, heroisNasCenas, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
 import { floresta } from '../../dados/mundo/floresta.js'
 import Mudanca from '../../componentes/ui/Mudanca.jsx'
 import { paradasComPreco, podeViajar } from '../../regras/caravana.js'
@@ -30,6 +30,15 @@ import { lugaresNosPedestais, prontoParaComecar, recomendacoesDaPreparacao } fro
 
 const pos = posicoes.preparacao
 const emPorcentagem = (p) => ({ left: `${(p.x / tamanhoDasTelas.largura) * 100}%`, top: `${(p.y / tamanhoDasTelas.altura) * 100}%` })
+const naCaixa = (r) => ({ ...emPorcentagem(r), width: `${(r.largura / tamanhoDasTelas.largura) * 100}%`, height: `${(r.altura / tamanhoDasTelas.altura) * 100}%` })
+// Parte 66: o desenho do herói do ChatGPT (com a luz do dia ou da noite) no pedestal; a camada de cada classe foi feita
+// para um pedestal, então muda de lado (espelha) quando o herói está do outro lado do portão
+function desenhoNoPedestal(classe, indiceDoPedestal, noite) {
+  const daCamada = heroisNasCenas.partida.findIndex((caixa) => caixa.classe === classe)
+  const caixa = heroisNasCenas.partida[indiceDoPedestal]
+  const url = daCamada >= 0 ? urlDaArte(heroiNaCena('partida', noite, daCamada + 1, classe)) : null
+  return { caixa, url: url ?? urlDaArte(heroiGrande(classe)), espelhado: daCamada >= 0 && heroisNasCenas.partida[daCamada].espelhar !== caixa.espelhar }
+}
 
 // Partes 54 e 63: a Preparação como a escolha de campeão: o portão do Reino (a arte nova, de amanhecer no tema claro e
 // de noite no escuro) com os 5 pedestais. Os heróis aparecem desenhados, grandes, em cima dos pedestais:
@@ -58,9 +67,9 @@ export default function Preparacao() {
     <Tela className="tela-ilustrada tela-preparacao-ilustrada" tituloOculto>
       <CenaIlustrada imagens={telasIlustradas.preparacao} noite={noite} areas={areas} className="cena-da-preparacao">
         {herois.map((heroi) => {
-          const pedestal = cenaDaPreparacao.pedestais[heroi.pedestal]
+          const desenho = desenhoNoPedestal(heroi.classe, heroi.pedestal, noite)
           return (
-            <div key={heroi.classe} className={`heroi-no-pedestal${heroi.lider ? ' heroi-lider' : ''}${heroi.vai ? '' : ' heroi-fica'}`} style={{ ...emPorcentagem(pedestal), '--escala-do-pedestal': pedestal.escala }} data-classe={heroi.classe}>
+            <div key={heroi.classe} className={`heroi-no-pedestal heroi-na-caixa${heroi.lider ? ' heroi-lider' : ''}${heroi.vai ? '' : ' heroi-fica'}`} style={naCaixa(desenho.caixa)} data-classe={heroi.classe}>
               {heroi.lider && <span className="luz-do-lider" aria-hidden="true" />}
               <button
                 type="button"
@@ -70,7 +79,7 @@ export default function Preparacao() {
                 title={heroi.temporario ? 'O contratado temporário vai junto, mas não pode ser o Líder' : heroi.vai ? `Fazer de ${heroi.nome} o Líder` : `${heroi.nome} fica no Reino: marque "Vai" para escolher`}
                 onClick={() => acoes.escolherLider(heroi.classe)}
               >
-                {urlDaArte(heroiGrande(heroi.classe)) ? <img src={urlDaArte(heroiGrande(heroi.classe))} alt="" draggable={false} /> : <span className="heroi-sem-desenho">{heroi.nome}</span>}
+                {desenho.url ? <img src={desenho.url} alt="" draggable={false} className={desenho.espelhado ? 'espelhado' : undefined} /> : <span className="heroi-sem-desenho">{heroi.nome}</span>}
                 <span className="so-leitor">{`Líder: ${heroi.nome}`}</span>
               </button>
             </div>

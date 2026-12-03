@@ -806,3 +806,61 @@
 .tela-das-arvores .pentagono-eixo {
   stroke: rgb(159 243 255 / 0.35);
 }
+
+/* ---------- Parte 66: os heróis do ChatGPT nas cenas ---------- */
+.heroi-na-cena {
+  position: absolute;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+.heroi-na-cena.espelhado {
+  scale: -1 1;
+}
+
+/* o texto da história na Tela inicial, só para ler, no céu */
+.historia-do-reino {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0.5em 0.9em;
+  border: 2px solid var(--ouro, #f0a000);
+  border-radius: 6px;
+  background: rgb(11 8 7 / 0.72);
+  color: #fff6d8;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
+  line-height: 1.35;
+  text-align: center;
+  text-wrap: balance;
+  overflow: hidden;
+}
+
+/* no celular, as letras ficam maiores: a história sai (a Narrativa inicial conta, ao entrar) */
+.moldura[data-toque] .historia-do-reino {
+  display: none;
+}
+
+/* Parte 66: na Preparação, o herói ocupa a caixa do posicoes.json (os pés no topo do pedestal) */
+.heroi-no-pedestal.heroi-na-caixa {
+  translate: 0 0;
+}
+
+.heroi-na-caixa .heroi-no-pedestal-botao {
+  width: 100%;
+  height: 100%;
+}
+
+.heroi-na-caixa .heroi-no-pedestal-botao img.espelhado {
+  scale: -1 1;
+}
+
+.heroi-na-caixa .luz-do-lider {
+  bottom: -4%;
+  width: 130%;
+  height: 120%;
+}
+
+.nome-no-podio-vago {
+  display: none;
+}

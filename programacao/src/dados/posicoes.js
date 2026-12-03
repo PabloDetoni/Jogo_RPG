@@ -24,9 +24,9 @@ export const posicoes = {
   // ---------- Acesso ----------
   telaInicial: {
     // Parte 61: o nome no céu e os botões no chão de terra do acampamento (os heróis e a fogueira ficam no meio)
-    nome: { x: 50, y: 19, toque: { y: 33 } }, // o nome do jogo, grande (Parte 13: dados/jogo.js), abaixo da dica da primeira visita
-    iniciarJogo: { x: 50, y: 87, grande: true, toque: { y: 76 } }, // o botão principal (vermelho e dourado, como o JOGAR)
-    comoJogar: { x: 50, y: 96, toque: { y: 90 } },
+    nome: { x: 50, y: 30, toque: { y: 30 } }, // o nome do jogo, grande (Parte 13: dados/jogo.js), abaixo da dica da primeira visita
+    iniciarJogo: { x: 50, y: 89, grande: true, toque: { x: 38, y: 91 } }, // o botão principal (vermelho e dourado, como o JOGAR)
+    comoJogar: { x: 50, y: 97, toque: { x: 68, y: 91 } },
   },
   // Fase 2: as mensagens (e-mail confirmado, senha errada, conta em uso...) ficam logo abaixo do título
   login: {

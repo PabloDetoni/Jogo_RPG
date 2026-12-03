@@ -44,7 +44,7 @@ export default function ViagemDaCaravana({ classes = [], noite = false, parado =
             <img
               key={classe}
               className="viagem-heroi"
-              src={urlDaArte(`heroi-grande-${classe}`)}
+              src={urlDaArte(`sentado-${classe}`) ?? urlDaArte(`heroi-grande-${classe}`)}
               alt=""
               draggable={false}
               style={{ ...emTela({ x: carroca.x + lugar.x - lugar.lado / 2, y: carroca.y + lugar.y, largura: lugar.lado, altura: lugar.lado }), translate: `0 ${quadro && !parado ? '-1.2%' : '0'}` }}

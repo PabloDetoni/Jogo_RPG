@@ -438,10 +438,11 @@ export const cenaDoSalao = {
       [1385, 430],
     ],
   },
+  // (Parte 66: o nome fica em cima da cabeça do herói desenhado no pódio)
   podio: [
-    { x: 795, y: 540 },
-    { x: 560, y: 606 },
-    { x: 1035, y: 626 },
+    { x: 796, y: 432 },
+    { x: 586, y: 545 },
+    { x: 1012, y: 559 },
   ],
 }
 
@@ -492,4 +493,34 @@ export const cenaDaCaravana = {
     { x: 145, y: 82, lado: 70 },
     { x: 62, y: 82, lado: 70 },
   ],
+}
+
+// Parte 66: os heróis do ChatGPT nas cenas (documentacao/arte-chatgpt/herois-e-cenas/, posicoes.json em 1600 × 900; as
+// camadas já têm a sombra e a luz do dia ou da noite, em assets/arte/cenas/herois/cena-<cena>-<período>-<posição>-<classe>).
+// "espelhar": a camada daquela posição já vem virada para o meio da cena.
+export const heroisNasCenas = {
+  // a Tela inicial: os 5 sentados em volta da fogueira (a posição 1 é a do mago, e assim por diante)
+  clareira: [
+    { x: 523, y: 391, largura: 192, altura: 192, espelhar: false, classe: 'mago' },
+    { x: 334, y: 493, largura: 192, altura: 192, espelhar: false, classe: 'guerreiro' },
+    { x: 524, y: 563, largura: 192, altura: 192, espelhar: false, classe: 'tanque' },
+    { x: 877, y: 396, largura: 192, altura: 192, espelhar: true, classe: 'sacerdote' },
+    { x: 1034, y: 513, largura: 192, altura: 192, espelhar: true, classe: 'arqueiro' },
+  ],
+  // a Preparação: os 5 pedestais, da esquerda para a direita (o 3º é o do meio, o do Líder); a classe é a da camada
+  partida: [
+    { x: 217, y: 411, largura: 192, altura: 192, espelhar: false, classe: 'mago' },
+    { x: 447, y: 328, largura: 192, altura: 192, espelhar: false, classe: 'guerreiro' },
+    { x: 703, y: 292, largura: 192, altura: 192, espelhar: false, classe: 'tanque' },
+    { x: 961, y: 328, largura: 192, altura: 192, espelhar: true, classe: 'sacerdote' },
+    { x: 1189, y: 411, largura: 192, altura: 192, espelhar: true, classe: 'arqueiro' },
+  ],
+  // o Salão: o 1º, o 2º e o 3º em cima do pódio
+  salao: [
+    { x: 716, y: 429, largura: 160, altura: 160, espelhar: false, lugar: 1 },
+    { x: 526, y: 539, largura: 120, altura: 120, espelhar: false, lugar: 2 },
+    { x: 952, y: 553, largura: 120, altura: 120, espelhar: true, lugar: 3 },
+  ],
+  // o texto da história na Tela inicial (o retângulo do céu)
+  narrativa: { x: 405, y: 42, largura: 790, altura: 116 },
 }

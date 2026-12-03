@@ -135,6 +135,9 @@ export const iconeDaHabilidade = (id) => `habilidade-${id}`
 export const retratoDaClasse = (classe) => `retrato-${classe}`
 // Partes 54, 63 e 64: os heróis grandes (64 × 64, a arte nova): nos pedestais da Preparação e na carroça da Caravana
 export const heroiGrande = (classe) => `heroi-grande-${classe}`
+// Parte 66: os heróis do ChatGPT nas cenas (com a luz do dia ou da noite) e sentados (a carroça da Caravana)
+export const heroiNaCena = (cena, noite, posicao, classe) => `cena-${cena}-${noite ? 'noite' : 'dia'}-${posicao}-${classe}`
+export const heroiSentado = (classe) => `sentado-${classe}`
 // Partes 60 a 64: as telas ilustradas (assets/arte/cenas/, cópias WEBP da arte em documentacao/arte-chatgpt/telas/): o
 // nome do dia e o da noite de cada tela (sem a da noite, o tema escuro escurece a do dia)
 export const nomesDasTelasIlustradas = {

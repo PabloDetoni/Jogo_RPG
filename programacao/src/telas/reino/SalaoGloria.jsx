@@ -4,14 +4,16 @@ import Tela from '../../componentes/Tela.jsx'
 import CenaIlustrada from '../../componentes/cenario/CenaIlustrada.jsx'
 import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
 import { telasIlustradas } from '../../arte/telasIlustradas.js'
-import { cenaDoSalao, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
+import { cenaDoSalao, heroisNasCenas, tamanhoDasTelas } from '../../dados/cenasIlustradas.js'
 import { classes } from '../../dados/classes.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { abasDoJogadorNoSalao, abasDoSalao } from '../../dados/salaoDaGloria.js'
 import { useJogo } from '../../estado/contexto.js'
 import { ConquistasDoJogador } from './Conquistas.jsx'
 import { CabecalhoDaAba, HistoricoDePartidas, RankingDaAba } from './Ranking.jsx'
-import { useRanking } from './useRanking.js'
+import { useClassesDoPodio, useRanking } from './useRanking.js'
+import { urlDaArte } from '../../arte/indice.js'
+import { heroiNaCena } from '../../dados/arte.js'
 
 const pos = posicoes.salaoGloria
 const emPorcentagem = (p) => ({ left: `${(p.x / tamanhoDasTelas.largura) * 100}%`, top: `${(p.y / tamanhoDasTelas.altura) * 100}%` })
@@ -39,21 +41,45 @@ export default function SalaoGloria() {
   }))
   const doJogador = Object.entries(abasDoJogadorNoSalao).filter(([id]) => (id === 'historico' ? tipoJogador === 'conta' : tipoJogador !== 'nenhum'))
   const podio = topo?.ok ? [0, 1, 2].map((i) => (topo.linhas[i]?.posicao <= 3 ? topo.linhas[i] : null)) : [null, null, null]
+  // Parte 66: a classe de cada um (na aba das classes, a própria; nas outras, a do personagem de maior nível)
+  const classesDoPodio = useClassesDoPodio(
+    podio.map((linha) => linha?.apelido ?? null),
+    aba === 'porClasse' ? classe : null,
+  )
+  const noite = estado.preferencias.tema === 'escuro'
   const sobreAba = abasDoSalao.find((a) => a.id === aba)
 
   return (
     <Tela className="tela-ilustrada salao-da-gloria salao-ilustrado" tituloOculto>
       <CenaIlustrada imagens={telasIlustradas.salao} noite={estado.preferencias.tema === 'escuro'} areas={areas} className="cena-do-salao">
-        {/* os 3 primeiros em cima do pódio desenhado */}
+        {/* Parte 66: os 3 primeiros desenhados com a classe deles (o 1º no meio, o 2º à esquerda, o 3º à direita) */}
+        {heroisNasCenas.salao.map((caixa, i) => {
+          const classeDoLugar = podio[i] ? classesDoPodio[i] : null
+          const url = classeDoLugar ? urlDaArte(heroiNaCena('salao', noite, caixa.lugar, classeDoLugar)) : null
+          return (
+            url && (
+              <img
+                key={caixa.lugar}
+                className="heroi-na-cena heroi-do-podio"
+                data-classe={classeDoLugar}
+                src={url}
+                alt=""
+                draggable={false}
+                style={{ left: `${(caixa.x / tamanhoDasTelas.largura) * 100}%`, top: `${(caixa.y / tamanhoDasTelas.altura) * 100}%`, width: `${(caixa.largura / tamanhoDasTelas.largura) * 100}%`, height: `${(caixa.altura / tamanhoDasTelas.altura) * 100}%` }}
+              />
+            )
+          )
+        })}
+        {/* o nome e o número de cada um, em cima do herói; o lugar vago fica vazio */}
         {cenaDoSalao.podio.map((lugar, i) => (
-          <div key={i} className={`nome-no-podio nome-no-podio-${i + 1}`} style={emPorcentagem(lugar)}>
+          <div key={i} className={`nome-no-podio nome-no-podio-${i + 1}${topo && !podio[i] ? ' nome-no-podio-vago' : ''}`} style={emPorcentagem(lugar)}>
             {podio[i] ? (
               <>
                 <strong>{podio[i].apelido}</strong>
                 <span>{sobreAba?.id === 'maiorDuracao' ? `${Math.floor(podio[i].valor / 60)}:${String(podio[i].valor % 60).padStart(2, '0')}` : podio[i].valor}</span>
               </>
             ) : (
-              <span className="podio-vago-no-salao">{topo ? 'lugar vago' : '...'}</span>
+              <span className="podio-vago-no-salao">{topo ? '' : '...'}</span>
             )}
           </div>
         ))}
