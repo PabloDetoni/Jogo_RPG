@@ -51,42 +51,34 @@
   vector-effect: non-scaling-stroke;
 }
 
+/* Parte 67.1 (Pablo: o brilho estava forte demais): ao passar o mouse (ou tocar), só um clareado bem fraquinho
+   recortado no polígono; nada de contorno brilhante nem de pulsar. O cursor de mão continua (no botão). */
 .contorno-da-area.contorno-aceso {
-  fill: rgb(255 214 74 / 0.12);
-  stroke: #ffd54a;
-  filter: drop-shadow(0 0 6px #ffb300) drop-shadow(0 0 2px #fff3c4);
-  animation: contorno-brilhando 1.4s ease-in-out infinite;
+  fill: rgb(255 255 255 / 0.07);
 }
 
 .contorno-da-area.contorno-bloqueado.contorno-aceso {
-  stroke: #c9b79a;
-  fill: rgb(0 0 0 / 0.18);
-  filter: drop-shadow(0 0 4px #000);
-  animation: none;
+  fill: rgb(0 0 0 / 0.08);
 }
 
-@keyframes contorno-brilhando {
-  50% {
-    stroke: #fff3c4;
-    filter: drop-shadow(0 0 10px #ffb300) drop-shadow(0 0 3px #fff3c4);
-  }
+/* no teclado (Tab), o foco fica visível, fino e discreto: 1 px dourado, sem brilho */
+.contorno-da-area.contorno-focado {
+  stroke: #e0b040;
+  stroke-width: 1;
 }
 
-/* Parte 62: na primeira visita, cada área brilha uma vez, uma depois da outra */
+/* Parte 62: na primeira visita, cada área clareia de leve uma vez, uma depois da outra */
 .cena-ilustrada-primeira-visita .contorno-da-area:not(.contorno-bloqueado) {
-  animation: brilho-de-apresentacao 0.9s ease-in-out calc(0.4s + var(--ordem-do-brilho, 0) * 0.55s) 1 both;
+  animation: clareado-de-apresentacao 0.9s ease-in-out calc(0.4s + var(--ordem-do-brilho, 0) * 0.55s) 1 both;
 }
 
-@keyframes brilho-de-apresentacao {
+@keyframes clareado-de-apresentacao {
   0%,
   100% {
-    stroke: transparent;
     fill: transparent;
   }
   45% {
-    stroke: #ffd54a;
-    fill: rgb(255 214 74 / 0.16);
-    filter: drop-shadow(0 0 10px #ffb300);
+    fill: rgb(255 255 255 / 0.1);
   }
 }
 
@@ -146,7 +138,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contorno-da-area.contorno-aceso,
   .cena-ilustrada-primeira-visita .contorno-da-area {
     animation: none;
   }
@@ -402,9 +393,13 @@
   filter: drop-shadow(0 4px 2px rgb(0 0 0 / 0.45));
 }
 
-.heroi-no-pedestal-botao:focus-visible img,
 .heroi-no-pedestal-botao:hover:not(:disabled) img {
-  filter: drop-shadow(0 0 6px #ffd54a) drop-shadow(0 4px 2px rgb(0 0 0 / 0.45));
+  filter: brightness(1.08) drop-shadow(0 4px 2px rgb(0 0 0 / 0.45));
+}
+
+.heroi-no-pedestal-botao:focus-visible {
+  outline: 1px solid #e0b040;
+  outline-offset: 2px;
 }
 
 @keyframes heroi-respirando {
@@ -756,10 +751,7 @@
 }
 
 .cena-do-reino.arvore-com-pontos [data-contorno='arvores'] {
-  stroke: #7ff6ff;
-  fill: rgb(63 208 224 / 0.12);
-  filter: drop-shadow(0 0 8px #3fd0e0);
-  animation: contorno-brilhando 1.4s ease-in-out infinite;
+  fill: rgb(159 243 255 / 0.08);
 }
 
 /* Parte 57: na Qualidade Leve (ou com as animações do cenário desligadas), a cena fica parada */

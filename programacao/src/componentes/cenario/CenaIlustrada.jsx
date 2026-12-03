@@ -10,10 +10,14 @@ import { caixaDoPoligono, recorteDoPoligono } from '../../regras/cenaIlustrada.j
 // areas: [{ id, nome, pontos: [[x, y], ...], bloqueado, aoAbrir, placa: { x, y, texto, detalhe } }]
 // "brilhoEmSequencia": na primeira visita, as áreas brilham uma vez, uma depois da outra (Parte 62).
 export default function CenaIlustrada({ imagens, noite = false, tamanho = { largura: 1600, altura: 900 }, areas, className = '', brilhoEmSequencia = false, placasSempre = false, children, aoFocar }) {
-  const [acesa, setAcesa] = useState(null)
-  const acender = (id) => {
-    setAcesa(id)
-    aoFocar?.(id)
+  // Parte 67.1: o mouse (ou o dedo) em cima e o foco do teclado são separados: um não apaga o outro
+  const [sobOMouse, setSobOMouse] = useState(null)
+  const [comFoco, setComFoco] = useState(null)
+  const [focada, setFocada] = useState(null) // o foco visível do teclado (o contorno fino de 1 px)
+  const acesa = sobOMouse ?? comFoco
+  const passar = (id) => {
+    setSobOMouse(id)
+    aoFocar?.(id ?? comFoco)
   }
   const imagem = noite && imagens.noite ? imagens.noite : imagens.dia
   const escurecer = noite && !imagens.noite
@@ -27,7 +31,7 @@ export default function CenaIlustrada({ imagens, noite = false, tamanho = { larg
               key={area.id}
               data-contorno={area.id}
               points={area.pontos.map((p) => p.join(',')).join(' ')}
-              className={`contorno-da-area${acesa === area.id ? ' contorno-aceso' : ''}${area.bloqueado ? ' contorno-bloqueado' : ''}`}
+              className={`contorno-da-area${sobOMouse === area.id || comFoco === area.id ? ' contorno-aceso' : ''}${focada === area.id ? ' contorno-focado' : ''}${area.bloqueado ? ' contorno-bloqueado' : ''}`}
               style={{ '--ordem-do-brilho': n }}
             />
           ))}
@@ -50,10 +54,17 @@ export default function CenaIlustrada({ imagens, noite = false, tamanho = { larg
               aria-disabled={area.bloqueado || undefined}
               title={[area.nome, area.dica ?? area.placa?.detalhe].filter(Boolean).join(': ')}
               onClick={() => !area.bloqueado && area.aoAbrir?.()}
-              onPointerEnter={() => acender(area.id)}
-              onPointerLeave={() => acender(null)}
-              onFocus={() => acender(area.id)}
-              onBlur={() => acender(null)}
+              onPointerEnter={() => passar(area.id)}
+              onPointerLeave={() => passar(null)}
+              onFocus={(evento) => {
+                setComFoco(area.id)
+                aoFocar?.(area.id)
+                if (evento.target.matches?.(':focus-visible')) setFocada(area.id)
+              }}
+              onBlur={() => {
+                setComFoco(null)
+                setFocada(null)
+              }}
             >
               <span className="so-leitor">{area.nome}</span>
             </button>

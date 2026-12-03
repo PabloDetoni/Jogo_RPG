@@ -212,13 +212,16 @@ try {
     await aba.apertar('esc')
     await pausa(250)
     conferir(`${tamanho}: o desenho em cima da placa também clica (a coroa leva ao Salão), e Configurações abre a janela`, pelaCoroa === 'Salão da Glória' && configuracoes, { pelaCoroa, configuracoes })
+    // (depois de fechar uma janela, o Edge escondido só avisa o "mouse entrou" se o mouse sair e voltar)
+    await aba.moverMouse(3, 3)
+    await pausa(100)
     await aba.moverParaElemento('.area-da-cena[data-lugar="forja"]')
     await pausa(300)
     const emCima = await aba.avaliar(`(() => {
       const area = document.querySelector('.area-da-cena[data-lugar="forja"]')
       return { aceso: document.querySelector('[data-contorno="forja"]').classList.contains('contorno-aceso'), cursor: getComputedStyle(area).cursor }
     })()`)
-    conferir(`${tamanho}: passar o mouse acende o contorno dourado da Forja e mostra o cursor de clique`, emCima.aceso && emCima.cursor === 'pointer', emCima)
+    conferir(`${tamanho}: passar o mouse clareia a Forja (Parte 67.1: só um clareado fraco) e mostra o cursor de clique`, emCima.aceso && emCima.cursor === 'pointer', emCima)
     await aba.moverMouse(5, 5)
 
     // Mapa, pela placa JOGAR (a tela cheia entra nesse clique; aqui sai, para o tamanho ficar o da conferência)
