@@ -795,3 +795,14 @@
 .moldura[data-toque] .placa-do-ranking-escolhido span {
   display: none;
 }
+
+/* Parte 56: o pentágono dos atributos no painel escuro da Árvore: as linhas e os nomes claros */
+.tela-das-arvores .pentagono-rotulo,
+.tela-das-arvores .pentagono-valor {
+  fill: #cfeeff;
+}
+
+.tela-das-arvores .pentagono-grade,
+.tela-das-arvores .pentagono-eixo {
+  stroke: rgb(159 243 255 / 0.35);
+}
