@@ -259,7 +259,16 @@ function criarAba(cdp, nome, pastaDosPrints) {
         alvo.click()
         return true
       })()`)
-      if (!achou) throw new Error(`(${nome}) não achei o botão "${texto}"`)
+      if (!achou) {
+        // Parte 69: dentro de uma seção do Mercado, da Forja ou da Guilda, só há o "Voltar" (para o lugar); o "Voltar ao
+        // Reino" aparece no lugar. Os roteiros que pedem "Voltar ao Reino" com uma seção aberta passam pelos dois
+        if (texto === 'Voltar ao Reino' && (await aba.avaliar(`[...document.querySelectorAll('button.voltar-ao-lugar')].length > 0`))) {
+          await aba.avaliar(`document.querySelector('button.voltar-ao-lugar').click()`)
+          await pausa(250)
+          return aba.clicar(texto, exato)
+        }
+        throw new Error(`(${nome}) não achei o botão "${texto}"`)
+      }
       await pausa(180)
     },
     temBotao: (texto) => aba.avaliar(`[...document.querySelectorAll('button')].some(b => b.textContent.trim().startsWith(${JSON.stringify(texto)}))`),
@@ -374,7 +383,14 @@ function criarAba(cdp, nome, pastaDosPrints) {
         const r = alvo.getBoundingClientRect()
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 }
       })()`)
-      if (!centro) throw new Error(`(${nome}) não achei o botão "${texto}" para tocar`)
+      if (!centro) {
+        // Parte 69: o "Voltar ao Reino" com uma seção aberta passa antes pelo "Voltar" (ver clicar)
+        if (texto === 'Voltar ao Reino' && (await aba.avaliar(`!!document.querySelector('button.voltar-ao-lugar')`))) {
+          await aba.tocarNoElemento('button.voltar-ao-lugar')
+          return aba.tocarNoBotao(texto)
+        }
+        throw new Error(`(${nome}) não achei o botão "${texto}" para tocar`)
+      }
       await aba.tocar(centro.x, centro.y)
     },
     // Arrasta um dedo de (x0, y0) até (x1, y1) em "passos", segura "msParado" no fim e (soltar = true) solta

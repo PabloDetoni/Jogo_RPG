@@ -486,12 +486,13 @@ export const cenaDaCaravana = {
   carroca: { x: 320, y: 492, largura: 600, altura: 300 },
   cavalo: { x: 905, y: 489, largura: 445, altura: 302 },
   msPorQuadro: 180,
+  // Parte 68: os sentados de 96 px, da altura do Seu Tobias (a cabeça na altura do chapéu dele), lado a lado sem se cobrir
   lugaresNaCarroca: [
-    { x: 410, y: 82, lado: 70 },
-    { x: 320, y: 82, lado: 70 },
-    { x: 230, y: 82, lado: 70 },
-    { x: 145, y: 82, lado: 70 },
-    { x: 62, y: 82, lado: 70 },
+    { x: 405, y: 30, lado: 118 },
+    { x: 320, y: 30, lado: 118 },
+    { x: 235, y: 30, lado: 118 },
+    { x: 150, y: 30, lado: 118 },
+    { x: 65, y: 30, lado: 118 },
   ],
 }
 
