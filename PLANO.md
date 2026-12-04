@@ -9,7 +9,9 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
   - **No site também (`97175fd`, `cbbd357`, `3044a5e`, `2ae4d4f`):** 54 a 64 (as telas ilustradas de dia e de noite, o Sacerdote como suporte e o protetor, os monstros voltam para casa, o antes e depois da Árvore, a Qualidade, a câmera); a 21.18 no Conceito. Site: conferir:site 11/11, celular publicado 171/171. Página do grupo: https://claude.ai/artifact/FptZrk2rykmB3qhgbwK8wc
   - **Parte 65 feita e no site (`88ee700`):** a Caravana v5 (o Seu Tobias sentado). O SQL 011 foi rodado pelo Claude do chat; o "Ver a build" funciona no site nas 5 classes. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-65.md`.
   - **Parte 66 feita e no site (`b64062a`):** os heróis do ChatGPT na Tela inicial (a clareira), na Preparação, no pódio do Salão e na Caravana. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-66.md`.
-  - **Próximo passo:** só correções do que o Pablo e o grupo acharem no site, até 23h59 de hoje.
+  - **Parte 67.1 feita e no site (`6015ee0`):** o destaque das áreas de clique bem mais fraco (7% de clareado, foco de 1 px).
+  - **Parte 67.2 pronta só no ramo `floresta-arte` (`11cd4be`), fora do `main`:** a Floresta com as peças do ChatGPT (atlas, chão por lugar, árvores, pedras, enfeites, pontes, cachoeira e fogueira animadas). O `testar:floresta` acabou depois das 21h30 e com 1 falha ("Super velocidade 3×"), então o site ficou com a Floresta antiga, como a mensagem pedia. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-67.md` (diz como subir depois).
+  - **Próximo passo:** só correções do que o Pablo e o grupo acharem no site, até 23h59 de hoje. Depois da apresentação: investigar a falha, rodar os roteiros no ramo `floresta-arte` e subir.
 
 - **Agora (02/12/2026, madrugada): Partes 48 a 51 FEITAS E NO SITE** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-48-a-51.md`). **A Fase Extra acabou:** cada parte pronta e testada vai para o `main`. Relatório: `mensagens-claude/2026-12-01-relatorio-partes-48-a-51.md`.
   - 48: o `extra` inteiro no `main` (38 a 47) e no site; o online conferido no site com 2 contas (`testar:rede:publicado`).
