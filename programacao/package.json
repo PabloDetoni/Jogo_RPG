@@ -28,6 +28,7 @@
     "testar:celular": "node scripts/testarCelular.mjs",
     "testar:celular:publicado": "node scripts/testarCelular.mjs --publicado",
     "conferir:configuracao": "node scripts/conferirConfiguracao.mjs",
+    "liberar:mapa": "node scripts/liberarMapa.mjs",
     "conferir:equipe": "node scripts/conferirEquipe.mjs",
     "testar:administracao": "node scripts/testarAdministracao.mjs --tela",
     "testar:criacoes": "node scripts/testarCriacoes.mjs",

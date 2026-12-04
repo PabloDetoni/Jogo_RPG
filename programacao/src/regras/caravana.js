@@ -89,3 +89,12 @@ export function podeViajar(ouro, preco) {
   if (preco <= ouro) return { ok: true, motivo: null }
   return { ok: false, motivo: `Falta ${preco - ouro} de ouro` }
 }
+
+// Parte 72: a Caravana é a escolha da dificuldade (escolher onde começar). O nome da dificuldade de cada parada sai da
+// região perto dela (a do começo é a mais fácil). Devolve { id, nome } (o id é a chave de coresDaDificuldade).
+export const nomesDaDificuldade = { segura: 'Muito fácil', facil: 'Fácil', media: 'Média', dificil: 'Difícil', boss: 'Chefe' }
+export function dificuldadeDaParada(bioma, parada) {
+  const regiao = parada?.regiaoPerto ? bioma?.regioes?.find((r) => r.id === parada.regiaoPerto) : null
+  const id = regiao?.dificuldade && nomesDaDificuldade[regiao.dificuldade] ? regiao.dificuldade : 'segura'
+  return { id, nome: nomesDaDificuldade[id] }
+}

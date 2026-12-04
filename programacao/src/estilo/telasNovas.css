@@ -1147,3 +1147,29 @@
   border: 3px solid #3b2414;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
 }
+
+/* Parte 72: a Caravana é a escolha da dificuldade: a frase em cima e o nome da dificuldade em cada parada */
+.caravana-explicacao {
+  margin: 0;
+  padding: 0.5cqw 0.8cqw;
+  color: var(--texto);
+  background: var(--painel);
+  border: 2px solid var(--borda);
+  border-radius: 6px;
+  font-size: max(1cqw, var(--letra-minima, 0px));
+}
+.caravana-dificuldade {
+  display: inline-block;
+  margin-left: 0.5em;
+  padding: 0 0.4em;
+  color: #1d140c;
+  background: var(--cor-da-dificuldade, #8be078);
+  border: 1px solid #1d140c;
+  border-radius: 3px;
+  font-size: max(0.85em, var(--letra-minima, 0px));
+  font-weight: 700;
+  white-space: nowrap;
+}
+.caravana-marca .caravana-dificuldade {
+  margin-left: 0;
+}

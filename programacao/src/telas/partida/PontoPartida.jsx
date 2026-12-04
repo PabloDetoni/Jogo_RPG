@@ -15,7 +15,7 @@ import { npcDoLugar } from '../../dados/npcs.js'
 import { viagemDaCaravana } from '../../dados/interface.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
-import { paradaLiberada, paradasComPreco, podeViajar } from '../../regras/caravana.js'
+import { dificuldadeDaParada, paradaLiberada, paradasComPreco, podeViajar } from '../../regras/caravana.js'
 import { mapaDoBioma } from '../../regras/mapaDaPartida.js'
 import { MAR, MONTANHA, AGUA } from '../../regras/terreno.js'
 import { useNoReino } from '../reino/useNoReino.js'
@@ -62,7 +62,10 @@ export default function PontoPartida() {
       )}
       <Area em={pos.paradas} className="caravana">
         <div className="caravana-mapa-e-paradas">
-          {idDoBioma && <MapaDaCaravana idDoBioma={idDoBioma} paradas={paradas} descobertas={descobertas} ouro={ouro} aoEscolher={escolher} />}
+          <p className="caravana-explicacao">
+            <strong>Escolha onde começar:</strong> quanto mais longe, mais difícil (e mais caro). Clique no lugar do mapa ou na lista.
+          </p>
+          {idDoBioma && <MapaDaCaravana bioma={mapas[idDoBioma]} idDoBioma={idDoBioma} paradas={paradas} descobertas={descobertas} ouro={ouro} aoEscolher={escolher} />}
           {paradas.length === 0 && <p>Escolha um bioma no Mapa para ver as paradas da Caravana.</p>}
           <ol className="caravana-paradas">
             {paradas.map((parada) => {
@@ -73,6 +76,7 @@ export default function PontoPartida() {
                   <span className="caravana-nome">
                     {!liberada && <Cadeado />}
                     {parada.nome}
+                    <Dificuldade bioma={mapas[idDoBioma]} parada={parada} />
                   </span>
                   <span className="caravana-perto">{parada.perto}</span>
                   {parada.preco > 0 ? <Mudanca nome="Ouro:" antes={ouro} depois={ouro - parada.preco} /> : <span className="caravana-gratis">De graça</span>}
@@ -92,6 +96,16 @@ export default function PontoPartida() {
   )
 }
 
+// O nome da dificuldade da parada, na cor dela (Parte 72: a Caravana é a escolha da dificuldade)
+function Dificuldade({ bioma, parada }) {
+  const { id, nome } = dificuldadeDaParada(bioma, parada)
+  return (
+    <span className="caravana-dificuldade" style={{ '--cor-da-dificuldade': coresDaDificuldade[id] }}>
+      {nome}
+    </span>
+  )
+}
+
 function Cadeado() {
   return (
     <svg className="cadeado" viewBox="0 0 8 9" aria-label="trancada" shapeRendering="crispEdges">
@@ -104,7 +118,7 @@ function Cadeado() {
 
 // O mapa das paradas (Parte 25): o papel da Floresta (o formato, as montanhas e o mar; as regiões já descobertas com a
 // cor da dificuldade) e uma marca em cada parada (as trancadas apagadas, com cadeado). Clicar numa liberada escolhe.
-function MapaDaCaravana({ idDoBioma, paradas, descobertas, ouro, aoEscolher }) {
+function MapaDaCaravana({ bioma, idDoBioma, paradas, descobertas, ouro, aoEscolher }) {
   const tela = useRef(null)
   const mapa = useMemo(() => mapaDoBioma(idDoBioma), [idDoBioma])
   const { largura, altura } = mapa.tamanho
@@ -147,10 +161,11 @@ function MapaDaCaravana({ idDoBioma, paradas, descobertas, ouro, aoEscolher }) {
             style={{ left: `${(p.x / largura) * 100}%`, top: `${(p.y / altura) * 100}%` }}
             disabled={!pode}
             onClick={() => aoEscolher(parada)}
-            title={`${parada.nome} · ${parada.preco > 0 ? `${parada.preco} de ouro` : 'de graça'}${liberada ? '' : ' · trancada: você ainda não esteve lá'}`}
+            title={`${parada.nome} · ${dificuldadeDaParada(bioma, parada).nome} · ${parada.preco > 0 ? `${parada.preco} de ouro` : 'de graça'}${liberada ? '' : ' · trancada: você ainda não esteve lá'}`}
           >
             <span className="caravana-marca-ponto">{liberada ? '⛺' : <Cadeado />}</span>
-            <span className="caravana-marca-preco">{parada.preco > 0 ? `${parada.preco}` : 'grátis'}</span>
+            <Dificuldade bioma={bioma} parada={parada} />
+            <span className="caravana-marca-preco">{parada.preco > 0 ? `${parada.preco} de ouro` : 'grátis'}</span>
           </button>
         )
       })}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { floresta } from '../dados/mundo/floresta.js'
 import { mundo } from '../dados/balanceamento.js'
 import { fichaDoMob } from './mobs.js'
-import { custoDaCaravana, distanciaPeloCaminho, mobsDaRegiaoDoBioma, ouroDaPartidaTipica, paradaLiberada, paradasComPreco, podeViajar, precoDaParada } from './caravana.js'
+import { custoDaCaravana, distanciaPeloCaminho, mobsDaRegiaoDoBioma, ouroDaPartidaTipica, paradaLiberada, paradasComPreco, podeViajar, precoDaParada, dificuldadeDaParada } from './caravana.js'
 
 const regioes = [
   { id: 'a', inicio: { x: 0, y: 0 } },
@@ -92,5 +92,11 @@ describe('o cocheiro só leva aonde o grupo já esteve (Parte 25)', () => {
     expect(paradaLiberada({ id: 'inicio', regiao: 'zonaSegura' }, [])).toBe(true)
     expect(paradaLiberada({ id: 'neutraDaEntrada', regiao: 'neutraDaEntrada' }, [])).toBe(false)
     expect(paradaLiberada({ id: 'neutraDaEntrada', regiao: 'neutraDaEntrada' }, ['facil', 'neutraDaEntrada'])).toBe(true)
+  })
+})
+
+describe('dificuldadeDaParada (Parte 72)', () => {
+  it('dá o nome da dificuldade de cada parada da Floresta, da mais fácil ao chefe', () => {
+    expect(floresta.caravana.map((p) => dificuldadeDaParada(floresta, p).nome)).toEqual(['Muito fácil', 'Fácil', 'Média', 'Difícil', 'Chefe'])
   })
 })

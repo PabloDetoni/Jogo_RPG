@@ -1,8 +1,8 @@
-# Jogo RPG
+# Fractum
+
+**Fractum** é um jogo de aventura feito pela equipe (Pablo, Uener e Lucas) para as disciplinas de Análise e Projeto de Sistemas e de Desenvolvimento Web 2 da UTFPR Campo Mourão. O objetivo é montar um grupo de heróis, explorar a Floresta, vencer os monstros e o chefe Ogro e voltar ao Reino mais forte. São 5 classes (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro); no Reino ficam o Mercado, a Forja, a Guilda, as Árvores de habilidade e o Salão da Glória (o ranking). O que o deixa especial: o dia e a noite (o tema claro e o escuro), a partida online com amigos, a justa para 2 jogadores, os minijogos e uma área de Administração para a equipe.
 
 **Um RPG de fantasia em pixel art, visto de cima, para jogar no navegador do computador, do celular ou do tablet (deitados).** Você monta um grupo de até 5 heróis (Guerreiro, Mago, Tanque, Sacerdote e Arqueiro), controla o Líder, explora a Floresta (o mesmo formato do mapa do mundo: do pé das montanhas até o mar, em mundo aberto, com rios, pontes e penhascos), derrota monstros e o chefe Ogro e volta ao Reino com o ouro para comprar, forjar e evoluir o grupo. No Planalto, um **duelo para 2 jogadores** no mesmo teclado ou celular.
-
-> O nome do jogo ainda vai ser escolhido pelo grupo; até lá, "Jogo RPG".
 
 **▶ Jogar agora: [jogo-rpg-six.vercel.app](https://jogo-rpg-six.vercel.app)** (computador com teclado e mouse, ou celular e tablet deitados, com o toque; dá para instalar como app)
 

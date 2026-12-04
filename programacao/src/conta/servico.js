@@ -159,7 +159,7 @@ export function criarServicoDeConta(cliente, { origem = '', endereco = null, cha
         // um cadastro que ficou pela metade atrapalha o novo
         const lista = await cliente.auth.mfa.listFactors()
         for (const fator of lista.data?.all ?? []) if (fator.status !== 'verified') await cliente.auth.mfa.unenroll({ factorId: fator.id })
-        const { data, error } = await cliente.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Jogo RPG ${Date.now()}` })
+        const { data, error } = await cliente.auth.mfa.enroll({ factorType: 'totp', friendlyName: `Fractum ${Date.now()}` })
         return error ? falhou(error) : { ok: true, fator: { id: data.id, qrCode: data.totp?.qr_code ?? null, segredo: data.totp?.secret ?? null } }
       }),
     confirmarCodigo: (idDoFator, codigo) =>
