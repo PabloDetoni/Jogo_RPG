@@ -1,7 +1,7 @@
 // Roteiro das rotas (Parte 43: as páginas da equipe em /dev). Uso: npm run testar:rotas
 // Cada pessoa num navegador escondido separado (o jogo trava uma conta por aba e uma sessão por conta):
 // 1. o convidado: /dev, /dev/painel, /dev/ideias/3, /dev/atelie/2 e /dev/equipe mostram "Página não permitida" e voltam
-//    para "/" (com replace: o Voltar não volta para a página proibida); /admin e /qualquer-coisa voltam para "/" sem aviso;
+//    para "/" (com replace: o Voltar não volta para a página proibida); /admin e /qualquer-coisa mostram "Página não encontrada" (Parte 70);
 // 2. o jogador comum (conta TesteB): o banco diz que não é da equipe, "Página não permitida";
 // 3. a equipe em "Jogar normalmente" (Lucas): "Entre como dev para abrir esta página" e volta para "/";
 // 4. a equipe no modo dev (o dono): o Reino abre /dev; as abas mudam o endereço; o Voltar do navegador; o F5 e o endereço
@@ -101,8 +101,9 @@ try {
   conferir('o Voltar do navegador depois do bloqueio não mostra a página da equipe', !(await aba.avaliar(`!!document.querySelector('.administracao, .atelie-barra')`)) && (await caminho(aba)) !== '/dev/equipe', await caminho(aba))
   for (const para of ['/admin', '/qualquer-coisa', '/dev-falso']) {
     await irRecarregando(aba, para)
-    await aba.esperar(`location.pathname === '/'`, `a volta de ${para}`, 6000)
-    conferir(`${para} não existe: volta para "/" sem aviso`, !(await textoDaPagina(aba)).includes('Página não permitida'))
+    // Parte 70 (DW2): o endereço que não existe mostra "Página não encontrada" (não redireciona sozinho)
+    await aba.esperar(`!!document.querySelector('.pagina-nao-encontrada')`, `a página 404 em ${para}`, 6000)
+    conferir(`${para} não existe: "Página não encontrada" (sem o aviso da equipe)`, (await caminho(aba)) === para && !(await textoDaPagina(aba)).includes('Página não permitida'))
   }
   await navegador.fechar()
 

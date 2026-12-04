@@ -26,6 +26,8 @@ import Reino from './reino/Reino.jsx'
 // Parte 35 (desempenho): as telas que ninguém precisa ao abrir o jogo vêm em arquivos à parte, baixados só quando a
 // tela abre (a App mostra a moldura vazia por um instante). A Administração já era assim (PortaDaAdministracao).
 // Os testes das telas usam os componentes diretos (telas.test.jsx).
+import MinhaConta from './conta/MinhaConta.jsx'
+
 export const telasCarregadasAParte = {
   fazenda: () => import('./partida/Minijogo.jsx'),
   mina: () => import('./partida/Minijogo.jsx'),
@@ -61,6 +63,7 @@ export const componentesDasTelas = {
   mochila: Mochila,
   arvores: ArvoresHabilidades,
   salaoGloria: SalaoGloria,
+  minhaConta: MinhaConta,
   administracao: Administracao,
 
   mapa: Mapa,

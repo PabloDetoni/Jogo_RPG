@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, Route, Routes, useBlocker, useLocation, useNavigate, useParams } from 'react-router'
 import { Moldura } from '../../App.jsx'
 import { useJogo } from '../../estado/contexto.js'
+import { useAutenticacao } from '../../conta/autenticacao.js'
 import { enderecoDaAba, enderecosDasAbas } from '../administracao/enderecosDasAbas.js'
 import { conferirEquipe } from './conferirEquipe.js'
 import '../../estilo/paginasDaEquipe.css'
@@ -23,8 +24,10 @@ export default function AreaDaEquipe() {
   const local = useLocation()
   const [conferencia, setConferencia] = useState({ situacao: 'conferindo' })
 
-  // a guarda: no banco, uma vez por entrada na área (e de novo se a conta mudar)
-  const idDaConta = estado.conta?.id ?? null
+  // a guarda: no banco, uma vez por entrada na área (e de novo se a conta mudar). Parte 70 (DW2): a conta logada vem do
+  // AuthContext (o usuário da sessão do Supabase); sem ele, do estado do jogo
+  const { usuario } = useAutenticacao()
+  const idDaConta = usuario?.id ?? estado.conta?.id ?? null
   useEffect(() => {
     let vivo = true
     conferirEquipe(estado).then((r) => vivo && setConferencia(r))

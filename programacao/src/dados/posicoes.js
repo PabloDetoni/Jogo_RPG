@@ -144,6 +144,12 @@ export const posicoes = {
     conteudo: { x: 50, y: 30, toque: { altura: 54 } }, // preso pelo topo (ConteudoComAbas noTopo)
     voltarAoReino: { x: 10, y: 90 },
   },
+  // Parte 70 (DW2): a área protegida (/conta)
+  minhaConta: {
+    conteudo: { x: 50, y: 48 },
+    sair: { x: 62, y: 88, principal: true },
+    voltar: { x: 10, y: 90 },
+  },
   salaoGloria: {
     abas: { x: 50, y: 25 },
     conteudo: { x: 50, y: 29.5, toque: { altura: 54 } }, // Parte 16: preso pelo topo (ConteudoComAbas noTopo), como a Guilda

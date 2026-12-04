@@ -1,16 +1,16 @@
-import { createBrowserRouter, Navigate } from 'react-router'
-import { Jogo } from '../App.jsx'
+import { createBrowserRouter } from 'react-router'
+import JogoComRotas from './JogoComRotas.jsx'
 import RotaDaEquipe from './RotaDaEquipe.jsx'
 
-// AS ROTAS (Parte 43, React Router). O jogo inteiro continua em "/": as telas dele ficam no estado do jogo, como antes.
-// As páginas da equipe são rotas de verdade, em "/dev/...", na mesma aba (o jogo trava "uma conta por aba"), com o
-// histórico do navegador (o Voltar dele funciona) e uma guarda que confere no banco (telas/equipe/AreaDaEquipe.jsx).
-// Não existe "/admin": qualquer outro endereço volta para "/" sem deixar rastro no histórico.
+// AS ROTAS (Parte 43; Parte 70, DW2). O jogo atende as rotas principais numa rota só (JogoComRotas: a tela acompanha o
+// endereço e o endereço acompanha a tela, sem recarregar; regras/rotasDoJogo.js):
+//   /  /entrar  /cadastro  /ranking (público)  /reino  /jogar  /conta (protegida)
+// As páginas da equipe ficam em "/dev/..." (a guarda confere no banco: telas/equipe/AreaDaEquipe.jsx). Qualquer outro
+// endereço mostra a "Página não encontrada" (rotas/PaginaNaoEncontrada.jsx), com o botão de voltar ao início.
 
 export const rotas = [
-  { path: '/', element: <Jogo /> },
   { path: '/dev/*', element: <RotaDaEquipe /> },
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <JogoComRotas /> },
 ]
 
 export function criarRoteador() {

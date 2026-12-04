@@ -1063,3 +1063,44 @@
   background: #fff1ee;
   color: #5c140e;
 }
+
+/* Parte 70 (DW2): a área protegida /conta e a página 404 */
+.painel-da-conta {
+  display: grid;
+  gap: 0.6em;
+  min-width: 46cqw;
+  padding: 1em 1.4em;
+  border: 2px solid var(--ouro, #c58a12);
+  border-radius: 8px;
+  background: var(--painel, #f6ecd2);
+  color: var(--texto, #2b1d12);
+}
+
+.pagina-nao-encontrada {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1em;
+  padding: 2em;
+  text-align: center;
+  color: var(--texto, #2b1d12);
+}
+
+.pagina-nao-encontrada h1 {
+  margin: 0;
+  font-size: max(3cqw, var(--letra-minima, 0px));
+}
+
+.pagina-nao-encontrada p {
+  margin: 0;
+  max-width: 52cqw;
+  font-size: max(1.4cqw, var(--letra-minima, 0px));
+}
+
+.pagina-nao-encontrada code {
+  padding: 0.1em 0.4em;
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.12);
+}

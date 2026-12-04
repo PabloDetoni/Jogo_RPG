@@ -27,6 +27,8 @@ export const telas = {
   mochila: { nome: 'Mochila', grupo: 'Reino', pai: 'reino' },
   arvores: { nome: 'Árvores de Habilidades', grupo: 'Reino', pai: 'reino' },
   salaoGloria: { nome: 'Salão da Glória', grupo: 'Reino', soConfiguracoes: true, pai: '*' },
+  // Parte 70 (DW2): a área protegida simples (/conta): o apelido, o recorde, a sessão e o Sair
+  minhaConta: { nome: 'Minha conta', grupo: 'Reino', pai: 'reino' },
   // Parte 15: só a equipe no modo dev (o código é carregado à parte)
   administracao: { nome: 'Administração', grupo: 'Reino', soConfiguracoes: true, pai: 'reino', soEquipe: true },
 

@@ -21,6 +21,7 @@ export const dicasDasTelas = {
   // é o NPC (dados/npcs.js, a apresentação); o "?" abre o "Como funciona"
   arvores: 'Distribua os pontos de atributo e aprenda habilidades de cada personagem.',
   salaoGloria: 'O ranking dos jogadores com conta, o seu histórico de partidas e as conquistas.',
+  minhaConta: 'A sua conta: o apelido do ranking, o seu recorde e a sessão. Sair fecha a sessão neste navegador.',
   mapa: 'Clique na Floresta para jogar. No Planalto: o castelo volta ao Reino; fazenda, mina e lago são minijogos; o estandarte abre a justa a dois.',
   fazenda: 'Minijogo: clique nas plantas maduras antes que murchem.',
   mina: 'Minijogo: clique 3 vezes em cada pedra para quebrar.',

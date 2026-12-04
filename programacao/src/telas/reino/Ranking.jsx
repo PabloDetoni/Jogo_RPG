@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useAutenticacao } from '../../conta/autenticacao.js'
 import { useBusca } from './useRanking.js'
 import Botao from '../../componentes/Botao.jsx'
 import IconeDePixel from '../../componentes/ui/IconeDePixel.jsx'
@@ -124,7 +125,9 @@ export function RankingDaAba({ aba, classe: classeDeFora, aoMudarClasse }) {
   const { resposta, tentarDeNovo } = useBusca(() => acoes.ranking(aba, porClasse ? classe : null), porClasse ? `${aba}:${classe}` : aba)
   const colunas = colunasDoRanking[aba]
   const formatar = colunas.formato ?? ((valor) => valor)
-  const meuApelido = estado.tipoJogador === 'conta' ? estado.conta?.apelido?.toLowerCase() : null
+  // Parte 70 (DW2): quem está logado vem do AuthContext (o destaque da linha "você"); sem o provedor (testes), do estado
+  const autenticacao = useAutenticacao()
+  const meuApelido = (autenticacao.apelido ?? (estado.tipoJogador === 'conta' ? estado.conta?.apelido : null))?.toLowerCase() ?? null
   const [buildAberta, setBuildAberta] = useState(null)
   const sobreAba = abasDoSalao.find((a) => a.id === aba)
 

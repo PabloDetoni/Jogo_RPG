@@ -1,0 +1,101 @@
+// Parte 70 (DW2, "Rotas e navegação"): as rotas principais do jogo no navegador. Uso: npm run testar:rotas:jogo
+// [-- publicado] (no site). Confere: cada endereço aberto direto (como o F5) mostra a tela dele; a URL inexistente mostra
+// "Página não encontrada" e o "Voltar ao início" volta sem recarregar; /ranking é público; /conta sem login vai para
+// /entrar; os botões do jogo trocam o endereço sem recarregar; o Voltar do navegador funciona; a partida não reinicia.
+import { abrirNavegador, ligarVite, pausa } from './ferramentasDoNavegador.mjs'
+
+const publicado = process.argv.includes('publicado')
+const vite = publicado ? null : await ligarVite(5252)
+const site = publicado ? 'https://jogo-rpg-six.vercel.app' : vite.site.replace(/\/$/, '')
+const nav = await abrirNavegador('rotas-do-jogo', 'testes-do-navegador/rotas-do-jogo')
+let falhas = 0
+let total = 0
+const conferir = (texto, ok, detalhe) => {
+  total++
+  if (!ok) falhas++
+  console.log(`  ${ok ? 'ok   ' : 'FALHOU'} ${texto}${detalhe !== undefined ? ' → ' + JSON.stringify(detalhe) : ''}`)
+}
+try {
+  const aba = await nav.novaAba('r')
+  const titulo = () => aba.avaliar(`document.querySelector('.tela .titulo')?.textContent ?? document.querySelector('h1')?.textContent ?? null`)
+  const caminho = () => aba.avaliar(`location.pathname`)
+  const marcar = () => aba.avaliar(`(window.__semRecarregar = true)`)
+  const marcado = () => aba.avaliar(`window.__semRecarregar === true`)
+  const tirarDica = () => aba.avaliar(`document.querySelectorAll('.janela .botao, .dica-da-tela .botao').forEach((b) => /Entendi/.test(b.textContent) && b.click())`)
+
+  console.log('1. Cada rota aberta direto (como o F5)')
+  await aba.abrir(`${site}/`)
+  await pausa(800)
+  conferir('/ abre a tela inicial', /Tela inicial|Jogo RPG/i.test((await titulo()) ?? '') || (await aba.avaliar(`!!document.querySelector('.tela-inicial, .nome-do-jogo')`)), await titulo())
+  await aba.abrir(`${site}/entrar`)
+  await pausa(800)
+  conferir('/entrar abre o Login', (await titulo()) === 'Login', await titulo())
+  await aba.abrir(`${site}/cadastro`)
+  await pausa(800)
+  conferir('/cadastro abre o Criar conta', (await titulo()) === 'Criar conta', await titulo())
+  await aba.abrir(`${site}/ranking`)
+  await pausa(1500)
+  conferir('/ranking abre o Salão da Glória sem login (público)', (await titulo()) === 'Salão da Glória', await titulo())
+  await aba.abrir(`${site}/conta`)
+  await pausa(1200)
+  conferir('/conta sem login vai para /entrar (área protegida)', (await caminho()) === '/entrar' && (await titulo()) === 'Login', { caminho: await caminho(), titulo: await titulo() })
+  await aba.abrir(`${site}/reino`)
+  await pausa(1200)
+  conferir('/reino sem jogador volta para a tela inicial', (await caminho()) === '/', await caminho())
+
+  console.log('2. Endereço inexistente')
+  await aba.abrir(`${site}/lugar-que-nao-existe`)
+  await pausa(800)
+  const quatro = await aba.avaliar(`document.querySelector('.pagina-nao-encontrada h1')?.textContent ?? null`)
+  conferir('/lugar-que-nao-existe mostra "Página não encontrada" e fica no endereço', quatro === 'Página não encontrada' && (await caminho()) === '/lugar-que-nao-existe', { quatro, caminho: await caminho() })
+  await aba.print('01-pagina-nao-encontrada')
+  await marcar()
+  await aba.avaliar(`[...document.querySelectorAll('.pagina-nao-encontrada a')].find((a) => /Voltar ao início/.test(a.textContent)).click()`)
+  await pausa(800)
+  conferir('"Voltar ao início" volta para / sem recarregar a página', (await caminho()) === '/' && (await marcado()), { caminho: await caminho(), semRecarregar: await marcado() })
+
+  console.log('3. Os botões do jogo trocam o endereço sem recarregar; o Voltar do navegador funciona')
+  await marcar()
+  await aba.clicar('Iniciar jogo')
+  await aba.avaliar(`(document.fullscreenElement && document.exitFullscreen(), true)`)
+  await pausa(500)
+  conferir('"Iniciar jogo" leva a /entrar sem recarregar', (await caminho()) === '/entrar' && (await marcado()), await caminho())
+  await aba.clicar('Jogar como convidado')
+  await aba.esperarTela('Narrativa inicial', 15000)
+  await aba.clicar('Continuar')
+  await aba.clicar('Guerreiro', false)
+  await aba.clicar('Escolher Guerreiro')
+  await aba.esperarTela('Reino', 15000)
+  await tirarDica()
+  conferir('o Reino fica em /reino, sem recarregar', (await caminho()) === '/reino' && (await marcado()), await caminho())
+  await aba.clicar('Jogar')
+  await aba.avaliar(`(document.fullscreenElement && document.exitFullscreen(), true)`)
+  await pausa(600)
+  conferir('o Mapa fica em /jogar', (await caminho()) === '/jogar' && (await titulo()) === 'Mapa', { caminho: await caminho(), titulo: await titulo() })
+  await aba.avaliar(`history.back()`)
+  await pausa(800)
+  conferir('o Voltar do navegador volta para o Reino', (await caminho()) === '/reino' && (await titulo()) === 'Reino' && (await marcado()), { caminho: await caminho(), titulo: await titulo() })
+  await aba.avaliar(`history.forward()`)
+  await pausa(800)
+  conferir('o Avançar do navegador vai de novo ao Mapa', (await caminho()) === '/jogar' && (await titulo()) === 'Mapa', { caminho: await caminho(), titulo: await titulo() })
+
+  console.log('4. A partida não reinicia ao trocar de rota')
+  await aba.clicar('Floresta')
+  await aba.passarPelaCaravana()
+  await aba.clicar('Começar partida')
+  await aba.esperar(`!!window.__jogoDaPartida?.scene?.getScene('arena')?.lider || !!document.querySelector('.tela-partida canvas')`, 'a partida', 40000)
+  await pausa(1500)
+  const jogoAntes = await aba.avaliar(`(window.__marcaDoJogo = window.__jogoDaPartida ?? document.querySelector('.tela-partida canvas'), true)`)
+  await aba.avaliar(`history.back()`)
+  await pausa(1000)
+  const depois = await aba.avaliar(`({ caminho: location.pathname, titulo: document.querySelector('.tela .titulo')?.textContent ?? null, mesmoJogo: window.__marcaDoJogo === (window.__jogoDaPartida ?? document.querySelector('.tela-partida canvas')), partida: !!document.querySelector('.tela-partida') })`)
+  conferir('o Voltar do navegador na partida não sai dela nem reinicia (o endereço volta para /jogar)', jogoAntes && depois.partida && depois.mesmoJogo && depois.caminho === '/jogar', depois)
+  await aba.print('02-partida-depois-do-voltar')
+  const erros = await aba.avaliar(`window.__erros ?? []`)
+  conferir('sem erros no console', erros.length === 0, erros.slice(0, 3))
+} finally {
+  await nav.fechar()
+  await vite?.fechar()
+}
+console.log(`${total - falhas} de ${total} conferências passaram.`)
+process.exit(falhas ? 1 : 0)
