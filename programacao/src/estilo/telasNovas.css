@@ -1173,3 +1173,7 @@
 .caravana-marca .caravana-dificuldade {
   margin-left: 0;
 }
+/* Parte 73: a marca do começo fica acima do ponto (a da Clareira, logo abaixo, cobria o "grátis") */
+.caravana-marca-acima {
+  translate: -50% -100%;
+}

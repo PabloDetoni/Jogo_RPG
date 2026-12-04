@@ -157,7 +157,7 @@ function MapaDaCaravana({ bioma, idDoBioma, paradas, descobertas, ouro, aoEscolh
           <button
             key={parada.id}
             type="button"
-            className={`caravana-marca${liberada ? '' : ' caravana-marca-trancada'}`}
+            className={`caravana-marca${liberada ? '' : ' caravana-marca-trancada'}${parada.id === 'inicio' ? ' caravana-marca-acima' : ''}`}
             style={{ left: `${(p.x / largura) * 100}%`, top: `${(p.y / altura) * 100}%` }}
             disabled={!pode}
             onClick={() => aoEscolher(parada)}
