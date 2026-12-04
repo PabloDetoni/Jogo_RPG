@@ -3,6 +3,7 @@ import { pintarFormasNoCanvas } from '../../componentes/ui/formasNoCanvas.js'
 import { minaDesenhada } from '../../dados/minijogos.js'
 import { pecasDoBoneco } from '../../regras/bonecos.js'
 import { rachadurasDaPedra } from '../../regras/minijogos.js'
+import { heroi, ladrilhar, peca } from './pecasDosMinijogos.js'
 
 // A Mina desenhada (Parte 11b de 11/2026), como a pesca do Lago: um canvas com a caverna, a pedra e o bonequinho em
 // blocos do Líder com a picareta. Cada clique é um golpe: a picareta desce, a pedra racha (uma rachadura por golpe) e
@@ -102,7 +103,31 @@ function pintarMina(ctx, tempo, { pedra, boneco }, mundo, parado) {
   const t = parado ? 0 : tempo / 1000
   const agora = performance.now()
   ctx.clearRect(0, 0, largura, altura)
-  // a caverna vista de cima: o chão com pedrinhas, as paredes de rocha em volta e a luz das lanternas
+  // Parte 69: com a folha de peças pronta, a mina em pixel art (o chão de pedregulho, a boca da caverna, as tochas, os
+  // trilhos e os caixotes); senão, a caverna em formas de antes
+  const emPixel = fundoDaMinaEmPixel(ctx, t, parado)
+  if (!emPixel) pintarCavernaAntiga(ctx, largura, altura, cores)
+
+  // a pedra de agora, com as rachaduras de cada golpe dado
+  const centro = naCena(pedra)
+  if (emPixel) pintarPedraEmPixel(ctx, centro, raioDaPedra, rachadurasDaPedra(pedra))
+  else pintarPedra(ctx, centro, raioDaPedra, rachadurasDaPedra(pedra), sementeDa(centro))
+
+  // o herói (ou o bonequinho) e a picareta (desce no golpe e volta)
+  const { escala } = minaDesenhada.boneco
+  const comHeroi = emPixel && heroi(ctx, boneco.classe, mundo.x, mundo.y - 4, 96, { espelhar: mundo.lado === 'esquerda', pulo: mundo.andando && !parado ? Math.abs(Math.sin(t * 14)) * 4 : 0 })
+  if (!comHeroi) {
+    const pecas = pecasDoBoneco({ cor: boneco.cor, chapeu: boneco.chapeu }, { lado: mundo.lado, fase: t * 6, andando: mundo.andando && !parado })
+    pintarFormasNoCanvas(ctx, pecas, escala, mundo.x, mundo.y)
+  }
+  const desde = agora - mundo.golpeEm
+  const descida = desde < minaDesenhada.msDoGolpe ? Math.sin((desde / minaDesenhada.msDoGolpe) * Math.PI) : 0
+  pintarPicareta(ctx, mundo, escala, descida)
+  pintarEfeitosDaMina(ctx, mundo, agora, parado)
+}
+
+// A caverna de antes (sem a folha de peças): o chão com pedrinhas, as paredes de rocha em volta e a luz das lanternas
+function pintarCavernaAntiga(ctx, largura, altura, cores) {
   ctx.fillStyle = cores.fundo
   ctx.fillRect(0, 0, largura, altura)
   ctx.fillStyle = cores.chao
@@ -135,20 +160,11 @@ function pintarMina(ctx, tempo, { pedra, boneco }, mundo, parado) {
     ctx.fillStyle = '#ffd43b'
     ctx.fillRect(lx - 6, ly - 7, 12, 14)
   }
+}
 
-  // a pedra de agora, com as rachaduras de cada golpe dado
-  const centro = naCena(pedra)
-  pintarPedra(ctx, centro, raioDaPedra, rachadurasDaPedra(pedra), sementeDa(centro))
-
-  // o bonequinho e a picareta (desce no golpe e volta)
-  const { escala } = minaDesenhada.boneco
-  const pecas = pecasDoBoneco({ cor: boneco.cor, chapeu: boneco.chapeu }, { lado: mundo.lado, fase: t * 6, andando: mundo.andando && !parado })
-  pintarFormasNoCanvas(ctx, pecas, escala, mundo.x, mundo.y)
-  const desde = agora - mundo.golpeEm
-  const descida = desde < minaDesenhada.msDoGolpe ? Math.sin((desde / minaDesenhada.msDoGolpe) * Math.PI) : 0
-  pintarPicareta(ctx, mundo, escala, descida)
-
-  // as faíscas, os pedaços da pedra quebrada e o minério pulando para o bonequinho
+// As faíscas, os pedaços da pedra quebrada e o minério pulando para o bonequinho
+function pintarEfeitosDaMina(ctx, mundo, agora, parado) {
+  const { cores } = minaDesenhada
   for (const efeito of mundo.efeitos) {
     const s = (agora - efeito.quando) / 1000
     const fracao = (agora - efeito.quando) / efeito.ate
@@ -219,7 +235,12 @@ function pintarPedra(ctx, centro, raio, rachaduras, semente) {
     [0.2, -0.45],
     [0.35, 0.1],
   ]) ctx.fillRect(centro.x + dx * raio - 3, centro.y + dy * raio - 3, 6, 6)
-  // as rachaduras: uma a cada golpe, sempre nos mesmos caminhos
+  pintarRachaduras(ctx, centro, raio, rachaduras)
+}
+
+// As rachaduras: uma a cada golpe, sempre nos mesmos caminhos
+function pintarRachaduras(ctx, centro, raio, rachaduras) {
+  const { cores } = minaDesenhada
   const caminhos = [
     [
       [-0.1, -0.85],
@@ -302,4 +323,48 @@ function pintarMinerio(ctx, x, y, tamanho) {
   ctx.fillStyle = cores.brilhoDoMinerio
   ctx.fillRect(-5, -6, 5, 4)
   ctx.restore()
+}
+
+// ---------- Parte 69: a mina em pixel art (as peças da Floresta do ChatGPT) ----------
+const chaoDaMina = ['02a-L04-C01', '02a-L04-C02', '02a-L04-C03']
+
+function fundoDaMinaEmPixel(ctx, t, parado) {
+  const { largura, altura } = minaDesenhada
+  if (!ladrilhar(ctx, chaoDaMina, 0, 0, largura, altura, 2)) return false
+  // as paredes de rocha em cima, com a boca da caverna no meio
+  ctx.fillStyle = '#2c2b31'
+  ctx.fillRect(0, 0, largura, 34)
+  for (let x = 32; x < largura; x += 64) if (Math.abs(x - largura / 2) > 110) peca(ctx, x % 128 === 32 ? '09a-L03-C02' : '09a-L03-C03', x, 74, 1)
+  peca(ctx, '16b-L01-C01', largura / 2, 132, 2)
+  // os trilhos embaixo (os dormentes de madeira e os dois trilhos de ferro)
+  const yDoTrilho = altura - 44
+  ctx.fillStyle = '#6b4423'
+  for (let x = 8; x < largura; x += 28) ctx.fillRect(x, yDoTrilho - 4, 14, 30)
+  ctx.fillStyle = '#9aa1ab'
+  ctx.fillRect(0, yDoTrilho, largura, 5)
+  ctx.fillRect(0, yDoTrilho + 17, largura, 5)
+  // os caixotes e os barris nos cantos, e as tochas (a fogueira de 3 quadros) com a luz
+  peca(ctx, '13a-L05-C01', 40, 150, 2)
+  peca(ctx, '13a-L07-C01', 92, 150, 2)
+  peca(ctx, '13a-L05-C03', largura - 44, 150, 2)
+  const quadro = parado ? 0 : Math.floor(t * 6) % 3
+  for (const x of [150, largura - 150]) {
+    const luz = ctx.createRadialGradient(x, 70, 6, x, 70, 150)
+    luz.addColorStop(0, 'rgba(255, 196, 96, 0.28)')
+    luz.addColorStop(1, 'rgba(255, 196, 96, 0)')
+    ctx.fillStyle = luz
+    ctx.fillRect(0, 0, largura, altura)
+    peca(ctx, `13a-L02-C0${quadro + 1}`, x, 92, 2)
+  }
+  return true
+}
+
+// A pedra de agora: a rocha grande em pixel, a sombra e as rachaduras de cada golpe
+function pintarPedraEmPixel(ctx, centro, raio, rachaduras) {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'
+  ctx.beginPath()
+  ctx.ellipse(centro.x, centro.y + raio * 0.8, raio, raio * 0.25, 0, 0, Math.PI * 2)
+  ctx.fill()
+  if (!peca(ctx, '09a-L03-C01', centro.x, centro.y + raio * 1.05, 1.25)) return
+  pintarRachaduras(ctx, centro, raio, rachaduras)
 }

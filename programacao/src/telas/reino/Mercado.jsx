@@ -1,4 +1,3 @@
-import Botao from '../../componentes/Botao.jsx'
 import Tela from '../../componentes/Tela.jsx'
 import BotaoDeAcao from '../../componentes/ui/BotaoDeAcao.jsx'
 import Painel from '../../componentes/ui/Painel.jsx'
@@ -9,7 +8,6 @@ import { acoes as acoesDaInterface, arteDaAcao } from '../../dados/interface.js'
 import { itemDoCatalogo } from '../../dados/itens.js'
 import { trocas } from '../../dados/mercado.js'
 import { posicoes } from '../../dados/posicoes.js'
-import { useJogo } from '../../estado/contexto.js'
 import { ofertasDoMomento, situacaoDaTroca } from '../../regras/mercado.js'
 import { quantidadeNaMochila } from '../../regras/mochila.js'
 import { Catalogo, ComprarNoBalcao, VenderNoBalcao } from './Balcao.jsx'
@@ -22,7 +20,6 @@ const pos = posicoes.mercado
 // Mercado (TASK-074, RF21, UC16; Fase 4.5): um balcão com Comprar (ofertas fixas e rotativas ★), Vender (tudo menos
 // equipamento, que é na Forja), Trocar item por item e o Catálogo. As regras ficam em regras/mercado.js.
 export default function Mercado() {
-  const { acoes } = useJogo()
   const abas = [
     { id: 'comprar', nome: 'Comprar', conteudo: <Comprar /> },
     { id: 'vender', nome: 'Vender', conteudo: <Vender /> },
@@ -33,9 +30,6 @@ export default function Mercado() {
   return (
     <Tela>
       <ComNpc lugar="mercado" pos={pos} abas={abas} />
-      <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>
-        Voltar ao Reino
-      </Botao>
     </Tela>
   )
 }

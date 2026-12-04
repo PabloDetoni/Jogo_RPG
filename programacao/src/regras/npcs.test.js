@@ -39,3 +39,17 @@ describe('NPCs do Reino (RF57, Parte 9)', () => {
     expect(npcs.mestre.menu.map((m) => m.rotulo)).toEqual(['Missões', 'Contratos'])
   })
 })
+
+describe('Parte 69: a próxima fala dos NPCs', () => {
+  it('cada NPC tem de 10 a 15 falas, e a próxima anda em ciclo', async () => {
+    const { npcs } = await import('../dados/npcs.js')
+    const { proximaFala } = await import('./npcs.js')
+    for (const npc of Object.values(npcs)) {
+      expect(npc.falas.length).toBeGreaterThanOrEqual(10)
+      expect(npc.falas.length).toBeLessThanOrEqual(15)
+      expect(proximaFala(npc, null)).toBe(0)
+      expect(proximaFala(npc, 0)).toBe(1)
+      expect(proximaFala(npc, npc.falas.length - 1)).toBe(0)
+    }
+  })
+})

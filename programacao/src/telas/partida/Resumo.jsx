@@ -10,6 +10,7 @@ import { resultados } from '../../dados/resultados.js'
 import { useJogo } from '../../estado/contexto.js'
 import { relogio } from './formato.js'
 import { useAutenticacao } from '../../conta/autenticacao.js'
+import { useToque } from '../../componentes/useToque.js'
 import { mensagemDoRecorde, partidaPendente } from '../../regras/recorde.js'
 
 const pos = posicoes.resumo
@@ -20,6 +21,7 @@ const pos = posicoes.resumo
 export default function Resumo() {
   const { estado, acoes } = useJogo()
   const autenticacao = useAutenticacao()
+  const { toque } = useToque()
   const fim = estado.ultimoResultado
   // Parte 70 (DW2): com conta, o recorde que o banco respondeu; sem conta, a pontuação pode ficar pendente (na memória,
   // no AuthContext) enquanto a pessoa entra ou cria a conta
@@ -82,20 +84,27 @@ export default function Resumo() {
             ))}
           </div>
         )}
-        {semConta && pendente && (
-          <div className="pontuacao-pendente" role="status">
-            <p>
-              {jaEsperando
-                ? `Seus ${pendente.pontuacao} pontos estão esperando: entre ou crie a conta para registrá-los.`
-                : 'Entre ou crie uma conta para colocar esta pontuação no ranking.'}
-            </p>
-            <div className="botoes-em-linha">
-              <Botao onClick={() => irRegistrar('login')}>Entrar</Botao>
-              <Botao onClick={() => irRegistrar('criarConta')}>Criar conta</Botao>
-            </div>
-          </div>
-        )}
       </Area>
+      {/* Parte 70: a pontuação de quem jogou sem conta, num lugar próprio (ao lado do resultado) */}
+      {/* no toque (a tela é baixa), só um botão entre os dois de baixo; o cadastro fica a um clique, no Login */}
+      {semConta && pendente && toque && (
+        <Botao em={pos.registrar} onClick={() => irRegistrar('login')}>
+          Entrar para o ranking
+        </Botao>
+      )}
+      {semConta && pendente && !toque && (
+        <Area em={pos.pendente} className="pontuacao-pendente">
+          <p role="status">
+            {jaEsperando
+              ? `Seus ${pendente.pontuacao} pontos estão esperando: entre ou crie a conta para registrá-los.`
+              : 'Entre ou crie uma conta para colocar esta pontuação no ranking.'}
+          </p>
+          <div className="botoes-em-linha">
+            <Botao onClick={() => irRegistrar('login')}>Entrar</Botao>
+            <Botao onClick={() => irRegistrar('criarConta')}>Criar conta</Botao>
+          </div>
+        </Area>
+      )}
       <Botao em={pos.jogarNovamente} onClick={() => acoes.irPara('mapa')}>
         Jogar novamente
       </Botao>

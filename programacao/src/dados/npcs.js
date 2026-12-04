@@ -2,8 +2,9 @@
 // PROVISÓRIO – substituir pelo do grupo: os nomes, as apresentações e as falas são um rascunho (o Uener revisa). O
 // texto fica todo aqui, para o grupo reescrever sem mexer em código.
 // - apresentacao: as partes do balão na primeira visita (o tutorial do lugar); depois, uma fala sorteada de "falas";
-// - menu: cada opção abre uma aba da tela ("aba") com a cor e o símbolo de uma ação (dados/interface.js); "Ir embora"
-//   volta ao Reino;
+// - falas (Parte 69): de 10 a 15 por NPC, no jeito dele, com dicas do jogo e da história; o "Próxima fala" passa para a
+//   seguinte, em ciclo (regras/npcs.js, proximaFala);
+// - menu: cada opção abre uma aba da tela ("aba") com a cor e o símbolo de uma ação (dados/interface.js);
 // - aparencia: o boneco em blocos do NPC (o mesmo dos personagens, regras/bonecos.js), com o detalhe do ofício.
 export const npcs = {
   comerciante: {
@@ -21,6 +22,13 @@ export const npcs = {
       'Se o preço parece alto, é porque a qualidade é alta. Quase sempre.',
       'Dizem que tem goblin na Média. Ótimo para o comércio de orelhas.',
       'Um aventureiro sem poção é um aventureiro com pressa de voltar.',
+      'Leve uma poção a mais! Na Floresta, o caminho de volta é sempre mais comprido que o de ida.',
+      'As ofertas com estrela mudam depois de algumas partidas. Quem espera demais fica olhando a vitrine!',
+      'A Igreja compra muita erva de cura comigo. Aquele Sacerdote de vocês sabe o que faz, viu?',
+      'Mochila cheia não pega mais nada do chão. Venda o que sobra aqui e volte leve!',
+      'Trocar é a arte de dar o que sobra pelo que falta. E eu sou um artista!',
+      'Teia da Aranha-Mãe? Gruda que é uma beleza. Traga, que eu dou um jeito de vender.',
+      'Ouro que fica na Floresta não volta. Ouro gasto aqui vira coisa boa. Pense nisso!',
     ],
     menu: [
       { id: 'comprar', rotulo: 'Comprar', aba: 'comprar', acao: 'comprar' },
@@ -44,6 +52,13 @@ export const npcs = {
       'Na minha época, goblin tinha medo de gente.',
       'Fabricar? Traga o material e não me apresse.',
       'Se quebrar, a culpa é sua. Se não quebrar, o mérito é meu.',
+      'Lobo anda em bando. Derrube o Alfa primeiro, ou fique conversando com os dentes deles.',
+      'Aranha. Odeio aranha. A Mãe delas cospe teia que prende até bota de ferro.',
+      'O Ogro lá do fundo quebrou três escudos meus. Três! E ainda devolveram amassados.',
+      'Goblin de acampamento tem Xamã. Derrube o Xamã antes, senão eles ficam se remendando.',
+      'Equipamento bom pede nível. Não adianta espada grande em braço fraco.',
+      'Escudo bom é o que volta inteiro. Pergunte ao seu Tanque.',
+      'Na minha época não tinha Caravana. A gente ia a pé e voltava mancando. E reclamava menos.',
     ],
     menu: [
       { id: 'equipar', rotulo: 'Equipar', aba: 'equipar', acao: 'equipar' },
@@ -68,6 +83,13 @@ export const npcs = {
       'Missão abandonada tem multa. Escolha com calma.',
       'Ouvi falar de um Ogro no fim da Floresta. Que tal?',
       'Contratei um Tanque ontem. Ele ainda está segurando a porta.',
+      'A Igreja patrocina os Sacerdotes. Quem começa com um ganha da Guilda um Guerreiro protetor.',
+      'A Floresta tem degraus: a Fácil, a Média, a Difícil e o domínio do Ogro. Respeite a ordem.',
+      'Um herói que cai não morre. O grupo pode levantá-lo, se ninguém estiver atacando por perto.',
+      'Contrato temporário dura algumas partidas. O permanente é para quem já provou o seu valor.',
+      'Honra não se compra no Mercado. Ela se conquista voltando com o grupo inteiro.',
+      'O Deserto, a Tundra e o Vulcão continuam fechados. Por ora, a Floresta já basta.',
+      'Fugir não é vergonha. Perder o grupo por orgulho, sim.',
     ],
     menu: [
       { id: 'missoes', rotulo: 'Missões', aba: 'missoes', acao: 'aceitar' },
@@ -92,6 +114,13 @@ export const npcs = {
       'Lá pro fundo é caro porque o cavalo também tem medo do Ogro.',
       'Segura firme na curva do rio!',
       'Paga no fim, que eu confio. Quase sempre.',
+      'Só paro em zona segura. Já perdi uma roda para um javali, e nunca mais!',
+      'Lugar que você ainda não viu fica trancado no meu mapa. Explore, que depois eu levo.',
+      'A Floresta vai do pé das montanhas até o mar. Eu já vi as duas pontas. De longe.',
+      'O cavalo não gosta do Brejo. Eu também não. Cheira a veneno e a coisa pior.',
+      'Se a partida der errado, não cobro nada. Sou cocheiro, não carrasco!',
+      'Dizem que o Ogro mora lá no fundo, depois da mata grossa. Eu é que não vou conferir.',
+      'A Mestra Isolda diz que grupo com Sacerdote volta mais. Eu acredito: os que voltam pagam!',
     ],
     menu: [],
     aparencia: { cor: 0x426e42, chapeu: 'chapeuDeAba', detalhe: 'bigode' },

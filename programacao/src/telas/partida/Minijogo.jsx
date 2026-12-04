@@ -48,8 +48,9 @@ export default function Minijogo() {
   const jogo = estado.tela
   const dados = dadosDosMinijogos[jogo]
 
+  // Parte 69: a tela inteira vira o cenário do minijogo (a grama, o pedregulho ou a água), não o bege de antes
   return (
-    <Tela>
+    <Tela className={`tela-minijogo tela-minijogo-${jogo}`}>
       <Area em={pos.mensagem}>{dados ? <Rodada key={jogo} jogo={jogo} dados={dados} /> : 'Minijogo desconhecido.'}</Area>
       <Botao em={pos.voltarAoMapa} onClick={() => acoes.irPara('mapa')}>
         Voltar ao Mapa
@@ -158,7 +159,7 @@ function Rodada({ jogo, dados }) {
       </p>
       <div className={`minijogo-campo minijogo-${jogo}${jogo === 'lago' ? '' : ' minijogo-desenhado'}`}>
         {/* A Fazenda desenhada (Parte 11b): o canvas embaixo e um botão (sem cor) em cima de cada canteiro */}
-        {jogo === 'fazenda' && <CenaDaFazenda canteiros={cena} inicio={inicioDaRodada} colheita={colheita} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider) }} />}
+        {jogo === 'fazenda' && <CenaDaFazenda canteiros={cena} inicio={inicioDaRodada} colheita={colheita} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider), classe: lider }} />}
         {jogo === 'fazenda' &&
           cena.map((canteiro, indice) => (
             <button
@@ -178,7 +179,7 @@ function Rodada({ jogo, dados }) {
             />
           ))}
         {/* A Mina desenhada (Parte 11b): o canvas embaixo e o botão (sem cor) em cima da pedra */}
-        {jogo === 'mina' && <CenaDaMina pedra={cena} golpe={golpe} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider) }} />}
+        {jogo === 'mina' && <CenaDaMina pedra={cena} golpe={golpe} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider), classe: lider }} />}
         {jogo === 'mina' && (
           <button
             type="button"
@@ -210,7 +211,7 @@ function Rodada({ jogo, dados }) {
               marcar(resultado.ponto)
             }}
           >
-            <CenaDaPesca estado={cena.estado} puxao={puxao} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider) }} />
+            <CenaDaPesca estado={cena.estado} puxao={puxao} boneco={{ cor: corDaClasse(lider), chapeu: chapeuDaClasse(lider), classe: lider }} />
           </button>
         )}
       </div>

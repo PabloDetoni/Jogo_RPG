@@ -568,14 +568,15 @@ describe('mochila da partida com Tab (Fase 4, TASK-047; estilo Minecraft nos aju
 })
 
 describe('os NPCs do Reino (Parte 9, RF57)', () => {
-  it('na primeira visita, o Mercado começa pela apresentação do comerciante, com o menu e o Ir embora', () => {
+  it('na primeira visita, o Mercado começa pela apresentação do comerciante, com o menu e o Voltar ao Reino', () => {
     const html = desenhar('mercado', 'convidado').replace(/<!-- -->/g, '')
     expect(html).toContain('Bartolomeu')
     expect(html).toContain('Ora, ora! Um cliente novo!')
     expect(html).toContain('Continuar (1 de 3)')
     // Parte 62: as placas desenhadas são os botões (o nome fica para o leitor de tela); o NPC já está no desenho
     for (const opcao of ['Comprar', 'Vender', 'Trocar']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
-    expect(html).toContain('Ir embora</button>')
+    expect(html).toContain('Voltar ao Reino</button>')
+    expect(html).not.toContain('Ir embora')
     expect(html).toContain('cena-ilustrada-primeira-visita')
   })
 
@@ -586,14 +587,15 @@ describe('os NPCs do Reino (Parte 9, RF57)', () => {
     expect(html).not.toContain('Continuar (')
     expect(html).toContain('O que vai ser hoje?')
     for (const opcao of ['Equipar', 'Comprar', 'Vender', 'Fabricar']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
-    expect(html).toContain('Ir embora</button>')
+    // Parte 69: o NPC conhecido tem a "Próxima fala"
+    expect(html).toContain('Próxima fala</button>')
   })
 
   it('a Guilda começa pela mestra, com Missões e Contratos', () => {
     const html = desenhar('guilda', 'convidado').replace(/<!-- -->/g, '')
     expect(html).toContain('Mestra Isolda')
     for (const opcao of ['Missões', 'Contratos']) expect(html).toContain(`<span class="so-leitor">${opcao}</span></button>`)
-    expect(html).toContain('Ir embora</button>')
+    expect(html).toContain('Voltar ao Reino</button>')
   })
 })
 

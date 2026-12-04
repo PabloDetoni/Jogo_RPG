@@ -1026,7 +1026,8 @@
   display: grid;
   gap: 0.4em;
   justify-items: center;
-  margin-top: 0.6em;
+  max-width: 28cqw;
+  font-size: max(1.05cqw, var(--letra-minima, 0px));
   padding: 0.5em 0.8em;
   border: 2px solid var(--ouro, #c58a12);
   border-radius: 6px;
@@ -1103,4 +1104,46 @@
   padding: 0.1em 0.4em;
   border-radius: 3px;
   background: rgb(0 0 0 / 0.12);
+}
+
+/* No toque, o quadro da pontuação pendente fica compacto (a tela é baixa) */
+.moldura[data-toque] .pontuacao-pendente {
+  gap: 0.2em;
+  padding: 0.25em 0.4em;
+  max-width: 30cqw;
+}
+
+/* Parte 69: os minijogos com o cenário na tela inteira (o ladrilho da folha de peças, um pouco escurecido para o campo
+   do jogo se destacar) e os textos num pergaminho, para continuarem legíveis */
+.tela-minijogo {
+  background-repeat: repeat;
+  background-size: 128px 128px;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 0 100vmax rgb(0 0 0 / 0.28);
+}
+
+.tela-minijogo-fazenda {
+  background-image: url('../assets/arte/minijogos/fundo-fazenda.png');
+}
+
+.tela-minijogo-mina {
+  background-image: url('../assets/arte/minijogos/fundo-mina.png');
+}
+
+.tela-minijogo-lago {
+  background-image: url('../assets/arte/minijogos/fundo-lago.png');
+}
+
+.tela-minijogo .minijogo > :not(.minijogo-campo) {
+  width: fit-content;
+  margin-inline: auto;
+  padding: 0.1em 0.6em;
+  border-radius: 4px;
+  background: rgb(246 236 210 / 0.94);
+  color: #2b1d12;
+}
+
+.tela-minijogo .minijogo-campo {
+  border: 3px solid #3b2414;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5);
 }

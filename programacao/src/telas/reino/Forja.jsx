@@ -13,7 +13,6 @@ import { aVendaNaForja, receitas } from '../../dados/forja.js'
 import { acoes as acoesDaInterface, arteDaInterface, espacosEmVoltaDoBoneco } from '../../dados/interface.js'
 import { itemDoCatalogo } from '../../dados/itens.js'
 import { posicoes } from '../../dados/posicoes.js'
-import { useJogo } from '../../estado/contexto.js'
 import { atributosComEquipamento, bonusDoEquipamento, podeEquipar } from '../../regras/equipamento.js'
 import { espacosDoPersonagem } from '../../regras/forja.js'
 import { comparacaoDeEquipamento, ordenarItens } from '../../regras/interface.js'
@@ -31,7 +30,6 @@ const pos = posicoes.forja
 // equipar), Comprar e Vender equipamento, Fabricar por receita (desenhada) e o Catálogo. As regras ficam em
 // regras/forja.js e regras/equipamento.js.
 export default function Forja() {
-  const { acoes } = useJogo()
   const abas = [
     { id: 'equipar', nome: 'Equipar', conteudo: <Equipar /> },
     { id: 'comprar', nome: 'Comprar', conteudo: <Comprar /> },
@@ -43,9 +41,6 @@ export default function Forja() {
   return (
     <Tela>
       <ComNpc lugar="forja" pos={pos} abas={abas} />
-      <Botao em={pos.voltarAoReino} onClick={() => acoes.irPara('reino')}>
-        Voltar ao Reino
-      </Botao>
     </Tela>
   )
 }

@@ -48,6 +48,8 @@ try {
     await pausa(1600)
     await aba.avaliar(`(() => { for (const b of document.querySelectorAll('button')) if (b.textContent.trim() === 'Entendi') b.click() })()`)
     await pausa(300)
+    // Parte 69: "rodada" começa a rodada dos minijogos (para ver o desenho da cena)
+    if (process.argv.includes('rodada') && (await aba.avaliar(`(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim().startsWith('Começar rodada')); b?.click(); return !!b })()`))) await pausa(2600)
     await aba.avaliar(`document.querySelectorAll('.painel-dev, .barra-de-teste, .painel-dev-mini').forEach((e) => (e.style.visibility = 'hidden'))`)
     const nome = `${tela}${escuro ? '-escuro' : ''}${tamanhoDoCelular ? '-celular' : ''}`
     await aba.print(nome)

@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { pesca } from '../../dados/minijogos.js'
 import { pecasDoBoneco } from '../../regras/bonecos.js'
 import { pintarFormasNoCanvas } from '../../componentes/ui/formasNoCanvas.js'
+import { heroi, ladrilhar, peca } from './pecasDosMinijogos.js'
 
 // A pesca visual do Lago (Parte 10 de 11/2026): um canvas com o bonequinho em blocos (na cor e com o chapéu da classe
 // do Líder) segurando a vara, a linha e a boia balançando na água. As regras são as de sempre (regras/minijogos.js):
@@ -40,7 +41,11 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
   const { largura, altura, nivelDaAgua, cores } = pesca
   const t = parado ? 0 : tempo / 1000
   ctx.clearRect(0, 0, largura, altura)
+  // Parte 69: com a folha de peças pronta, o lago em pixel art (a água, a margem de grama com os juncos, o píer, as árvores
+  // do outro lado e o herói); senão, as formas de antes
+  const emPixel = fundoDoLagoEmPixel(ctx, t)
   // céu, água (com as ondinhas) e a margem de grama com o bonequinho
+  if (!emPixel) {
   ctx.fillStyle = cores.ceu
   ctx.fillRect(0, 0, largura, nivelDaAgua)
   ctx.fillStyle = cores.agua
@@ -57,6 +62,7 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
   ctx.beginPath()
   ctx.roundRect(-20, pesca.margem.y, pesca.margem.largura + 20, altura - pesca.margem.y + 20, 28)
   ctx.fill()
+  }
 
   // o puxão: 0 → 1 durante pesca.msDoPuxao depois do clique
   const desde = puxao ? performance.now() - puxao.quando : Infinity
@@ -65,9 +71,12 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
 
   // o bonequinho (a mão da frente segura a vara) e a vara
   const { x: bx, y: by, escala } = pesca.boneco
-  const pecas = pecasDoBoneco({ cor: boneco.cor, chapeu: boneco.chapeu }, { lado: 'direita', fase: t * 2, andando: false })
-  pintarFormasNoCanvas(ctx, pecas, escala, bx, by)
-  const mao = { x: bx + 15 * escala, y: by + 8 * escala }
+  const comHeroi = emPixel && heroi(ctx, boneco.classe, bx, by + 6, 96)
+  if (!comHeroi) {
+    const pecas = pecasDoBoneco({ cor: boneco.cor, chapeu: boneco.chapeu }, { lado: 'direita', fase: t * 2, andando: false })
+    pintarFormasNoCanvas(ctx, pecas, escala, bx, by)
+  }
+  const mao = comHeroi ? { x: bx + 30, y: by + 14 } : { x: bx + 15 * escala, y: by + 8 * escala }
   const ponta = { x: pesca.vara.x - levanta * 30, y: pesca.vara.y - levanta * 55 }
   ctx.strokeStyle = cores.vara
   ctx.lineWidth = 5
@@ -118,6 +127,8 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
   if (fracao !== null && puxao.ponto) {
     const px = pesca.boia.x + 30 - fracao * 120
     const py = nivelDaAgua + 20 - Math.sin(fracao * Math.PI) * 120
+    if (emPixel) pintarPeixeEmPixel(ctx, px, py, -0.6 + fracao * 1.2)
+    else {
     ctx.save()
     ctx.translate(px, py)
     ctx.rotate(-0.6 + fracao * 1.2)
@@ -140,6 +151,7 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
     ctx.arc(-11, -3, 2.2, 0, Math.PI * 2)
     ctx.fill()
     ctx.restore()
+    }
   }
 
   // o aviso em cima da boia: "!" na hora de puxar, "…" quando o peixe se assustou
@@ -153,4 +165,66 @@ function pintarCena(ctx, tempo, { estado, puxao, boneco }, parado) {
     ctx.strokeText(aviso, boia.x, boia.y - 26)
     ctx.fillText(aviso, boia.x, boia.y - 26)
   }
+}
+
+// ---------- Parte 69: o lago em pixel art (as peças da Floresta do ChatGPT) ----------
+function fundoDoLagoEmPixel(ctx, t) {
+  const { largura, altura, nivelDaAgua, margem } = pesca
+  // o céu, a outra margem (uma faixa de grama com os arbustos) e a água (rasa perto, funda longe)
+  const faixa = 34
+  ctx.fillStyle = pesca.cores.ceu
+  ctx.fillRect(0, 0, largura, nivelDaAgua - faixa)
+  if (!ladrilhar(ctx, ['01a-L01-C01', '01a-L02-C01', '01a-L01-C02'], 0, nivelDaAgua - faixa, largura, faixa, 1)) return false
+  for (let x = 20; x < largura; x += 44) peca(ctx, x % 88 === 20 ? '07a-L01-C01' : '07a-L01-C03', x, nivelDaAgua - 4, 2)
+  ladrilhar(ctx, ['03a-L01-C01', '03a-L01-C02', '03a-L01-C03'], 0, nivelDaAgua, largura, 40, 2)
+  ladrilhar(ctx, ['03a-L04-C01', '03a-L04-C02', '03a-L04-C03'], 0, nivelDaAgua + 40, largura, altura - nivelDaAgua - 40, 2)
+  // as ondinhas brilhando
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.35)'
+  for (let i = 0; i < 7; i++) ctx.fillRect(Math.round(margem.largura + 30 + ((i * 97 + t * 18) % (largura - margem.largura - 40))), nivelDaAgua + 26 + i * 18, 14, 2)
+  // a margem de grama onde o herói fica, com a beira de terra
+  ladrilhar(ctx, ['01a-L01-C01', '01a-L02-C02'], 0, margem.y, margem.largura, altura - margem.y, 2)
+  ctx.fillStyle = '#6b4423'
+  ctx.fillRect(margem.largura - 4, margem.y, 6, altura - margem.y)
+  // o píer de tábuas entrando na água, com os postes
+  const pier = { x: margem.largura - 10, y: margem.y + 18, largura: 120, altura: 26 }
+  ctx.fillStyle = '#4a2e18'
+  for (const px of [pier.x + 30, pier.x + 80, pier.x + pier.largura - 8]) ctx.fillRect(px, pier.y + pier.altura - 4, 8, 34)
+  for (let x = pier.x; x < pier.x + pier.largura; x += 14) {
+    ctx.fillStyle = x % 28 === 0 ? '#9a6b3e' : '#8a5d34'
+    ctx.fillRect(x, pier.y, 12, pier.altura)
+  }
+  ctx.fillStyle = '#2b1d1a'
+  ctx.fillRect(pier.x, pier.y + pier.altura, pier.largura, 3)
+  // os juncos e as taboas na beira e na água rasa
+  for (const [x, y, nome] of [
+    [margem.largura + 140, nivelDaAgua + 34, '07e-L02-C01'],
+    [margem.largura + 175, nivelDaAgua + 30, '07e-L01-C02'],
+    [largura - 40, nivelDaAgua + 36, '07e-L02-C02'],
+    [largura - 80, nivelDaAgua + 30, '07e-L01-C01'],
+    [30, margem.y + 14, '07e-L01-C03'],
+  ])
+    peca(ctx, nome, x, y, 2)
+  return true
+}
+
+// O peixe em pixel (um desenho de 10 × 6 quadradinhos), girando no pulo
+const desenhoDoPeixe = ['..oooooo..', '.ojjjjjjoo', 'ojpjjjjjjo', 'ojjjjjjjjo', '.ojjjjjjoo', '..oooooo..']
+function pintarPeixeEmPixel(ctx, x, y, angulo) {
+  const lado = 4
+  const cores = { o: '#2b1d1a', j: '#f08c3c', p: '#2b1d1a' }
+  ctx.save()
+  ctx.translate(Math.round(x), Math.round(y))
+  ctx.rotate(angulo)
+  desenhoDoPeixe.forEach((linha, l) => {
+    ;[...linha].forEach((c, k) => {
+      if (c === '.') return
+      ctx.fillStyle = cores[c]
+      ctx.fillRect((k - 5) * lado, (l - 3) * lado, lado, lado)
+    })
+  })
+  // a cauda
+  ctx.fillStyle = '#f08c3c'
+  ctx.fillRect(5 * lado, -2 * lado, lado * 2, lado)
+  ctx.fillRect(5 * lado, lado, lado * 2, lado)
+  ctx.restore()
 }

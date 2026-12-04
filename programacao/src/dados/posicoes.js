@@ -199,8 +199,10 @@ export const posicoes = {
   },
   resumo: {
     resultado: { x: 50, y: 25 },
+    pendente: { x: 83, y: 27 }, // Parte 70: a pontuação de quem jogou sem conta (no toque, o botão "registrar")
+    registrar: { x: 50, y: 88, toque: { x: 50 } },
     detalhes: { x: 50, y: 55 },
-    jogarNovamente: { x: 38, y: 88 },
-    voltarAoReino: { x: 62, y: 88, principal: true },
+    jogarNovamente: { x: 38, y: 88, toque: { x: 18 } },
+    voltarAoReino: { x: 62, y: 88, principal: true, toque: { x: 82 } },
   },
 }

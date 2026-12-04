@@ -3,7 +3,7 @@ import Botao from '../Botao.jsx'
 import { urlDaArte } from '../../arte/indice.js'
 import { npcs } from '../../dados/npcs.js'
 import { pecasDoNpc } from '../../regras/bonecos.js'
-import { falaDaVez } from '../../regras/npcs.js'
+import { falaDaVez, proximaFala } from '../../regras/npcs.js'
 import BonecoEmBlocos from './BonecoEmBlocos.jsx'
 import BotaoDeAcao from './BotaoDeAcao.jsx'
 
@@ -13,19 +13,26 @@ const ultimas = {}
 // O NPC de um lugar do Reino (RF57, Parte 9): o boneco em blocos, o nome, o balão de fala e o menu.
 // Na primeira visita, o balão é a apresentação (com "Continuar" entre as partes); o NPC fica conhecido ao chegar à
 // última parte ou ao escolher uma opção do menu (que está sempre ali: não precisa ler tudo). Depois, uma fala sorteada.
-// aoEscolher(aba): abre a tela na aba da opção; aoConhecer(): guarda no save; aoSair(): "Ir embora".
-export default function Npc({ id, conhecido, aoConhecer, aoEscolher, aoSair }) {
+// aoEscolher(aba): abre a tela na aba da opção; aoConhecer(): guarda no save. Parte 69: "Próxima fala" em ciclo; sair é o
+// Voltar da tela (aoSair fica para quem ainda passa).
+export default function Npc({ id, conhecido, aoConhecer, aoEscolher }) {
   const npc = npcs[id]
   const [parte, setParte] = useState(0)
   // a fala sorteada da visita (uma vez, ao abrir a tela), lembrada para a próxima visita não repetir
-  const [fala] = useState(() => {
+  const [indice, setIndice] = useState(() => {
     if (!conhecido) return null
     const sorteada = falaDaVez(npc, { conhecido: true, ultima: ultimas[id] ?? null })
     ultimas[id] = sorteada.indice
-    return sorteada
+    return sorteada.indice
   })
   const pecas = useMemo(() => pecasDoNpc(npc.aparencia, { lado: 'direita', fase: 0, andando: false }), [npc])
-  const atual = conhecido && fala ? fala : falaDaVez(npc, { conhecido: false, parte })
+  const atual = indice !== null ? { apresentacao: false, texto: npc.falas[indice], parte: 0, partes: 1 } : falaDaVez(npc, { conhecido: false, parte })
+  // Parte 69: "Próxima fala" (no lugar do "Ir embora"; sair é o Voltar da tela)
+  const passarAFala = () => {
+    const proxima = proximaFala(npc, indice)
+    ultimas[id] = proxima
+    setIndice(proxima)
+  }
   const ultimaParte = atual.apresentacao && atual.parte >= atual.partes - 1
 
   function continuar() {
@@ -65,7 +72,11 @@ export default function Npc({ id, conhecido, aoConhecer, aoEscolher, aoSair }) {
               {opcao.rotulo}
             </BotaoDeAcao>
           ))}
-          <Botao onClick={aoSair}>Ir embora</Botao>
+          {(!atual.apresentacao || ultimaParte) && (
+            <Botao className="npc-proxima-fala" onClick={passarAFala}>
+              Próxima fala
+            </Botao>
+          )}
         </div>
       </div>
     </div>

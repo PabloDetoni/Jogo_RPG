@@ -856,3 +856,75 @@
 .nome-no-podio-vago {
   display: none;
 }
+
+/* ---------- Parte 69 ---------- */
+/* As seções dos lugares (Missões e Contratos na Guilda; Comprar, Vender... no Mercado e na Forja): um painel opaco de
+   pergaminho (madeira escura à noite), para o texto não sumir no cenário */
+.painel-da-secao {
+  box-sizing: border-box;
+  padding: 0.8em 1.1em;
+  border: 3px solid #6b4423;
+  border-radius: 8px;
+  background: #f6ecd2;
+  color: #2b1d12;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.moldura[data-tema='escuro'] .painel-da-secao {
+  border-color: #c58a12;
+  background: #2a1d14;
+  color: #f3e6c8;
+}
+
+/* O Mapa: os nomes dos lugares 30% menores */
+.cena-do-mapa .placa-da-area {
+  font-size: max(0.77cqw, var(--letra-minima, 0px));
+}
+
+/* O Salão: a tabela do ranking na largura toda do pergaminho, com colunas proporcionais, as linhas alternando de cor,
+   a linha "você" em destaque e os números à direita */
+.ranking-da-aba .tabela-rolavel {
+  width: 100%;
+}
+
+.ranking-da-aba .tabela {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: max(1.15cqw, var(--letra-minima, 0px));
+}
+
+.ranking-da-aba .tabela th,
+.ranking-da-aba .tabela td {
+  padding: 0.3em 0.6em;
+}
+
+.ranking-da-aba .tabela th:first-child,
+.ranking-da-aba .tabela td:first-child {
+  width: 12%;
+}
+
+.ranking-da-aba .tabela th:nth-child(n + 3),
+.ranking-da-aba .tabela td:nth-child(n + 3) {
+  width: 26%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ranking-da-aba .tabela tbody tr:nth-child(even) {
+  background: rgb(107 68 35 / 0.1);
+}
+
+.ranking-da-aba .tabela tbody tr.linha-minha {
+  background: rgb(240 176 32 / 0.35);
+  font-weight: 700;
+  outline: 2px solid #c58a12;
+}
+
+/* No toque, o painel da seção fica fino (a tela é baixa: as abas e o conteúdo não podem se encostar) */
+.moldura[data-toque] .painel-da-secao {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: none;
+}

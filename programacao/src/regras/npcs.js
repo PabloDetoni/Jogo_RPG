@@ -15,6 +15,14 @@ export function falaDaVez(npc, { conhecido, parte = 0, ultima = null }, sorteio 
   return { apresentacao: false, texto: npc.falas[indice], parte: 0, partes: 1, indice }
 }
 
+// Parte 69: a fala seguinte, em ciclo (depois da apresentação, a primeira fala; depois da última, a primeira de novo)
+export function proximaFala(npc, indice) {
+  const total = npc.falas.length
+  if (total === 0) return null
+  if (indice === null || indice === undefined) return 0
+  return (indice + 1) % total
+}
+
 // O NPC passa a ser conhecido (a apresentação não volta). Devolve o progresso novo; já conhecido, o mesmo.
 export function conhecerNpc(progresso, id) {
   const conhecidos = progresso.npcsConhecidos ?? []

@@ -128,9 +128,10 @@ const quantos = (progresso, id) => (progresso?.mochila ?? []).filter((item) => i
 const irAoReino = async () => {
   // da Caravana (Parte 7) e da escolha do tipo de partida (Parte 44), primeiro de volta ao Mapa
   if (['Caravana', 'Tipo de partida'].includes(await aba.titulo()) && (await clicar('Voltar ao Mapa'))) await pausa(200)
-  if ((await aba.titulo()) !== 'Reino') {
+  // Parte 69: dentro de uma seção do lugar, o "Voltar" leva ao lugar; de lá, o "Voltar ao Reino"
+  for (let i = 0; i < 3 && (await aba.titulo()) !== 'Reino'; i++) {
     if (await clicar('Voltar ao Reino')) await pausa(200)
-    else if (await clicar('Voltar')) await pausa(200)
+    else if (await clicar('Voltar')) await pausa(250)
   }
   await aba.esperarTela('Reino')
 }

@@ -1675,7 +1675,8 @@ body {
 .minijogo-lago {
   display: grid;
   place-items: center;
-  background: #2f6f9f;
+  /* Parte 69: o céu em cima e a água embaixo (o canvas da pesca é mais baixo que o campo) */
+  background: linear-gradient(#bfe3f2 50%, #1d5a82 50%);
 }
 
 .boia {

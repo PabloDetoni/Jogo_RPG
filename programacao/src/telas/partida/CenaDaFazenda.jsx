@@ -3,6 +3,7 @@ import { pintarFormasNoCanvas } from '../../componentes/ui/formasNoCanvas.js'
 import { fazendaDesenhada } from '../../dados/minijogos.js'
 import { pecasDoBoneco } from '../../regras/bonecos.js'
 import { etapaDoCanteiro, lugarDoCanteiro } from '../../regras/minijogos.js'
+import { heroi, ladrilhar, peca } from './pecasDosMinijogos.js'
 
 // A Fazenda desenhada (Parte 11b de 11/2026), como a pesca do Lago: um canvas com os 9 canteiros e o bonequinho em
 // blocos do Líder. Cada canteiro cresce em etapas que dá para ver (broto, planta, maduro com brilho, murcho); clicando,
@@ -75,6 +76,8 @@ function pintarFazenda(ctx, tempo, { canteiros, inicio, boneco }, mundo, parado)
   const t = parado ? 0 : tempo / 1000
   const agoraDaRodada = performance.now() - inicio
   ctx.clearRect(0, 0, largura, altura)
+  // Parte 69: com a folha de peças pronta, a horta em pixel art (a grama, a cerca, a terra arada, as plantas e o herói)
+  if (pintarHortaEmPixel(ctx, t, { canteiros, boneco }, mundo, agoraDaRodada, parado)) return
   // a grama, com tufos parados (sempre nos mesmos lugares)
   ctx.fillStyle = cores.grama
   ctx.fillRect(0, 0, largura, altura)
@@ -211,4 +214,62 @@ function folha(ctx, x, y, angulo, tamanho, cor) {
   ctx.fill()
   ctx.stroke()
   ctx.restore()
+}
+
+// ---------- Parte 69: a horta em pixel art (as peças da Floresta do ChatGPT e o herói desenhado) ----------
+const gramaDaHorta = ['01a-L01-C01', '01a-L01-C02', '01a-L02-C01', '01a-L01-C03']
+const terraArada = ['02a-L01-C01', '02a-L01-C02', '02a-L01-C03']
+const terraMurcha = ['02a-L03-C01', '02a-L03-C02']
+const etapasEmPixel = { broto: ['08b-L03-C01', 3], planta: ['08b-L02-C02', 4], maduro: ['07a-L02-C01', 2], murcho: ['08b-L01-C03', 3] }
+
+function pintarHortaEmPixel(ctx, t, { canteiros, boneco }, mundo, agoraDaRodada, parado) {
+  const { largura, altura, msDaPlanta, msDaColheita, cores } = fazendaDesenhada
+  if (!ladrilhar(ctx, gramaDaHorta, 0, 0, largura, altura, 2)) return false
+  // tufos e flores parados, a cerca em cima e um caminho de terra até a horta
+  for (const [x, y, nome] of [
+    [70, 330, '01a-L03-C01'],
+    [560, 360, '01a-L03-C02'],
+    [196, 300, '01a-L05-C01'],
+    [40, 120, '01a-L03-C03'],
+    [610, 70, '01a-L05-C02'],
+  ])
+    peca(ctx, nome, x, y, 2)
+  for (let x = 64; x < largura; x += 128) peca(ctx, '10b-L01-C01', x, 34, 2)
+  ladrilhar(ctx, ['02a-L02-C01', '02a-L02-C02'], 0, 196, 236, 40, 1)
+  // os canteiros: a terra arada com a borda escura (murcho: a terra seca)
+  ;(canteiros ?? []).forEach((canteiro, indice) => {
+    const lugar = lugarDoCanteiro(indice, fazendaDesenhada.canteiros)
+    const etapa = etapaDoCanteiro(canteiro, agoraDaRodada, msDaPlanta)
+    ladrilhar(ctx, etapa === 'murcho' ? terraMurcha : terraArada, lugar.x, lugar.y, lugar.largura, lugar.altura, 1)
+    ctx.strokeStyle = cores.contorno
+    ctx.lineWidth = 3
+    ctx.strokeRect(lugar.x + 1.5, lugar.y + 1.5, lugar.largura - 3, lugar.altura - 3)
+    const meio = { x: lugar.x + lugar.largura / 2, y: lugar.y + lugar.altura - 10 }
+    if (etapa === 'maduro') {
+      const pulso = 0.75 + Math.sin(t * 6) * 0.25
+      const brilho = ctx.createRadialGradient(meio.x, meio.y - 30, 4, meio.x, meio.y - 30, 50 * pulso)
+      brilho.addColorStop(0, cores.brilho)
+      brilho.addColorStop(1, 'rgba(255, 243, 160, 0)')
+      ctx.fillStyle = brilho
+      ctx.fillRect(lugar.x, lugar.y, lugar.largura, lugar.altura)
+    }
+    const [nome, escala] = etapasEmPixel[etapa] ?? etapasEmPixel.broto
+    if (etapa === 'murcho') ctx.globalAlpha = 0.75
+    peca(ctx, nome, meio.x, meio.y, escala)
+    ctx.globalAlpha = 1
+  })
+  // o herói (anda até o canteiro; o desenho olha para o lado em que anda)
+  heroi(ctx, boneco.classe, mundo.x, mundo.y - 6, 96, { espelhar: mundo.lado === 'esquerda', pulo: mundo.andando && !parado ? Math.abs(Math.sin(t * 14)) * 4 : 0 })
+  // as colhidas pulando do canteiro para o herói
+  const agora = performance.now()
+  mundo.pulos = mundo.pulos.filter((pulo) => agora - pulo.quando < msDaColheita)
+  for (const pulo of mundo.pulos) {
+    const fracao = parado ? 0.5 : (agora - pulo.quando) / msDaColheita
+    const de = lugarDoCanteiro(pulo.indice, fazendaDesenhada.canteiros)
+    const inicioDoPulo = { x: de.x + de.largura / 2, y: de.y + de.altura / 2 }
+    const x = inicioDoPulo.x + (pulo.ate.x - inicioDoPulo.x) * fracao
+    const y = inicioDoPulo.y + (pulo.ate.y - 18 - inicioDoPulo.y) * fracao - Math.sin(fracao * Math.PI) * 70
+    peca(ctx, '07a-L02-C01', x, y + 14, fracao < 0.6 ? 2 : 1)
+  }
+  return true
 }
