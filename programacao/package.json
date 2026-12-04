@@ -39,7 +39,6 @@
     "testar:janelas": "node scripts/testarJanelas.mjs",
     "testar:rotas": "node scripts/testarRotas.mjs",
     "testar:rede": "node scripts/testarRede.mjs",
-    "prints:propostas": "node scripts/printsDasPropostas.mjs",
     "prints:letras": "node scripts/printsDasLetras.mjs",
     "prints:rapidos": "node scripts/printsRapidos.mjs",
     "gerar:fonte": "node scripts/gerarFonteDosNumeros.mjs",
