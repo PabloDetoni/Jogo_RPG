@@ -80,11 +80,29 @@ Para cada critério: **onde está o código**, **o que mostrar no site** e **o q
 - **Falar:** "A interface é toda em React, com componentes. As props passam os dados de uma tela para as peças dela. A partida usa o
   Phaser dentro do React, porque é um jogo em tempo real. As regras de APS foram mantidas."
 
+**Local de uso:** o site inteiro: Tela inicial → Iniciar jogo → Reino → Mercado (cada tela e cada painel é um componente React).
+
 ### 2.2 Rotas e navegação (10)
 - **Código:** `src/rotas/roteador.jsx`, `rotas/JogoComRotas.jsx`, `rotas/PaginaNaoEncontrada.jsx` e `regras/rotasDoJogo.js`.
 - **As rotas:** `/` (início), `/entrar`, `/cadastro`, `/ranking`, `/reino`, `/jogar`, `/conta` (protegida) e `/dev` (equipe); `*` é a **página não encontrada**.
 - **Mostrar:** clicar e ver o endereço mudar **sem recarregar**; o **Voltar** do navegador; digitar `/castelo-secreto` → "Página não encontrada".
 - **Falar:** "Usamos o React Router. É uma SPA: troca de página sem recarregar. O ranking e o início são públicos; `/conta` exige login."
+
+**Como funciona por dentro:**
+- O roteador tem só duas rotas. `/dev/*` vai para a área da equipe; `*` (qualquer outra) vai para o jogo:
+  ```js
+  { path: '/dev/*', element: <RotaDaEquipe /> },
+  { path: '*', element: <JogoComRotas /> },
+  ```
+- Dentro do `JogoComRotas`, a lista `rotasDoJogo` (`/`, `/entrar`, `/cadastro`, `/ranking`, `/reino`, `/jogar`, `/conta`) decide se o endereço existe:
+  ```js
+  const conhecido = rotaConhecida(pathname)
+  return conhecido ? <JogoSincronizado /> : <PaginaNaoEncontrada />
+  ```
+- Cada endereço abre uma tela (`telaDaRota`: `/entrar` → `login`). Quando a tela muda, o `navigate` atualiza o endereço sem recarregar.
+- O jogo fica montado o tempo todo (uma rota só para ele), por isso trocar de endereço não reinicia a partida.
+
+**Local de uso:** digitar `/ranking`, `/conta` e `/castelo-secreto`; usar o Voltar do navegador.
 
 ### 2.3 Autenticação com Supabase (15)
 - **Código:** `src/conta/AuthContext.jsx`, `conta/servico.js` (as chamadas ao Supabase Auth) e `conta/cliente.js` (o único lugar que cria o cliente).
@@ -95,6 +113,17 @@ Para cada critério: **onde está o código**, **o que mostrar no site** e **o q
   - **/conta**, a área protegida com o **Sair**;
   - jogar **sem conta** e, no fim, o jogo pede para entrar para registrar.
 - **Falar:** "A sessão é do Supabase Auth e continua ao recarregar. Dá para jogar sem conta, mas para ir para o ranking precisa entrar."
+
+**Como funciona por dentro (`conta/AuthContext.jsx`):**
+```js
+supabase.auth.getSession().then(({ data }) => setSessao(data.session ?? null))   // ao abrir (F5)
+const { data } = supabase.auth.onAuthStateChange((_evento, nova) => setSessao(nova ?? null))  // entrar, sair, renovar
+```
+- O `getSession` lê a sessão que o Supabase guardou no navegador, e por isso o F5 continua logado.
+- O `onAuthStateChange` avisa cada mudança (login, logout ou o token renovado), e o contexto se atualiza sozinho.
+- Entrar, sair e cadastrar chamam o `servico.js`, que usa `signInWithPassword`, `signOut` e `signUp` do Supabase Auth.
+
+**Local de uso:** Iniciar jogo → Criar conta ou Entrar; F5; `/conta` → Sair.
 
 ### 2.4 Persistência e ranking (20, o que mais pesa)
 - **Banco:**
@@ -110,12 +139,44 @@ Para cada critério: **onde está o código**, **o que mostrar no site** e **o q
   - o Salão em ordem do maior para o menor.
 - **Falar:** "Nada do ranking fica no localStorage. Tudo está no Supabase. A maior pontuação é o recorde, e uma menor não substitui."
 
+**Como funciona por dentro (`conta/servico.js`):**
+```js
+registrarRecorde: (pontuacao) =>
+  tentar(async () => {
+    const { data, error } = await cliente.rpc('registrar_recorde', { p_pontuacao: Math.max(0, Math.round(Number(pontuacao) || 0)) })
+    if (error) return falhou(error)
+    return { ok: true, novoRecorde: data?.novoRecorde === true, anterior: data?.anterior ?? null, recorde: data?.recorde ?? null }
+  }),
+```
+- O `rpc` chama a função do banco `registrar_recorde`. Ela cria o recorde na primeira vez e depois só troca se a pontuação for maior.
+- O gatilho `recorde_so_sobe` roda antes de cada `update` e impede que o número desça.
+- O `servico.js` nunca lança erro: devolve `{ ok, codigo, mensagem }`, e a tela só mostra a mensagem.
+
+**Local de uso:** jogar até o Resumo ("Novo recorde!" ou "Seu recorde continua X"); `/conta`; `/ranking`; F5 ou outro navegador.
+
 ### 2.5 Proteção dos dados (10)
 - **Banco:** todas as tabelas têm **RLS** (Row Level Security). Na `recordes`, todo mundo **lê**, mas cada um só **cria e atualiza a própria linha**
   (`conta = auth.uid()`), e ninguém apaga. O save e a sessão só mudam pelas funções do banco.
 - **Código:** o site usa só a **chave publicável** (`VITE_SUPABASE_PUBLISHABLE_KEY`), **nunca** a chave de serviço. O `.env.example` não tem senha
   real, e o `.env.local` fica fora do Git.
 - **Falar:** "Mesmo que alguém mexa no navegador, o banco não deixa gravar o recorde de outra pessoa."
+
+**Como funciona por dentro (`supabase/012_recordes.sql`, linha por linha):**
+```sql
+alter table public.recordes enable row level security;          -- liga o RLS: sem política, ninguém faz nada
+create policy "recordes: leitura pública" on public.recordes
+  for select to anon, authenticated using (true);               -- todos leem (o ranking é público)
+create policy "recordes: cada um cria o seu" on public.recordes
+  for insert to authenticated with check (conta = (select auth.uid()));   -- só cria a linha com o próprio id
+create policy "recordes: cada um atualiza o seu" on public.recordes
+  for update to authenticated using (conta = (select auth.uid())) with check (conta = (select auth.uid()));
+```
+- Não há política de `delete`, então ninguém apaga um recorde.
+- O `auth.uid()` é o id de quem está logado, tirado do token pelo próprio banco. Não dá para fingir no navegador.
+- **Por que a chave publicável pode ficar no site:** ela só identifica o projeto e consegue só o que o RLS deixa. A chave secreta
+  (service_role) ignora o RLS, e por isso ela nunca entra no jogo: o `cliente.js` usa `VITE_SUPABASE_PUBLISHABLE_KEY`.
+
+**Local de uso:** mostrar o `012_recordes.sql` no GitHub e o `.env.example` (só os nomes das variáveis).
 
 ### 2.6 Context API (10)
 - **Código:** **`src/conta/AuthContext.jsx`** (a sessão, o usuário, o apelido, entrar, sair, cadastrar **e a pontuação pendente**) e
@@ -124,16 +185,46 @@ Para cada critério: **onde está o código**, **o que mostrar no site** e **o q
 - **Falar:** "A pontuação pendente fica só na memória, no contexto. Não vai para o localStorage. Se recarregar no meio, ela se perde,
   como a especificação pede."
 
+**Como funciona por dentro (`conta/AuthContext.jsx`):**
+```js
+const [pontuacaoPendente, setPontuacaoPendente] = useState(null)   // só na memória, nunca no localStorage
+// quando o login termina, a pendente vai para o banco:
+const gravada = await servico.registrarPartida(partida)
+setPontuacaoPendente(null)
+setAvisoDaPontuacao({ tipo: 'bom', texto: `Pontuação registrada! ${partida.pontuacao} pontos no ranking.` })
+```
+- O `ProvedorDeAutenticacao` envolve o app todo (`main.jsx`). Qualquer tela lê a sessão com o hook `useAutenticacao()`.
+- O Resumo do convidado chama `guardarPontuacaoPendente`. Um `useEffect` espera o login e grava sozinho.
+- Como é um `useState`, o F5 apaga a pendente, como a especificação pede.
+
+**Local de uso:** jogar como convidado → **Q** → Resumo → **Entrar** → aparece "Pontuação registrada!".
+
 ### 2.7 Formulários e validação com Zod (10)
 - **Código:** **`src/conta/esquemas.js`** (os esquemas do Zod do cadastro, do login e do e-mail), `esquemas.test.js` (os testes) e `validarFormulario.js`.
 - **Mostrar:** no cadastro, enviar vazio, um e-mail errado, uma senha curta e senhas diferentes. **A mensagem aparece embaixo de cada campo**.
 - **Falar:** "Os campos são controlados pelo React e o Zod valida antes de enviar."
+
+**Como funciona por dentro (`conta/esquemas.js`):**
+```js
+export const esquemaDoCadastro = z.object({ email, senha, confirmacao: z.string().min(1, 'Repita a senha para confirmar.'), apelido })
+  .refine((dados) => dados.senha === dados.confirmacao, { path: ['confirmacao'], message: 'As duas senhas não são iguais.' })
+
+const resultado = esquema.safeParse(dados)          // não lança erro: devolve success ou a lista de problemas
+for (const problema of resultado.error.issues) erros[problema.path[0]] = problema.message
+```
+- Cada campo tem as regras e a mensagem dele (o e-mail com `z.email`, a senha com o mínimo, o apelido com 3 a 16 letras e o `regex`).
+- O `refine` confere as duas senhas e põe o erro no campo `confirmacao`.
+- O `safeParse` não para o programa. Os erros viram `{ campo: mensagem }`, e o `Campo` mostra cada um embaixo do seu campo.
+
+**Local de uso:** Iniciar jogo → Criar conta → enviar vazio; depois um e-mail errado, uma senha curta e senhas diferentes.
 
 ### 2.8 Repositório, README e publicação (5)
 - **README.md** na raiz: a apresentação, como instalar e rodar, as **variáveis de ambiente**, **como preparar o Supabase (os SQL de 001 a 012 em ordem)**,
   o **endereço publicado** e onde está cada requisito de DW2.
 - **`.env.example`**: os nomes das variáveis, sem credenciais.
 - **Publicado na Vercel:** https://jogo-rpg-six.vercel.app
+
+**Local de uso:** o README no GitHub (a tabela "Requisitos de DW2" com a coluna "Onde usar no site" e a "Colinha da apresentação") e o site publicado.
 
 ### 2.9 Demonstração e compreensão individual (10 cada um)
 Cada um precisa saber explicar **a sua parte** e **um pedaço técnico**. Treinem estas perguntas que o professor pode fazer:
