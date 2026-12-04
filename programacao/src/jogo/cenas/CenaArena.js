@@ -272,7 +272,7 @@ export default class CenaArena extends Phaser.Scene {
       if (!ponteiro.leftButtonDown() || this.lider.caido || this.mochilaAberta) return
       // No toque (Parte 14), o dedo no mapa não ataca: o ataque é o botão dos controles de toque
       if (this.modoToque && ponteiro.wasTouch) return
-      if (this.ferramentasDeDev && this.teclaDeTeletransporte?.isDown) return // T + clique: teletransporte (só no dev ou no modo dev da equipe)
+      if (this.ferramentasDeDev && this.teleporteLigado && this.teclaDeTeletransporte?.isDown) return // T + clique: teletransporte (só no dev ou no modo dev da equipe)
       if (usaArco(this.lider)) {
         if (podePuxar(this.lider, this.agora)) {
           comecarAPuxar(this.lider, this.agora)
@@ -291,6 +291,8 @@ export default class CenaArena extends Phaser.Scene {
     this.desenhoDoArco = new DesenhoDoArco(this)
     // Super velocidade e teletransporte (RF61): só no npm run dev. Dentro do if, o import() some do jogo publicado
     this.superVelocidade = 1
+    // Parte 69: o teletransporte começa SEMPRE desligado (o botão "Teleporte" da barra de teste liga; o HUD avisa)
+    this.teleporteLigado = false
     if (this.ferramentasDeDev) {
       import('../opcoesDeDev.js').then(({ ligarOpcoesDeDev }) => {
         if (this.sys?.isActive?.() !== false) ligarOpcoesDeDev(this)
@@ -1102,6 +1104,7 @@ export default class CenaArena extends Phaser.Scene {
     }
     if (this.modoToque) this.fazerPedidosDoToque(agora, dx, dy)
     if (Phaser.Input.Keyboard.JustDown(this.teclas.esquiva)) this.esquivar(agora, dx, dy)
+    else if (this.esquivaGuardadaAte > agora && podeUsar(agora, this.ultimaEsquiva, esquiva.recargaMs)) this.esquivar(agora, dx, dy)
     if (Phaser.Input.Keyboard.JustDown(this.teclas.interagir)) this.coletar(agora)
     // Teclas 1, 2 e 3: as habilidades do Líder (TASK-046)
     ;['habilidade1', 'habilidade2', 'habilidade3'].forEach((tecla, indice) => {
@@ -1217,8 +1220,13 @@ export default class CenaArena extends Phaser.Scene {
 
   // Esquiva: avanço curto na direção do movimento (parado: na direção da mira), sem levar dano
   esquivar(agora, dx, dy) {
-    if (!podeUsar(agora, this.ultimaEsquiva, esquiva.recargaMs)) return
+    if (!podeUsar(agora, this.ultimaEsquiva, esquiva.recargaMs)) {
+      // Parte 69: pedida perto do fim da recarga, fica guardada e sai assim que der (atualizarLider)
+      if (agora - this.ultimaEsquiva >= esquiva.recargaMs - esquiva.msGuardada) this.esquivaGuardadaAte = agora + esquiva.msGuardada
+      return
+    }
     if (this.lider.presoAte > agora) return // preso na teia não esquiva (Parte 6c)
+    this.esquivaGuardadaAte = 0
     const direcao = dx || dy ? { x: dx, y: dy } : { x: Math.cos(this.anguloDaMira), y: Math.sin(this.anguloDaMira) }
     this.velocidadeDaEsquiva = velocidadeDoMovimento(direcao.x, direcao.y, esquiva.distancia / (esquiva.ms / 1000))
     this.ultimaEsquiva = agora
@@ -2339,7 +2347,8 @@ export default class CenaArena extends Phaser.Scene {
     if (comando.tipo === 'juntarTodos') this.juntarTodos()
     // Opções de desenvolvedor (RF61): o arquivo delas só carrega no npm run dev (jogo/opcoesDeDev.js)
     if (comando.tipo === 'superVelocidade') this.opcoesDeDev?.trocarSuperVelocidade(comando.multiplicador)
-    if (comando.tipo === 'teletransportar') this.opcoesDeDev?.teletransportar(comando.ponto)
+    if (comando.tipo === 'alternarTeleporte' && this.ferramentasDeDev) this.teleporteLigado = !this.teleporteLigado
+    if (comando.tipo === 'teletransportar' && this.teleporteLigado) this.opcoesDeDev?.teletransportar(comando.ponto)
     if (comando.tipo === 'recarregarHabilidades') this.recarregarHabilidades()
     if (comando.tipo === 'alternarInvencivel') this.invencivel = !this.invencivel
     // (Parte 47: na partida online, no anfitrião, derruba primeiro o herói de outro jogador, para testar o desmaio dele)
@@ -2590,6 +2599,7 @@ export default class CenaArena extends Phaser.Scene {
       online: this.rede ? this.rede.situacaoParaOHud() : null,
       invencivel: this.invencivel,
       superVelocidade: this.ferramentasDeDev ? this.superVelocidade : 1,
+      teleporte: Boolean(this.ferramentasDeDev && this.teleporteLigado),
       aliadosAjudam: this.aliadosAjudam,
       iaForcada: this.iaForcada,
       // O foco só existe na IA avançada: o HUD mostra "Foco!" quando algum aliado de pé está nela

@@ -324,9 +324,14 @@ export default function Partida() {
         mudo={estado.preferencias.mudo}
         aoMudo={comandos.mudo}
         bioma={bioma}
-        // Só no npm run dev (RF61): clicar no minimapa teletransporta o grupo
-        aoTeletransportar={ferramentas ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
+        // Só no dev e com o botão "Teleporte" ligado (RF61; Parte 69: desligado por padrão): clicar no minimapa teletransporta
+        aoTeletransportar={ferramentas && situacao?.teleporte ? (ponto) => ponte.avisar('comando', { tipo: 'teletransportar', ponto }) : undefined}
       />
+      {ferramentas && situacao?.teleporte && (
+        <p className="aviso-de-teleporte" role="status">
+          Teleporte de teste LIGADO: T + clique ou clique no minimapa leva o grupo
+        </p>
+      )}
       <AvisosDaPartida situacao={situacao} mensagens={mensagens} />
       {online && carregado && <DesmaioOnline situacao={situacao} aoAssistir={comandos.assistir} aoPararDeAssistir={comandos.pararDeAssistir} aoSair={comandos.sairComAParte} />}
       {/* Na pausa, o mapa inteiro com a névoa do que não foi descoberto (Parte 5); no toque, também pelo botão Mapa */}

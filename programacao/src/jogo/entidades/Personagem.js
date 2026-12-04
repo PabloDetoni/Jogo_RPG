@@ -174,12 +174,16 @@ export default class Personagem extends Entidade {
   // Contagem dos 30 s em cima de quem caiu e o anel da ajuda enchendo (verde com a área limpa)
   mostrarDesmaio({ segundos, fracaoDaAjuda, ajudando, limpa }) {
     const linhaDeBaixo = ajudando ? (limpa ? 'levantando...' : 'inimigos perto!') : ''
-    this.textoDoDesmaio
-      .setVisible(true)
-      .setText(linhaDeBaixo ? `${segundos}\n${linhaDeBaixo}` : String(segundos))
-      .setColor(segundos <= 10 ? '#ff8f8f' : '#ffffff')
-      .setFontSize(linhaDeBaixo ? 18 : 22)
-      .setPosition(this.x, this.y - tamanho * 0.5 - 26)
+    // Parte 69: o texto só é redesenhado quando muda (o setColor e o setFontSize redesenham e reenviam a textura sempre;
+    // a cada quadro, isso pesava no meio dos mobs)
+    const texto = linhaDeBaixo ? `${segundos}\n${linhaDeBaixo}` : String(segundos)
+    const cor = segundos <= 10 ? '#ff8f8f' : '#ffffff'
+    const chave = `${texto}|${cor}`
+    if (this.chaveDoDesmaio !== chave) {
+      this.chaveDoDesmaio = chave
+      this.textoDoDesmaio.setText(texto).setColor(cor).setFontSize(linhaDeBaixo ? 18 : 22)
+    }
+    this.textoDoDesmaio.setVisible(true).setPosition(this.x, this.y - tamanho * 0.5 - 26)
     const anel = this.anelDaAjuda
     anel.clear()
     anel.lineStyle(5, 0x1c2230, 0.35).strokeCircle(this.x, this.y, tamanho * 0.85)

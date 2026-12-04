@@ -11,12 +11,12 @@ export const marcaDasOpcoesDeDev = 'Opções de desenvolvedor: teletransporte e 
 const { raioDaFormacao } = combateDeTeste
 
 export function ligarOpcoesDeDev(cena) {
-  // "T + clique" no mapa: teletransporta para o ponto do clique (e o clique não vira ataque)
+  // "T + clique" no mapa (só com o botão "Teleporte" da barra de teste ligado, Parte 69): teletransporta para o ponto do clique (e o clique não vira ataque)
   // (o clique de ataque da cena olha cena.teclaDeTeletransporte e não ataca com o T apertado)
   const teclaT = cena.input.keyboard.addKey('T', false)
   cena.teclaDeTeletransporte = teclaT
   cena.input.on('pointerdown', (ponteiro) => {
-    if (!teclaT.isDown || !ponteiro.leftButtonDown()) return
+    if (!cena.teleporteLigado || !teclaT.isDown || !ponteiro.leftButtonDown()) return
     teletransportar(cena, { x: ponteiro.worldX, y: ponteiro.worldY })
   })
   cena.opcoesDeDev = {

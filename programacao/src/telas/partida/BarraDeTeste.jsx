@@ -66,9 +66,12 @@ function BotoesDeTeste({ ponte, situacao }) {
       <div className="grupo-de-teste">
         <BotaoDeTeste onClick={() => mandar({ tipo: 'encherGrupo' })}>Encher grupo</BotaoDeTeste>
         <BotaoDeTeste onClick={() => mandar({ tipo: 'juntarTodos' })}>Juntar todos</BotaoDeTeste>
-        {/* RF61: 1× → 3× → 6× (o grupo inteiro); T + clique no mapa ou clique no minimapa teletransportam */}
+        {/* RF61: 1× → 3× → 6× (o grupo inteiro); com o Teleporte ligado (Parte 69), T + clique ou o minimapa teletransportam */}
         <BotaoDeTeste onClick={() => mandar({ tipo: 'superVelocidade' })} selecionado={(situacao?.superVelocidade ?? 1) > 1}>
           Super velocidade: {situacao?.superVelocidade ?? 1}×
+        </BotaoDeTeste>
+        <BotaoDeTeste onClick={() => mandar({ tipo: 'alternarTeleporte' })} selecionado={Boolean(situacao?.teleporte)}>
+          Teleporte: {situacao?.teleporte ? 'ligado' : 'desligado'}
         </BotaoDeTeste>
         <BotaoDeTeste onClick={() => mandar({ tipo: 'criarInimigo', inimigo: 'mobVermelho' })}>Criar mob vermelho</BotaoDeTeste>
         <BotaoDeTeste onClick={() => mandar({ tipo: 'criarInimigo', inimigo: 'atirador' })}>Criar atirador</BotaoDeTeste>
@@ -90,7 +93,7 @@ function BotoesDeTeste({ ponte, situacao }) {
         <BotaoDeTeste onClick={() => mandar({ tipo: 'subirNivel' })}>Subir nível</BotaoDeTeste>
         <BotaoDeTeste onClick={() => mandar({ tipo: 'ganharOuro' })}>+{combateDeTeste.testes.ouroDoBotao} de ouro</BotaoDeTeste>
       </div>
-      <p className="dica-de-teclas">{teclas} · Invencível vale só para o Líder · T + clique (ou clique no minimapa) teletransporta</p>
+      <p className="dica-de-teclas">{teclas} · Invencível vale só para o Líder · com o Teleporte ligado, T + clique (ou clique no minimapa) teletransporta</p>
     </div>
   )
 }

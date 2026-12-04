@@ -681,3 +681,14 @@ html[data-toque] body {
 .como-instalar p {
   margin: 0;
 }
+
+/* Parte 69: a esquiva recebe o dedo numa área maior que o desenho (o dedo que encosta na borda também vale) */
+.toque-esquiva {
+  --tamanho: 58px;
+}
+.toque-esquiva::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+}

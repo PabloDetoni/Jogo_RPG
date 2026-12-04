@@ -26,6 +26,15 @@ export const rede = {
   folgaDoPasso: 1.6,
   pixelsDeSobra: 10,
   velocidadeMaxima: 420, // nenhum herói anda mais que isto (px/s), nem com o Tônico ligeiro
+  // Parte 69: a esquiva do convidado anda 160 px em 0,15 s, bem mais que o passo normal. O anfitrião dá um crédito de
+  // "distanciaExtra" px, gasto em até "msDaEsquiva", no máximo uma vez a cada "msEntreEsquivas" (a recarga é 0,8 s).
+  // Sem isso, cada esquiva era cortada, o herói do convidado ficava para trás no anfitrião e, passando do limite, o
+  // convidado era puxado de volta (o "teleporte enquanto anda")
+  esquivaDoConvidado: { distanciaExtra: 190, msDaEsquiva: 350, msEntreEsquivas: 700 },
+  // Parte 69: o meu herói, no convidado, só volta para onde o anfitrião diz se a diferença passar disto. O anfitrião mostra
+  // o convidado ~150 ms no passado (a interpolação) mais o atraso da rede: andando e esquivando, a diferença normal chega
+  // a uns 250 px, e o limite antigo (160) puxava o herói de volta sem motivo
+  correcaoDoProprioAcima: 480,
   // sem mensagem do convidado por este tempo, a IA volta a controlar o herói dele; do anfitrião, a partida acaba
   msSemNoticiaDoConvidado: 4000,
   msSemNoticiaDoAnfitriao: 6000,

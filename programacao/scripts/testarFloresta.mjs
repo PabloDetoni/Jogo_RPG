@@ -630,6 +630,15 @@ try {
     return { x: Math.round(p.x), y: Math.round(p.y), janela: j }
   })()`)
   const noMinimapa = await aba.avaliar(`(() => { const r = document.querySelector('.minimapa').getBoundingClientRect(), j = ${JSON.stringify(alvoDoDev.janela)}; return { x: r.left + r.width * (${alvoDoDev.x} - j.x) / j.largura, y: r.top + r.height * (${alvoDoDev.y} - j.y) / j.altura } })()`)
+  // Parte 69: com o Teleporte desligado (o padrão), clicar no minimapa só olha, não move ninguém
+  const antesDoClique = await cena(`({ x: c.lider.x, y: c.lider.y, ligado: c.teleporteLigado })`)
+  await aba.clicarNaTela(noMinimapa.x, noMinimapa.y)
+  await pausa(400)
+  const semTeleporte = await cena(`({ andou: Math.round(Math.hypot(c.lider.x - ${antesDoClique.x}, c.lider.y - ${antesDoClique.y})) })`)
+  conferir('Teleporte desligado por padrão: clicar no minimapa não move ninguém e não há aviso', antesDoClique.ligado === false && semTeleporte.andou < 40 && !(await aba.avaliar(`!!document.querySelector('.aviso-de-teleporte')`)), { ...antesDoClique, ...semTeleporte })
+  await aba.clicar('Teleporte: desligado', false)
+  await pausa(300)
+  conferir('Teleporte ligado pelo botão: o aviso aparece na tela', await aba.avaliar(`/LIGADO/.test(document.querySelector('.aviso-de-teleporte')?.textContent ?? '')`))
   await aba.clicarNaTela(noMinimapa.x, noMinimapa.y)
   await pausa(400)
   const depoisDoMinimapa = await cena(`(() => {
@@ -655,6 +664,8 @@ try {
   await pausa(300)
   const depoisDoT = await cena(`({ dx: Math.round(c.lider.x - ${antesDoT.x}), vezes: c.teletransportes ?? 0, puxando: !!c.lider.puxando })`)
   conferir('T + clique: o grupo vai para o ponto clicado e o clique não vira ataque', depoisDoT.vezes === antesDoT.vezes + 1 && Math.abs(depoisDoT.dx - 320) < 120 && !depoisDoT.puxando, depoisDoT)
+  await aba.clicar('Teleporte: ligado', false)
+  await pausa(300)
   // Volta ao Reino com Q (num lugar sem mobs, fora de combate; a contagem é adiantada)
   await colocarLider(Z.zonaSegura.x, Z.zonaSegura.y)
   await cena(`(c.inimigos.filter((i) => i.perseguindo || Math.hypot(i.x - ${Z.zonaSegura.x}, i.y - ${Z.zonaSegura.y}) < 1500).forEach((i) => c.matarInimigo(i)), c.ultimoDano = -999999, true)`)

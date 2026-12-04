@@ -560,7 +560,9 @@ export const combateDeTeste = {
   // Líder e aliados. Imunidade: tempo sem levar dano depois de apanhar (RF36)
   personagem: { tamanho: 40, velocidade: 220, msDeImunidade: 500, msDeEmpurrao: 150 },
   // Esquiva (Espaço): avanço curto, sem gastar mana e sem levar dano durante o avanço
-  esquiva: { distancia: 160, ms: 150, recargaMs: 800 },
+  // msGuardada (Parte 69): a esquiva pedida um pouco antes do fim da recarga (no toque, o dedo é impaciente) sai assim que
+  // ela fica pronta, em vez de ser perdida
+  esquiva: { distancia: 160, ms: 150, recargaMs: 800, msGuardada: 300 },
   // Desmaio e resgate (TASK-044). Os 30 s, os 5 s e os 10% da vida vêm de dados/regras.js (RF43).
   // Área limpa (aprovada pelo Pablo em 06/10): nenhum inimigo vivo a menos de raioDaAreaLimpa de quem caiu.
   // Ajuda: alguém de pé, parado (sem tentar andar), a até raioDaAjuda de quem caiu. Sem tecla.

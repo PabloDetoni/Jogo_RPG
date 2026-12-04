@@ -240,14 +240,25 @@ export function lugarNaTrilha(trilha, agora, config = padrao) {
 // anterior e novo: { x, y, t (quando chegou) }. Passou do que o herói consegue andar naquele tempo (com folga): o
 // passo é cortado no máximo (velocidade de trapaça ou teletransporte não passam).
 export function passoPlausivel(anterior, novo, velocidade, config = padrao) {
-  if (!anterior) return { ok: true, x: novo.x, y: novo.y }
+  if (!anterior) return { ok: true, x: novo.x, y: novo.y, credito: null }
   const ms = Math.max(novo.t - anterior.t, config.msEntreComandos)
-  const maximo = (Math.min(config.velocidadeMaxima, velocidade * config.folgaDoPasso) * ms) / 1000 + config.pixelsDeSobra
+  let maximo = (Math.min(config.velocidadeMaxima, velocidade * config.folgaDoPasso) * ms) / 1000 + config.pixelsDeSobra
   const dx = novo.x - anterior.x
   const dy = novo.y - anterior.y
   const distancia = Math.hypot(dx, dy)
-  if (distancia <= maximo) return { ok: true, x: novo.x, y: novo.y }
-  return { ok: false, x: anterior.x + (dx / distancia) * maximo, y: anterior.y + (dy / distancia) * maximo }
+  let credito = anterior.credito ?? null
+  // Parte 69: a esquiva (um crédito de distância, gasto em até msDaEsquiva, uma vez a cada msEntreEsquivas)
+  const esquiva = config.esquivaDoConvidado
+  if (esquiva && distancia > maximo) {
+    if (!credito || novo.t - credito.desde >= esquiva.msEntreEsquivas) credito = { desde: novo.t, resta: esquiva.distanciaExtra }
+    if (novo.t - credito.desde <= esquiva.msDaEsquiva && credito.resta > 0) {
+      const extra = Math.min(credito.resta, distancia - maximo)
+      credito = { ...credito, resta: credito.resta - extra }
+      maximo += extra
+    }
+  }
+  if (distancia <= maximo) return { ok: true, x: novo.x, y: novo.y, credito }
+  return { ok: false, x: anterior.x + (dx / distancia) * maximo, y: anterior.y + (dy / distancia) * maximo, credito }
 }
 
 // ---------- Mandar só quando vale a pena (o plano grátis do Realtime conta as mensagens) ----------

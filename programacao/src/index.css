@@ -3642,3 +3642,21 @@ button.slot:hover {
   color: #fff;
   font-size: max(1.4cqw, var(--letra-minima, 0px));
 }
+
+/* Parte 69: o aviso de que o teletransporte de teste está ligado (só no dev ou no modo dev da equipe) */
+.aviso-de-teleporte {
+  position: absolute;
+  top: 3.6cqw;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 12;
+  margin: 0;
+  padding: 0.2em 0.7em;
+  border: 2px solid #ff8a7a;
+  border-radius: 4px;
+  background: #5a1410;
+  color: #fff3ee;
+  font-size: max(0.85cqw, var(--letra-minima, 0px));
+  pointer-events: none;
+  white-space: nowrap;
+}

@@ -129,14 +129,34 @@ describe('a trilha da interpolação: os outros andam suave', () => {
 describe('o passo do convidado: o anfitrião confere', () => {
   it('o passo normal passa; o rápido demais é cortado no máximo', () => {
     expect(passoPlausivel(null, { x: 5, y: 5, t: 0 }, 150).ok).toBe(true)
-    expect(passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 10, y: 0, t: 66 }, 150)).toEqual({ ok: true, x: 10, y: 0 })
+    expect(passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 10, y: 0, t: 66 }, 150)).toMatchObject({ ok: true, x: 10, y: 0 })
     const teletransporte = passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 900, y: 0, t: 66 }, 150)
     expect(teletransporte.ok).toBe(false)
-    expect(teletransporte.x).toBeCloseTo((150 * rede.folgaDoPasso * Math.max(66, rede.msEntreComandos)) / 1000 + rede.pixelsDeSobra)
+    // o máximo do passo mais o crédito de uma esquiva (Parte 69)
+    expect(teletransporte.x).toBeCloseTo((150 * rede.folgaDoPasso * Math.max(66, rede.msEntreComandos)) / 1000 + rede.pixelsDeSobra + rede.esquivaDoConvidado.distanciaExtra)
   })
   it('a velocidade de trapaça não passa do teto, mesmo com o herói dizendo que é rápido', () => {
     const r = passoPlausivel({ x: 0, y: 0, t: 0 }, { x: 5000, y: 0, t: 1000 }, 99999)
-    expect(r.x).toBeCloseTo(rede.velocidadeMaxima + rede.pixelsDeSobra)
+    expect(r.x).toBeCloseTo(rede.velocidadeMaxima + rede.pixelsDeSobra + rede.esquivaDoConvidado.distanciaExtra)
+  })
+  it('Parte 69: a esquiva do convidado passa inteira (em 2 mensagens), mas só uma a cada recarga', () => {
+    // andando a 150 px/s, a 100 ms por mensagem; a esquiva de 160 px em 150 ms cai entre duas mensagens
+    let passo = { x: 0, y: 0, t: 0, credito: null }
+    const andar = (x, t) => {
+      const r = passoPlausivel(passo, { x, y: 0, t }, 150)
+      passo = { x: r.x, y: r.y, t, credito: r.credito }
+      return r
+    }
+    expect(andar(15, 100).ok).toBe(true)
+    expect(andar(15 + 15 + 107, 200).ok).toBe(true) // o começo da esquiva
+    expect(andar(137 + 53 + 15, 300).ok).toBe(true) // o resto dela
+    expect(passo.x).toBe(205)
+    // outra esquiva logo em seguida (antes da recarga): cortada
+    const r = andar(205 + 160, 400)
+    expect(r.ok).toBe(false)
+    // depois da recarga, a esquiva passa de novo
+    passo = { ...passo, x: 205, t: 1100 }
+    expect(andar(205 + 170, 1200).ok).toBe(true)
   })
 })
 

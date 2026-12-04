@@ -72,7 +72,7 @@ export function ligarRedeNaCena(cena) {
         if (!membro || donos.get(m.i) !== m.de || membro.caido) return
         const passo = passoPlausivel(ultimoPasso.get(m.i), { x: m.x, y: m.y, t: agora }, membro.velocidade ?? 150)
         if (!passo.ok) contagem.cortados++
-        ultimoPasso.set(m.i, { x: passo.x, y: passo.y, t: agora })
+        ultimoPasso.set(m.i, { x: passo.x, y: passo.y, t: agora, credito: passo.credito })
         guardar(`h${m.i}`, { t: agora, x: passo.x, y: passo.y, mira: m.mira, andando: m.andando })
       } else if (m.tipo === 'acao') {
         // só o dono mexe no herói dele; a cena confere a recarga, a mana e o alcance (o impossível não acontece)
@@ -111,8 +111,9 @@ export function ligarRedeNaCena(cena) {
       if (h.caido && !membro.caido) cena.desmaiar(membro)
       else if (!h.caido && membro.caido) cena.levantar(membro, { vida: membro.vida })
       if (membro === cena.lider) {
-        // o anfitrião viu o meu herói muito longe (cortou um passo): volto para onde ele diz
-        if (Math.hypot(h.x - membro.x, h.y - membro.y) > config.teletransporteAcima) membro.colocarEm(h.x, h.y)
+        // o anfitrião viu o meu herói muito longe (cortou passos): volto para onde ele diz. Parte 69: o limite é bem
+        // maior que o dos outros (correcaoDoProprioAcima), porque o anfitrião me mostra no passado (a interpolação)
+        if (Math.hypot(h.x - membro.x, h.y - membro.y) > config.correcaoDoProprioAcima) membro.colocarEm(h.x, h.y)
       } else guardar(`h${h.i}`, { t: agora, x: h.x, y: h.y, mira: h.mira, andando: h.andando })
     }
     for (const o of m.o) {
