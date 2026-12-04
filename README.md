@@ -132,19 +132,40 @@ O passo a passo com imagens está em [documentacao/Supabase_passo_a_passo.md](do
 
 ## Requisitos de DW2: onde está cada um
 
-| Requisito | Onde está |
-|---|---|
-| React e componentes | Telas em [programacao/src/telas/](programacao/src/telas/), componentes comuns em [programacao/src/componentes/](programacao/src/componentes/); a partida em Phaser fica em [programacao/src/jogo/](programacao/src/jogo/) |
-| Rotas (React Router) | [rotas/roteador.jsx](programacao/src/rotas/roteador.jsx) e [rotas/JogoComRotas.jsx](programacao/src/rotas/JogoComRotas.jsx); a regra de cada endereço em [regras/rotasDoJogo.js](programacao/src/regras/rotasDoJogo.js): `/`, `/entrar`, `/cadastro`, `/ranking` (público), `/reino`, `/jogar`, `/conta` (protegida) e `/dev` (a Administração) |
-| Página de não encontrado | [rotas/PaginaNaoEncontrada.jsx](programacao/src/rotas/PaginaNaoEncontrada.jsx) (qualquer outro endereço) |
-| Cadastro, login e logout (Supabase Auth) | [telas/acesso/CriarConta.jsx](programacao/src/telas/acesso/CriarConta.jsx), [Login.jsx](programacao/src/telas/acesso/Login.jsx), o Sair em [/conta](programacao/src/telas/conta/MinhaConta.jsx) e nas Configurações; o fluxo em [conta/fluxo.js](programacao/src/conta/fluxo.js) |
-| Context API (sessão e pontuação pendente) | [conta/AuthContext.jsx](programacao/src/conta/AuthContext.jsx) e o hook em [conta/autenticacao.js](programacao/src/conta/autenticacao.js); usados no Resumo, no Salão, em `/conta` e na Administração |
-| Pontuação pendente (só na memória) | O Resumo do convidado ([telas/partida/Resumo.jsx](programacao/src/telas/partida/Resumo.jsx)) guarda no AuthContext; ao entrar, ela é registrada |
-| Formulários com Zod | Os esquemas em [conta/esquemas.js](programacao/src/conta/esquemas.js) (com testes); a mensagem embaixo de cada campo em [componentes/Campo.jsx](programacao/src/componentes/Campo.jsx) |
-| Módulo de serviço (todas as chamadas ao Supabase) | [conta/servico.js](programacao/src/conta/servico.js) (o cliente nasce só em [conta/cliente.js](programacao/src/conta/cliente.js)) |
-| Recorde e ranking no banco | [supabase/012_recordes.sql](programacao/supabase/012_recordes.sql) e a regra pura [regras/recorde.js](programacao/src/regras/recorde.js) (com testes) |
-| Políticas RLS | Em cada arquivo de [programacao/supabase/](programacao/supabase/); os recordes: leitura pública, gravação só da própria linha, sem delete e um gatilho que não deixa o recorde descer |
-| Roteiro da demonstração | [documentacao/roteiro-da-demonstracao-dw2.md](documentacao/roteiro-da-demonstracao-dw2.md) |
+| Requisito | Onde está | Onde usar no site |
+|---|---|---|
+| React e componentes | Telas em [programacao/src/telas/](programacao/src/telas/), componentes comuns em [programacao/src/componentes/](programacao/src/componentes/); a partida em Phaser fica em [programacao/src/jogo/](programacao/src/jogo/) | Todo o site: cada tela é um componente (Tela inicial → Iniciar jogo → Reino → Mercado) |
+| Rotas (React Router) | [rotas/roteador.jsx](programacao/src/rotas/roteador.jsx) e [rotas/JogoComRotas.jsx](programacao/src/rotas/JogoComRotas.jsx); a regra de cada endereço em [regras/rotasDoJogo.js](programacao/src/regras/rotasDoJogo.js): `/`, `/entrar`, `/cadastro`, `/ranking` (público), `/reino`, `/jogar`, `/conta` (protegida) e `/dev` (a Administração) | Clicar e ver o endereço mudar sem recarregar; digitar `/ranking`, `/conta` e `/reino`; o Voltar do navegador |
+| Página de não encontrado | [rotas/PaginaNaoEncontrada.jsx](programacao/src/rotas/PaginaNaoEncontrada.jsx) (qualquer outro endereço) | Digitar `/castelo-secreto` → "Página não encontrada" com o botão para o início |
+| Cadastro, login e logout (Supabase Auth) | [telas/acesso/CriarConta.jsx](programacao/src/telas/acesso/CriarConta.jsx), [Login.jsx](programacao/src/telas/acesso/Login.jsx), o Sair em [/conta](programacao/src/telas/conta/MinhaConta.jsx) e nas Configurações; o fluxo em [conta/fluxo.js](programacao/src/conta/fluxo.js) | Iniciar jogo → Criar conta / Entrar; F5 continua logado; `/conta` → Sair |
+| Context API (sessão e pontuação pendente) | [conta/AuthContext.jsx](programacao/src/conta/AuthContext.jsx) e o hook em [conta/autenticacao.js](programacao/src/conta/autenticacao.js); usados no Resumo, no Salão, em `/conta` e na Administração | `/conta` mostra o apelido e o recorde da sessão; o aviso "Pontuação registrada!" depois do login |
+| Pontuação pendente (só na memória) | O Resumo do convidado ([telas/partida/Resumo.jsx](programacao/src/telas/partida/Resumo.jsx)) guarda no AuthContext; ao entrar, ela é registrada | Jogar como convidado → **Q** (voltar) → Resumo → **Entrar** → depois do login, "Pontuação registrada!" |
+| Formulários com Zod | Os esquemas em [conta/esquemas.js](programacao/src/conta/esquemas.js) (com testes); a mensagem embaixo de cada campo em [componentes/Campo.jsx](programacao/src/componentes/Campo.jsx) | Iniciar jogo → Criar conta → enviar vazio (ou e-mail errado, senha curta, senhas diferentes): a mensagem embaixo de cada campo |
+| Módulo de serviço (todas as chamadas ao Supabase) | [conta/servico.js](programacao/src/conta/servico.js) (o cliente nasce só em [conta/cliente.js](programacao/src/conta/cliente.js)) | Mostrar o arquivo `servico.js` no GitHub (nenhuma tela chama o Supabase direto) |
+| Recorde e ranking no banco | [supabase/012_recordes.sql](programacao/supabase/012_recordes.sql) e a regra pura [regras/recorde.js](programacao/src/regras/recorde.js) (com testes) | `/conta` (o recorde); Resumo: "Novo recorde!" ou "Seu recorde continua X"; `/ranking` em ordem; F5 ou outro navegador mantém |
+| Políticas RLS | Em cada arquivo de [programacao/supabase/](programacao/supabase/); os recordes: leitura pública, gravação só da própria linha, sem delete e um gatilho que não deixa o recorde descer | O arquivo `012_recordes.sql` no GitHub (as `create policy`); a tela Table Editor → recordes no Supabase |
+| Roteiro da demonstração | [documentacao/roteiro-da-demonstracao-dw2.md](documentacao/roteiro-da-demonstracao-dw2.md) | Seguir o arquivo, passo a passo |
+
+## Colinha da apresentação
+
+Site: https://jogo-rpg-six.vercel.app · cada linha diz **onde mostrar**.
+
+**APS**
+- Tela inicial (nome, como jogar, iniciar, ranking): `/`, a fogueira.
+- Gameplay, pontuação e estados: Iniciar jogo → Jogar → Floresta → Caravana → Começar partida; o HUD; **Esc** pausa; o Resumo mostra Vitória ou Derrota.
+- Reiniciar sem recarregar: Resumo → **Jogar novamente**.
+- Dificuldade (extra): a **Caravana** ("Escolha onde começar": Muito fácil, Fácil, Média, Difícil, Chefe).
+- Som com mudo, conquistas, tema claro/escuro, multiplayer local (extras): botão **Som**; Salão da Glória → Conquistas; Configurações → Tema; Mapa → arena → **Justa**.
+- Celular: abrir o site no celular deitado (joystick e botões de toque).
+- Casos de uso (include/extend), protótipos e histórias: `documentacao/diagramas/`, `documentacao/prototipos/`, o Trello.
+
+**DW2**
+- Rotas e 404: digitar `/ranking`, `/conta` e `/castelo-secreto`.
+- Auth: Criar conta / Entrar; F5 continua logado; `/conta` → Sair.
+- Zod: Iniciar jogo → Criar conta → enviar vazio.
+- Context e pontuação pendente: convidado → **Q** → Resumo → Entrar → "Pontuação registrada!".
+- Recorde e ranking: `/conta` e o Resumo ("Novo recorde!" / "Seu recorde continua"); `/ranking`.
+- RLS e chave publicável: `programacao/supabase/012_recordes.sql` e o `.env.example` (sem a chave secreta).
 
 ## Testes
 
