@@ -13,10 +13,38 @@ import Duelo from './partida/Duelo.jsx'
 import Justa from './partida/Justa.jsx'
 import PartidaOnline from './partida/PartidaOnline.jsx'
 import SalaoGloria from './reino/SalaoGloria.jsx'
-import { MochilaDaPartida } from './partida/Preparacao.jsx'
+import PreparacaoDireta, { MochilaDaPartida } from './partida/Preparacao.jsx'
+import GuildaDireta from './reino/Guilda.jsx'
+import MochilaDireta from './reino/Mochila.jsx'
+import ArvoresDiretas from './reino/ArvoresHabilidades.jsx'
+import MinhaContaDireta from './conta/MinhaConta.jsx'
+import TipoDePartidaDireto from './partida/TipoDePartida.jsx'
+import PontoPartidaDireto from './partida/PontoPartida.jsx'
+import CutsceneDireta from './partida/CutsceneDerrota.jsx'
 
 // Parte 35: no jogo, estas telas são carregadas à parte (lazy); aqui, os componentes diretos, para desenhar na hora
-const componentesDasTelas = { ...telasDoJogo, fazenda: Minijogo, mina: Minijogo, lago: Minijogo, duelo: Duelo, justa: Justa, partidaOnline: PartidaOnline, salaoGloria: SalaoGloria }
+// (Parte 69: também as de conta, os lugares do Reino, a preparação e o fim da partida)
+const componentesDasTelas = {
+  ...telasDoJogo,
+  fazenda: Minijogo,
+  mina: Minijogo,
+  lago: Minijogo,
+  duelo: Duelo,
+  justa: Justa,
+  partidaOnline: PartidaOnline,
+  salaoGloria: SalaoGloria,
+  guilda: GuildaDireta,
+  mercado: MercadoDireto,
+  forja: ForjaDireta,
+  mochila: MochilaDireta,
+  arvores: ArvoresDiretas,
+  minhaConta: MinhaContaDireta,
+  tipoDePartida: TipoDePartidaDireto,
+  pontoPartida: PontoPartidaDireto,
+  preparacao: PreparacaoDireta,
+  cutsceneDerrota: CutsceneDireta,
+  resumo: Resumo,
+}
 import HudDaPartida, { AvisosDaPartida } from './partida/HudDaPartida.jsx'
 import Resumo from './partida/Resumo.jsx'
 import ArvoreDeHabilidades from './reino/ArvoreDeHabilidades.jsx'
@@ -30,8 +58,8 @@ import { descreverMissao } from '../dados/missoes.js'
 import { paradasComPreco } from '../regras/caravana.js'
 import { floresta } from '../dados/mundo/floresta.js'
 import { ContratosPermanentes, ContratosTemporarios } from './reino/Contratos.jsx'
-import { Comprar as ComprarNoMercado } from './reino/Mercado.jsx'
-import { Equipar } from './reino/Forja.jsx'
+import MercadoDireto, { Comprar as ComprarNoMercado } from './reino/Mercado.jsx'
+import ForjaDireta, { Equipar } from './reino/Forja.jsx'
 import { MissoesDaGuilda } from './reino/Missoes.jsx'
 import Administracao from './administracao/Administracao.jsx'
 

@@ -14,7 +14,7 @@ import { ProvedorDeAutenticacao } from './conta/AuthContext.jsx'
 import { useAutenticacao } from './conta/autenticacao.js'
 import { componentesDasJanelas } from './janelas/index.js'
 import { arteDaInterfaceNaRaiz } from './componentes/ui/arteDaInterface.js'
-import { componentesDasTelas } from './telas/index.js'
+import { componentesDasTelas, preCarregarTelas } from './telas/index.js'
 import { musicaDaTela } from './regras/som.js'
 import { marcarModoDev } from './rotas/navegar.js'
 
@@ -62,6 +62,11 @@ export function Jogo() {
   // Som (Fase 4, TASK-105): o áudio espera o primeiro clique; Música, Som e o mudo seguem as Configurações; a música
   // muda com a tela (na partida, a Partida pede a do combate e a do chefe; no Resumo, a fanfarra pelo resultado)
   useEffect(() => prepararAudio(), [])
+  // Parte 69 (mais leve): as telas à parte baixam em segundo plano logo depois da primeira tela
+  useEffect(() => {
+    const relogio = setTimeout(preCarregarTelas, 1200)
+    return () => clearTimeout(relogio)
+  }, [])
   useEffect(() => aplicarPreferencias(estado.preferencias), [estado.preferencias])
   useEffect(() => tocarMusica(musicaDaTela(estado.tela, { resultado: estado.ultimoResultado?.resultado })), [estado.tela]) // eslint-disable-line react-hooks/exhaustive-deps
   // As imagens das telas ilustradas chegam antes de a tela abrir (componentes/cenario/preCarregar.js)

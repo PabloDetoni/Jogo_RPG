@@ -8,7 +8,7 @@ import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
 import { mensagemDoErro } from '../../regras/contas.js'
-import { esquemaDoLogin, validar } from '../../conta/esquemas.js'
+import { validarFormulario } from '../../conta/validarFormulario.js'
 
 const pos = posicoes.login
 
@@ -28,8 +28,8 @@ export default function Login() {
   }
   const [erros, setErros] = useState({}) // Parte 70: as mensagens do Zod, campo a campo
   // Parte 70: valida com o Zod antes de enviar
-  const entrar = () => {
-    const validacao = validar(esquemaDoLogin, { email, senha })
+  const entrar = async () => {
+    const validacao = await validarFormulario('login', { email, senha })
     setErros(validacao.erros)
     if (!validacao.ok) return
     return pedir(async () => depoisDeEntrar(await acoes.entrar({ email: validacao.dados.email, senha })))

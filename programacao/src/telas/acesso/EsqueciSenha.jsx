@@ -7,7 +7,7 @@ import Tela from '../../componentes/Tela.jsx'
 import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
-import { esquemaDoEmail, validar } from '../../conta/esquemas.js'
+import { validarFormulario } from '../../conta/validarFormulario.js'
 
 const pos = posicoes.esqueciSenha
 
@@ -18,8 +18,8 @@ export default function EsqueciSenha() {
   const { ocupado, resposta, pedir } = usePedido()
   const [erro, setErro] = useState(null)
   // Parte 70: valida o e-mail com o Zod antes de enviar
-  const enviar = () => {
-    const validacao = validar(esquemaDoEmail, { email })
+  const enviar = async () => {
+    const validacao = await validarFormulario('email', { email })
     setErro(validacao.erros.email ?? null)
     if (!validacao.ok) return
     return pedir(() => acoes.pedirNovaSenha(validacao.dados.email))

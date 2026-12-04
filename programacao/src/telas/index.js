@@ -1,32 +1,21 @@
 import { lazy } from 'react'
 import ConfirmeEmail from './acesso/ConfirmeEmail.jsx'
 import CriarConta from './acesso/CriarConta.jsx'
+import EsqueciSenha from './acesso/EsqueciSenha.jsx'
+import Login from './acesso/Login.jsx'
+import NovaSenha from './acesso/NovaSenha.jsx'
 import EscolherApelido from './acesso/EscolherApelido.jsx'
 import EscolherModo from './acesso/EscolherModo.jsx'
 import Administracao from './administracao/PortaDaAdministracao.jsx'
-import EsqueciSenha from './acesso/EsqueciSenha.jsx'
-import Login from './acesso/Login.jsx'
 import NarrativaInicial from './acesso/NarrativaInicial.jsx'
-import NovaSenha from './acesso/NovaSenha.jsx'
 import SelecaoClasse from './acesso/SelecaoClasse.jsx'
 import TelaInicial from './acesso/TelaInicial.jsx'
-import CutsceneDerrota from './partida/CutsceneDerrota.jsx'
 import Mapa from './partida/Mapa.jsx'
 import Partida from './partida/Partida.jsx'
-import PontoPartida from './partida/PontoPartida.jsx'
-import TipoDePartida from './partida/TipoDePartida.jsx'
-import Preparacao from './partida/Preparacao.jsx'
-import Resumo from './partida/Resumo.jsx'
-import ArvoresHabilidades from './reino/ArvoresHabilidades.jsx'
-import Forja from './reino/Forja.jsx'
-import Guilda from './reino/Guilda.jsx'
-import Mercado from './reino/Mercado.jsx'
-import Mochila from './reino/Mochila.jsx'
 import Reino from './reino/Reino.jsx'
 // Parte 35 (desempenho): as telas que ninguém precisa ao abrir o jogo vêm em arquivos à parte, baixados só quando a
 // tela abre (a App mostra a moldura vazia por um instante). A Administração já era assim (PortaDaAdministracao).
 // Os testes das telas usam os componentes diretos (telas.test.jsx).
-import MinhaConta from './conta/MinhaConta.jsx'
 
 export const telasCarregadasAParte = {
   fazenda: () => import('./partida/Minijogo.jsx'),
@@ -36,7 +25,38 @@ export const telasCarregadasAParte = {
   justa: () => import('./partida/Justa.jsx'),
   partidaOnline: () => import('./partida/PartidaOnline.jsx'),
   salaoGloria: () => import('./reino/SalaoGloria.jsx'),
+  // Parte 69 (mais leve): os lugares do Reino, a conta, a preparação e o fim da partida também vêm à parte (o Zod das
+  // telas de conta é carregado só ao enviar o formulário: conta/validarFormulario.js); logo depois da primeira tela, o jogo baixa todas em segundo plano (preCarregarTelas), e a troca de tela
+  // continua sem espera
+  guilda: () => import('./reino/Guilda.jsx'),
+  mercado: () => import('./reino/Mercado.jsx'),
+  forja: () => import('./reino/Forja.jsx'),
+  mochila: () => import('./reino/Mochila.jsx'),
+  arvores: () => import('./reino/ArvoresHabilidades.jsx'),
+  minhaConta: () => import('./conta/MinhaConta.jsx'),
+  tipoDePartida: () => import('./partida/TipoDePartida.jsx'),
+  pontoPartida: () => import('./partida/PontoPartida.jsx'),
+  preparacao: () => import('./partida/Preparacao.jsx'),
+  cutsceneDerrota: () => import('./partida/CutsceneDerrota.jsx'),
+  resumo: () => import('./partida/Resumo.jsx'),
 }
+
+// Baixa todas as telas à parte em segundo plano (chamado pela App logo depois da primeira tela)
+export function preCarregarTelas() {
+  for (const carregar of new Set(Object.values(telasCarregadasAParte))) carregar().catch(() => {})
+}
+
+const Guilda = lazy(telasCarregadasAParte.guilda)
+const Mercado = lazy(telasCarregadasAParte.mercado)
+const Forja = lazy(telasCarregadasAParte.forja)
+const Mochila = lazy(telasCarregadasAParte.mochila)
+const ArvoresHabilidades = lazy(telasCarregadasAParte.arvores)
+const MinhaConta = lazy(telasCarregadasAParte.minhaConta)
+const TipoDePartida = lazy(telasCarregadasAParte.tipoDePartida)
+const PontoPartida = lazy(telasCarregadasAParte.pontoPartida)
+const Preparacao = lazy(telasCarregadasAParte.preparacao)
+const CutsceneDerrota = lazy(telasCarregadasAParte.cutsceneDerrota)
+const Resumo = lazy(telasCarregadasAParte.resumo)
 const Minijogo = lazy(telasCarregadasAParte.fazenda)
 const Duelo = lazy(telasCarregadasAParte.duelo)
 const Justa = lazy(telasCarregadasAParte.justa)

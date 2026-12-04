@@ -7,7 +7,7 @@ import Tela from '../../componentes/Tela.jsx'
 import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
-import { esquemaDoCadastro, validar } from '../../conta/esquemas.js'
+import { validarFormulario } from '../../conta/validarFormulario.js'
 import { tamanhoMinimoDaSenha } from '../../regras/contas.js'
 
 const pos = posicoes.criarConta
@@ -24,8 +24,8 @@ export default function CriarConta() {
   const doConvidado = estado.perfilLocal === 'convidado'
 
   // Parte 70: valida com o Zod antes de enviar; com erro, nada vai para o Supabase
-  const criar = () => {
-    const validacao = validar(esquemaDoCadastro, { email, senha, confirmacao, apelido })
+  const criar = async () => {
+    const validacao = await validarFormulario('cadastro', { email, senha, confirmacao, apelido })
     setErros(validacao.erros)
     if (!validacao.ok) return
     return pedir(async () => {
