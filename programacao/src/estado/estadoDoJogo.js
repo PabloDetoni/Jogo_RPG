@@ -52,6 +52,7 @@ export function criarEstadoInicial(preferencias) {
     partidaAtual: null, // { bioma, pontoPartida, lider, iniciadaEm }, de "Começar partida" até o resultado
     controleDaPartida: controleInicialDaPartida(),
     ultimoResultado: null, // contas do fim da partida, mostradas no Resumo (ver encerrarPartida)
+    ultimoRecorde: null, // Parte 70: o recorde depois da última partida com conta ({ novoRecorde, anterior, recorde })
 
     preferencias,
 
@@ -203,7 +204,7 @@ function encerrarPartida(estado, fim = {}) {
   }
 
   const destino = resultados[contas.resultado].cutscene ? 'cutsceneDerrota' : 'resumo'
-  return navegar(pedirEnvioAoBanco(pedirSalvamento({ ...novo, partidaAtual: null })), destino)
+  return navegar(pedirEnvioAoBanco(pedirSalvamento({ ...novo, partidaAtual: null, ultimoRecorde: null })), destino)
 }
 
 // Painel "</> DEV": só no npm run dev e só fora da partida (o progresso não muda durante a partida, RF12).
@@ -364,6 +365,9 @@ function atualizarSemConquistas(estado, acao) {
     // Partidas já gravadas no banco saem da fila
     case 'partidasRegistradas':
       return { ...estado, partidasParaRegistrar: estado.partidasParaRegistrar.slice(acao.quantas) }
+    // Parte 70 (DW2): o banco respondeu o recorde da última partida registrada
+    case 'recordeRegistrado':
+      return { ...estado, ultimoRecorde: acao.recorde ?? null }
 
     // Só para o painel de desenvolvimento: muda o que as telas mostram, não o que é salvo
     case 'trocarTipoJogador':

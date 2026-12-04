@@ -10,6 +10,8 @@ import { preCarregarCenario } from './componentes/cenario/preCarregar.js'
 import { ferramentasDeDevLigadas } from './regras/administracao.js'
 import { useJogo } from './estado/contexto.js'
 import ProvedorDoJogo from './estado/ProvedorDoJogo.jsx'
+import { ProvedorDeAutenticacao } from './conta/AuthContext.jsx'
+import { useAutenticacao } from './conta/autenticacao.js'
 import { componentesDasJanelas } from './janelas/index.js'
 import { arteDaInterfaceNaRaiz } from './componentes/ui/arteDaInterface.js'
 import { componentesDasTelas } from './telas/index.js'
@@ -25,7 +27,9 @@ const PainelDev = lazy(() => import('./componentes/PainelDev.jsx'))
 export default function App() {
   return (
     <ProvedorDoJogo>
-      <Jogo />
+      <ProvedorDeAutenticacao>
+        <Jogo />
+      </ProvedorDeAutenticacao>
     </ProvedorDoJogo>
   )
 }
@@ -91,6 +95,7 @@ export function Moldura({ children, className = '' }) {
       <ContextoDaCamada.Provider value={camada}>
         {children}
         <Avisos />
+        <AvisoDaPontuacao />
         <div className="camada-das-janelas" ref={setCamada}>
           {estado.janelas.map((id) => {
             const JanelaAberta = componentesDasJanelas[id]
@@ -105,6 +110,20 @@ export function Moldura({ children, className = '' }) {
           MODO DEV · teste
         </span>
       )}
+    </div>
+  )
+}
+
+// Parte 70 (DW2): a pontuação pendente foi registrada (ou não deu) depois do login ou do cadastro
+function AvisoDaPontuacao() {
+  const { avisoDaPontuacao, esquecerAviso } = useAutenticacao()
+  if (!avisoDaPontuacao) return null
+  return (
+    <div className={`aviso-da-pontuacao aviso-da-pontuacao-${avisoDaPontuacao.tipo}`} role="status">
+      <span>{avisoDaPontuacao.texto}</span>
+      <button type="button" className="botao" onClick={esquecerAviso}>
+        OK
+      </button>
     </div>
   )
 }

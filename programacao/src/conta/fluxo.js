@@ -206,6 +206,9 @@ export function criarFluxoDaConta({
         const resposta = await servico.registrarPartida(partida)
         if (!resposta.ok) break
         quantas++
+        // Parte 70 (DW2): e o recorde (só muda se for maior); o Resumo mostra "Novo recorde!" ou "Seu recorde: X"
+        const recorde = await servico.registrarRecorde?.(partida.pontuacao)
+        if (recorde?.ok) despachar({ tipo: 'recordeRegistrado', recorde: { novoRecorde: recorde.novoRecorde, anterior: recorde.anterior, recorde: recorde.recorde } })
       }
       if (quantas > 0) {
         // a cópia guardada neste navegador fica só com as que faltam (mesmo se a aba fechar logo depois)

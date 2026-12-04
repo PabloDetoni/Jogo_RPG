@@ -7,6 +7,7 @@ import Tela from '../../componentes/Tela.jsx'
 import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
+import { esquemaDoEmail, validar } from '../../conta/esquemas.js'
 
 const pos = posicoes.esqueciSenha
 
@@ -15,7 +16,14 @@ export default function EsqueciSenha() {
   const { acoes } = useJogo()
   const [email, setEmail] = useState('')
   const { ocupado, resposta, pedir } = usePedido()
-  const enviar = () => pedir(() => acoes.pedirNovaSenha(email))
+  const [erro, setErro] = useState(null)
+  // Parte 70: valida o e-mail com o Zod antes de enviar
+  const enviar = () => {
+    const validacao = validar(esquemaDoEmail, { email })
+    setErro(validacao.erros.email ?? null)
+    if (!validacao.ok) return
+    return pedir(() => acoes.pedirNovaSenha(validacao.dados.email))
+  }
 
   return (
     <Tela>
@@ -23,7 +31,7 @@ export default function EsqueciSenha() {
       <Area em={pos.boasVindas} className="boas-vindas-do-reino">
         Perdeu o caminho de volta? Recupere a sua conta e prove as suas conquistas. Mandamos um link para o seu e-mail.
       </Area>
-      <Campo em={pos.email} rotulo="E-mail da conta" tipo="email" valor={email} aoMudar={setEmail} aoConfirmar={enviar} autoComplete="email" />
+      <Campo em={pos.email} rotulo="E-mail da conta" tipo="email" valor={email} aoMudar={(valor) => (setEmail(valor), setErro(null))} aoConfirmar={enviar} autoComplete="email" mensagem={erro} />
       <Botao em={pos.enviar} onClick={enviar} desativado={ocupado}>
         {ocupado ? 'Aguarde...' : 'Enviar link'}
       </Botao>

@@ -42,13 +42,15 @@ export const posicoes = {
     avisoConvidado: { x: 50, y: 86, toque: { x: 57, y: 94.5 } },
     voltar: { x: 10, y: 90, toque: { y: 25 } },
   },
+  // Parte 70: a confirmação da senha (os 4 campos, cada um com a mensagem do Zod embaixo)
   criarConta: {
-    mensagem: { x: 50, y: 19 },
-    email: { x: 50, y: 29, toque: { y: 28 } },
-    senha: { x: 50, y: 41, toque: { y: 43 } },
-    apelido: { x: 50, y: 53, toque: { y: 58 } },
-    regras: { x: 50, y: 63, toque: { y: 70 } },
-    criarConta: { x: 50, y: 73, principal: true, toque: { y: 81 } },
+    mensagem: { x: 50, y: 17 },
+    email: { x: 50, y: 27, toque: { y: 26 } },
+    senha: { x: 50, y: 38, toque: { y: 39 } },
+    confirmacao: { x: 50, y: 49, toque: { y: 52 } },
+    apelido: { x: 50, y: 60, toque: { y: 65 } },
+    regras: { x: 50, y: 71.5, toque: { y: 76 } },
+    criarConta: { x: 50, y: 80, principal: true, toque: { y: 85 } },
     voltarAoLogin: { x: 10, y: 90, toque: { y: 92 } },
   },
   confirmeEmail: {

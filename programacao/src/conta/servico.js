@@ -254,6 +254,28 @@ export function criarServicoDeConta(cliente, { origem = '', endereco = null, cha
         return error ? falhou(error) : { ok: true }
       }),
 
+    // Parte 70 (DW2): o recorde da conta (SQL 012). Só muda se a pontuação for maior; devolve { novoRecorde, anterior,
+    // recorde }. Sem o 012 no banco, a função não existe: codigo 'semRecorde' (o jogo segue com o ranking de antes)
+    registrarRecorde: (pontuacao) =>
+      tentar(async () => {
+        const { data, error } = await cliente.rpc('registrar_recorde', { p_pontuacao: Math.max(0, Math.round(Number(pontuacao) || 0)) })
+        if (error && /registrar_recorde|PGRST202|42883/i.test(`${error.message} ${error.code}`)) return { ok: false, codigo: 'semRecorde', mensagem: 'O recorde chega com a próxima atualização do banco.' }
+        if (error) return falhou(error)
+        return { ok: true, novoRecorde: data?.novoRecorde === true, anterior: data?.anterior ?? null, recorde: data?.recorde ?? null }
+      }),
+
+    // Parte 70: o recorde da conta que está entrando (para a página /conta); sem recorde ainda, null
+    meuRecorde: () =>
+      tentar(async () => {
+        const { data: sessao } = await cliente.auth.getSession()
+        const conta = sessao.session?.user?.id
+        if (!conta) return { ok: false, codigo: 'semSessao', mensagem: mensagemDoErro('semSessao') }
+        const { data, error } = await cliente.from('recordes').select('pontuacao, atualizado_em').eq('conta', conta).maybeSingle()
+        if (error && /recordes|PGRST205|42P01/i.test(`${error.message} ${error.code}`)) return { ok: false, codigo: 'semRecorde', mensagem: 'O recorde chega com a próxima atualização do banco.' }
+        if (error) return falhou(error)
+        return { ok: true, recorde: data?.pontuacao ?? null, atualizadoEm: data?.atualizado_em ?? null }
+      }),
+
     // Parte 37: uma compra no Mercado ou na Forja, para a economia do Painel da Administração (SQL 009). Sem o 009, a
     // tabela não existe e o pedido falha em silêncio: a compra no jogo não depende disto
     registrarCompra: (compra) =>

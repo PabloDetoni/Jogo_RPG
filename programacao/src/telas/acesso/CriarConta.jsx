@@ -7,6 +7,7 @@ import Tela from '../../componentes/Tela.jsx'
 import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
+import { esquemaDoCadastro, validar } from '../../conta/esquemas.js'
 import { tamanhoMinimoDaSenha } from '../../regras/contas.js'
 
 const pos = posicoes.criarConta
@@ -17,15 +18,27 @@ export default function CriarConta() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [apelido, setApelido] = useState('')
+  const [confirmacao, setConfirmacao] = useState('')
+  const [erros, setErros] = useState({}) // Parte 70: as mensagens do Zod, campo a campo
   const { ocupado, resposta, pedir } = usePedido()
   const doConvidado = estado.perfilLocal === 'convidado'
 
-  const criar = () =>
-    pedir(async () => {
-      const recebida = await acoes.cadastrar({ email, senha, apelido })
+  // Parte 70: valida com o Zod antes de enviar; com erro, nada vai para o Supabase
+  const criar = () => {
+    const validacao = validar(esquemaDoCadastro, { email, senha, confirmacao, apelido })
+    setErros(validacao.erros)
+    if (!validacao.ok) return
+    return pedir(async () => {
+      const recebida = await acoes.cadastrar({ email: validacao.dados.email, senha, apelido: validacao.dados.apelido })
       if (recebida?.ok) acoes.irPara('confirmeEmail')
       return recebida
     })
+  }
+  // mudar um campo apaga a mensagem dele
+  const mudar = (campo, definir) => (valor) => {
+    definir(valor)
+    if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
+  }
   const campoComErro = resposta?.ok === false ? resposta.campo : null
 
   return (
@@ -43,29 +56,42 @@ export default function CriarConta() {
         rotulo="E-mail"
         tipo="email"
         valor={email}
-        aoMudar={setEmail}
+        aoMudar={mudar('email', setEmail)}
         aoConfirmar={criar}
         autoComplete="email"
         erro={campoComErro === 'email'}
+        mensagem={erros.email}
       />
       <Campo
         em={pos.senha}
         rotulo="Senha"
         tipo="password"
         valor={senha}
-        aoMudar={setSenha}
+        aoMudar={mudar('senha', setSenha)}
         aoConfirmar={criar}
         autoComplete="new-password"
         erro={campoComErro === 'senha'}
+        mensagem={erros.senha}
+      />
+      <Campo
+        em={pos.confirmacao}
+        rotulo="Confirme a senha"
+        tipo="password"
+        valor={confirmacao}
+        aoMudar={mudar('confirmacao', setConfirmacao)}
+        aoConfirmar={criar}
+        autoComplete="new-password"
+        mensagem={erros.confirmacao}
       />
       <Campo
         em={pos.apelido}
         rotulo="Apelido"
         valor={apelido}
-        aoMudar={setApelido}
+        aoMudar={mudar('apelido', setApelido)}
         aoConfirmar={criar}
         autoComplete="nickname"
         erro={campoComErro === 'apelido'}
+        mensagem={erros.apelido}
       />
       <Area em={pos.regras} className="nota">
         Senha com pelo menos {tamanhoMinimoDaSenha} caracteres. O apelido é o seu nome no ranking: de 3 a 16 letras, números

@@ -8,6 +8,7 @@ import { comoMensagem, usePedido } from '../../componentes/usePedido.js'
 import { posicoes } from '../../dados/posicoes.js'
 import { useJogo } from '../../estado/contexto.js'
 import { mensagemDoErro } from '../../regras/contas.js'
+import { esquemaDoLogin, validar } from '../../conta/esquemas.js'
 
 const pos = posicoes.login
 
@@ -25,7 +26,18 @@ export default function Login() {
     if (recebida?.codigo === 'naoConfirmado') setPodeReenviar(true)
     return recebida
   }
-  const entrar = () => pedir(async () => depoisDeEntrar(await acoes.entrar({ email, senha })))
+  const [erros, setErros] = useState({}) // Parte 70: as mensagens do Zod, campo a campo
+  // Parte 70: valida com o Zod antes de enviar
+  const entrar = () => {
+    const validacao = validar(esquemaDoLogin, { email, senha })
+    setErros(validacao.erros)
+    if (!validacao.ok) return
+    return pedir(async () => depoisDeEntrar(await acoes.entrar({ email: validacao.dados.email, senha })))
+  }
+  const mudar = (campo, definir) => (valor) => {
+    definir(valor)
+    if (erros[campo]) setErros((atuais) => ({ ...atuais, [campo]: undefined }))
+  }
   const continuar = () => pedir(async () => depoisDeEntrar(await acoes.continuarNaConta()))
   const reenviar = () => pedir(() => acoes.reenviarConfirmacao(email))
 
@@ -42,15 +54,16 @@ export default function Login() {
           Continuar como {guardada.email}
         </Botao>
       )}
-      <Campo em={pos.email} rotulo="E-mail" tipo="email" valor={email} aoMudar={setEmail} aoConfirmar={entrar} autoComplete="email" />
+      <Campo em={pos.email} rotulo="E-mail" tipo="email" valor={email} aoMudar={mudar('email', setEmail)} aoConfirmar={entrar} autoComplete="email" mensagem={erros.email} />
       <Campo
         em={pos.senha}
         rotulo="Senha"
         tipo="password"
         valor={senha}
-        aoMudar={setSenha}
+        aoMudar={mudar('senha', setSenha)}
         aoConfirmar={entrar}
         autoComplete="current-password"
+        mensagem={erros.senha}
       />
       <Botao em={pos.entrar} onClick={entrar} desativado={ocupado}>
         {ocupado ? 'Aguarde...' : 'Entrar'}

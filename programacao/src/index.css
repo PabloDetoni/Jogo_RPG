@@ -117,6 +117,21 @@ body {
   outline: 3px solid #b22;
 }
 
+/* Parte 70: a mensagem do Zod embaixo do campo (fora do fluxo: o campo não sai do lugar quando ela aparece) */
+.mensagem-do-campo {
+  position: absolute;
+  top: calc(100% + 0.15em);
+  left: 0;
+  right: 0;
+  padding: 0.1em 0.45em;
+  border-radius: 3px;
+  background: #fff1ee;
+  color: #8f1d12;
+  font-size: max(0.95cqw, var(--letra-minima, 0px));
+  line-height: 1.25;
+  z-index: 3;
+}
+
 /* Mensagens das telas de acesso (Fase 2): e-mail confirmado, senha errada, conta em uso... */
 .mensagem-do-acesso {
   max-width: 64cqw;

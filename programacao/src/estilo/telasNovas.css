@@ -1020,3 +1020,46 @@
   max-height: 72vh;
   overflow-y: auto;
 }
+
+/* Parte 70 (DW2): a pontuação pendente no Resumo (quem jogou sem conta) e o aviso depois de registrá-la */
+.pontuacao-pendente {
+  display: grid;
+  gap: 0.4em;
+  justify-items: center;
+  margin-top: 0.6em;
+  padding: 0.5em 0.8em;
+  border: 2px solid var(--ouro, #c58a12);
+  border-radius: 6px;
+  background: var(--painel, #f6ecd2);
+  color: var(--texto, #2b1d12);
+  text-align: center;
+}
+
+.pontuacao-pendente p {
+  margin: 0;
+}
+
+.aviso-da-pontuacao {
+  position: absolute;
+  top: 2%;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 49;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  max-width: 70cqw;
+  padding: 0.5em 0.9em;
+  border: 2px solid #2f7a3d;
+  border-radius: 6px;
+  background: #f3fbef;
+  color: #173d1e;
+  font-size: max(1.15cqw, var(--letra-minima, 0px));
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.35);
+}
+
+.aviso-da-pontuacao-erro {
+  border-color: #a3261b;
+  background: #fff1ee;
+  color: #5c140e;
+}

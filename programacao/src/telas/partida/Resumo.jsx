@@ -9,6 +9,8 @@ import { posicoes } from '../../dados/posicoes.js'
 import { resultados } from '../../dados/resultados.js'
 import { useJogo } from '../../estado/contexto.js'
 import { relogio } from './formato.js'
+import { useAutenticacao } from '../../conta/autenticacao.js'
+import { mensagemDoRecorde, partidaPendente } from '../../regras/recorde.js'
 
 const pos = posicoes.resumo
 
@@ -17,7 +19,18 @@ const pos = posicoes.resumo
 // "Jogar novamente" volta ao Mapa sem recarregar a página.
 export default function Resumo() {
   const { estado, acoes } = useJogo()
+  const autenticacao = useAutenticacao()
   const fim = estado.ultimoResultado
+  // Parte 70 (DW2): com conta, o recorde que o banco respondeu; sem conta, a pontuação pode ficar pendente (na memória,
+  // no AuthContext) enquanto a pessoa entra ou cria a conta
+  const comConta = autenticacao.logado && !autenticacao.modoDev
+  const semConta = estado.perfilLocal === 'convidado' && fim && fim.bioma !== 'arena'
+  const pendente = partidaPendente(fim)
+  const jaEsperando = autenticacao.pontuacaoPendente && pendente && autenticacao.pontuacaoPendente.pontuacao === pendente.pontuacao
+  const irRegistrar = (tela) => {
+    autenticacao.guardarPontuacaoPendente(pendente)
+    acoes.irPara(tela)
+  }
   const resultado = fim ? resultados[fim.resultado] : undefined
   const bioma = biomas.find((b) => b.id === fim?.bioma)
   const grandeVitoria = fim?.resultado === 'grandeVitoria'
@@ -30,6 +43,7 @@ export default function Resumo() {
     ['Ouro recebido', `${fim?.ouroRecebido ?? 0}${grandeVitoria ? ' (com +10%)' : ''}`],
     ...(fim?.custoDaCaravana ? [['Caravana', `−${fim.custoDaCaravana} de ouro`]] : []),
     ['Pontuação', `${fim?.pontuacaoFinal ?? 0} (base ${fim?.pontuacaoBase ?? 0})`],
+    ...(comConta && fim && !fim.online ? [['Recorde', estado.ultimoRecorde ? mensagemDoRecorde(estado.ultimoRecorde) : 'registrando no ranking...']] : []),
     ['Monstros derrotados', fim?.monstros ?? 0],
     ...(fim?.bonusDeBoss ? [['Boss', `derrotado (+${fim.bonusDeBoss} pontos)`]] : []),
     ['Itens coletados', fim?.itens?.length ? fim.itens.map((item) => `${itemDoCatalogo(item.id)?.nome ?? item.id} ×${item.quantidade}`).join(', ') : 'nenhum'],
@@ -63,6 +77,19 @@ export default function Resumo() {
                 {personagem.niveisGanhos > 0 ? ` · subiu para o nível ${personagem.nivel}!` : ` · nível ${personagem.nivel}`}
               </span>
             ))}
+          </div>
+        )}
+        {semConta && pendente && (
+          <div className="pontuacao-pendente" role="status">
+            <p>
+              {jaEsperando
+                ? `Seus ${pendente.pontuacao} pontos estão esperando: entre ou crie a conta para registrá-los.`
+                : 'Entre ou crie uma conta para colocar esta pontuação no ranking.'}
+            </p>
+            <div className="botoes-em-linha">
+              <Botao onClick={() => irRegistrar('login')}>Entrar</Botao>
+              <Botao onClick={() => irRegistrar('criarConta')}>Criar conta</Botao>
+            </div>
           </div>
         )}
       </Area>

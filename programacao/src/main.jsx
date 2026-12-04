@@ -8,6 +8,7 @@ import './estilo/telasNovas.css'
 import './estilo/telasIlustradas.css'
 import { RouterProvider } from 'react-router'
 import ProvedorDoJogo from './estado/ProvedorDoJogo.jsx'
+import { ProvedorDeAutenticacao } from './conta/AuthContext.jsx'
 import { criarRoteador } from './rotas/roteador.jsx'
 import { guardarRoteador } from './rotas/navegar.js'
 import { carregarBalanceamentoPublicado } from './conta/balanceamentoPublicado.js'
@@ -55,7 +56,10 @@ fontePronta.then(() =>
     <StrictMode>
       {/* o estado do jogo fica em volta das rotas: ir às páginas da equipe e voltar não perde nada */}
       <ProvedorDoJogo>
-        <RouterProvider router={roteador} />
+        {/* Parte 70 (DW2): a autenticação (a sessão, o apelido e a pontuação pendente) para todas as páginas */}
+        <ProvedorDeAutenticacao>
+          <RouterProvider router={roteador} />
+        </ProvedorDeAutenticacao>
       </ProvedorDoJogo>
     </StrictMode>,
   ),
