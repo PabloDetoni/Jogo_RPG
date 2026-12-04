@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react'
 import { urlDaArte } from '../../arte/indice.js'
 import { cenaDaCaravana } from '../../dados/cenasIlustradas.js'
+import { useToque } from '../useToque.js'
 
 // Parte 64: a viagem da Caravana em camadas (a arte nova, de dia no tema claro e de noite no escuro): o céu, as árvores
 // distantes e as árvores de perto com a estrada passam em velocidades diferentes (paralaxe, caravana.json), o cavalo e
 // a carroça alternam 2 quadros e os heróis que vão na partida aparecem sentados na carroça, com o Seu Tobias
 // conduzindo. Serve também de tela de carregamento (animação em vez de tela parada). "parado": sem movimento (o
 // "Animações do cenário" desligado ou o sistema pedindo menos movimento).
+// Parte 73: no toque (celular e tablet), o fundo fica parado (sem paralaxe: no celular ele parecia andar para o lado
+// errado); só o cavalo, a carroça e os heróis mexem.
 export default function ViagemDaCaravana({ classes = [], noite = false, parado = false, children }) {
+  const { toque } = useToque()
   const [quadro, setQuadro] = useState(0)
   useEffect(() => {
     if (parado) return undefined
@@ -24,7 +28,7 @@ export default function ViagemDaCaravana({ classes = [], noite = false, parado =
   })
   const sentados = classes.slice(0, lugaresNaCarroca.length)
   return (
-    <div className={`viagem-da-caravana${parado ? ' viagem-parada' : ''}`}>
+    <div className={`viagem-da-caravana${parado || toque ? ' viagem-parada' : ''}`}>
       <div className="viagem-palco">
         {camadas.map((camada) => (
           <div
@@ -53,7 +57,7 @@ export default function ViagemDaCaravana({ classes = [], noite = false, parado =
         })}
         <img className="viagem-sprite" src={urlDaArte(`caravana-${tema}-carroca-vazia-0${quadro + 1}`)} alt="" draggable={false} style={emTela(carroca)} />
         <img className="viagem-sprite" src={urlDaArte(`caravana-${tema}-cavalo-0${quadro + 1}`)} alt="" draggable={false} style={emTela(cavalo)} />
-        {!parado && <span className="viagem-poeira" style={emTela({ x: carroca.x - 40, y: carroca.y + carroca.altura - 70, largura: 120, altura: 70 })} aria-hidden="true" />}
+        {!parado && !toque && <span className="viagem-poeira" style={emTela({ x: carroca.x - 40, y: carroca.y + carroca.altura - 70, largura: 120, altura: 70 })} aria-hidden="true" />}
       </div>
       {children}
     </div>
