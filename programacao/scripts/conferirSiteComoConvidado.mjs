@@ -22,6 +22,16 @@ const clicar = (texto, comeco = false) =>
     return true
   })()`)
 const passo = async (texto, comeco = false) => {
+  // Parte 69: dentro de uma seção do Mercado, da Forja ou da Guilda, o "Voltar" leva ao lugar; de lá, o "Voltar ao Reino"
+  if (texto === 'Voltar ao Reino') {
+    if (!(await clicar(texto))) {
+      if (!(await clicar('Voltar'))) throw new Error('não achei o botão "Voltar ao Reino" nem o "Voltar"')
+      await pausa(400)
+      if (!(await clicar(texto))) throw new Error('não achei o botão "Voltar ao Reino"')
+    }
+    await pausa(400)
+    return
+  }
   if (!(await clicar(texto, comeco))) throw new Error(`não achei o botão "${texto}"`)
   await pausa(400)
   // O Mercado, a Forja e a Guilda começam pela conversa com o NPC (Parte 9): a primeira opção do menu abre a tela

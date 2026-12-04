@@ -102,7 +102,10 @@ A documentação e a arte em `documentacao/` ficaram intactas. As imagens de `sr
 | Rotas | 15/15 (local e no site) |
 | Dash | 13/13 |
 | Telas ilustradas | 18/18 |
-| `conferir:site` | 11/11 |
+| No site: `conferir:site` | 11/11 |
+| No site: rotas | 15/15 |
+| No site: a partida online (TesteB e TesteC, `testar:rede:publicado`) | 8/8 |
+| No site: celular | 171/171 |
 
 O README e a lista da entrega (`documentacao/Lista_final_da_entrega.md`) foram atualizados: os SQL até o 012 e os itens de DW2.
 
