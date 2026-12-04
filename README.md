@@ -94,6 +94,58 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 O `.env.local` nunca vai para o GitHub, e a chave secreta do Supabase nunca entra no jogo.
 
+## Variáveis de ambiente
+
+O arquivo de exemplo é [programacao/.env.example](programacao/.env.example) (só os nomes, sem nenhuma credencial). Copie para `programacao/.env.local` e preencha:
+
+| Variável | Para que serve |
+|---|---|
+| `VITE_SUPABASE_URL` | O endereço do projeto do Supabase (`https://<projeto>.supabase.co`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | A chave **publicável** do Supabase (`sb_publishable_...`); a segurança vem das políticas RLS do banco |
+| `ENDERECO_DA_VERCEL` (opcional) | Para o `npm run conferir:configuracao` |
+| `TESTE_CONTA_*` (opcional) | Contas de teste dos roteiros automáticos; nunca vão para o jogo nem para a Vercel |
+
+Na Vercel, as duas primeiras vão em *Settings → Environment Variables*. A chave secreta (service_role) **nunca** entra no jogo nem no repositório.
+
+## Preparar o Supabase
+
+1. Crie um projeto no [Supabase](https://supabase.com) e copie a URL e a chave publicável para o `.env.local`.
+2. No painel do projeto, abra **SQL Editor → New query**, cole cada arquivo de [programacao/supabase/](programacao/supabase/) **inteiro** e clique em **Run**, **nesta ordem** (não existe um 003):
+
+| Arquivo | O que prepara |
+|---|---|
+| `001_contas.sql` | Perfis (apelido único), saves, sessão única, partidas, ranking e as políticas RLS |
+| `002_hora_do_servidor.sql` | A hora do servidor (as rodadas diárias dos minijogos) |
+| `004_apelido_de_conta_nao_confirmada.sql` | Libera o apelido de uma conta que nunca confirmou o e-mail |
+| `005_contas_de_teste_fora_do_ranking.sql` | As contas de teste fora do ranking público |
+| `006_administracao.sql` | Os papéis da equipe (dono e ADM), o registro e as funções da Administração |
+| `007_biblioteca_da_administracao.sql` | A biblioteca de imagens e sons da Administração |
+| `008_mobs_e_npcs_criados.sql` | Os mobs e NPCs criados pela equipe |
+| `009_painel_adm.sql` | O Painel da Administração (compras e dados das partidas) |
+| `010_banco_de_ideias.sql` | O Banco de Ideias da equipe |
+| `011_build_do_ranking.sql` | O "Ver a build" do 1º de cada classe no Salão da Glória |
+| `012_recordes.sql` | **O recorde de cada jogador** (tabela `recordes` com RLS, `registrar_recorde` e o ranking dos recordes) |
+
+3. Em **Authentication → URL Configuration**, ponha o endereço do site (e `http://localhost:5173` para o desenvolvimento) nas URLs de redirecionamento, para os links de confirmação e de senha nova.
+
+O passo a passo com imagens está em [documentacao/Supabase_passo_a_passo.md](documentacao/Supabase_passo_a_passo.md).
+
+## Requisitos de DW2: onde está cada um
+
+| Requisito | Onde está |
+|---|---|
+| React e componentes | Telas em [programacao/src/telas/](programacao/src/telas/), componentes comuns em [programacao/src/componentes/](programacao/src/componentes/); a partida em Phaser fica em [programacao/src/jogo/](programacao/src/jogo/) |
+| Rotas (React Router) | [rotas/roteador.jsx](programacao/src/rotas/roteador.jsx) e [rotas/JogoComRotas.jsx](programacao/src/rotas/JogoComRotas.jsx); a regra de cada endereço em [regras/rotasDoJogo.js](programacao/src/regras/rotasDoJogo.js): `/`, `/entrar`, `/cadastro`, `/ranking` (público), `/reino`, `/jogar`, `/conta` (protegida) e `/dev` (a Administração) |
+| Página de não encontrado | [rotas/PaginaNaoEncontrada.jsx](programacao/src/rotas/PaginaNaoEncontrada.jsx) (qualquer outro endereço) |
+| Cadastro, login e logout (Supabase Auth) | [telas/acesso/CriarConta.jsx](programacao/src/telas/acesso/CriarConta.jsx), [Login.jsx](programacao/src/telas/acesso/Login.jsx), o Sair em [/conta](programacao/src/telas/conta/MinhaConta.jsx) e nas Configurações; o fluxo em [conta/fluxo.js](programacao/src/conta/fluxo.js) |
+| Context API (sessão e pontuação pendente) | [conta/AuthContext.jsx](programacao/src/conta/AuthContext.jsx) e o hook em [conta/autenticacao.js](programacao/src/conta/autenticacao.js); usados no Resumo, no Salão, em `/conta` e na Administração |
+| Pontuação pendente (só na memória) | O Resumo do convidado ([telas/partida/Resumo.jsx](programacao/src/telas/partida/Resumo.jsx)) guarda no AuthContext; ao entrar, ela é registrada |
+| Formulários com Zod | Os esquemas em [conta/esquemas.js](programacao/src/conta/esquemas.js) (com testes); a mensagem embaixo de cada campo em [componentes/Campo.jsx](programacao/src/componentes/Campo.jsx) |
+| Módulo de serviço (todas as chamadas ao Supabase) | [conta/servico.js](programacao/src/conta/servico.js) (o cliente nasce só em [conta/cliente.js](programacao/src/conta/cliente.js)) |
+| Recorde e ranking no banco | [supabase/012_recordes.sql](programacao/supabase/012_recordes.sql) e a regra pura [regras/recorde.js](programacao/src/regras/recorde.js) (com testes) |
+| Políticas RLS | Em cada arquivo de [programacao/supabase/](programacao/supabase/); os recordes: leitura pública, gravação só da própria linha, sem delete e um gatilho que não deixa o recorde descer |
+| Roteiro da demonstração | [documentacao/roteiro-da-demonstracao-dw2.md](documentacao/roteiro-da-demonstracao-dw2.md) |
+
 ## Testes
 
 Dentro de `programacao/`:
@@ -105,4 +157,4 @@ npm run build        # monta o site
 npm run testar:floresta   # um dos roteiros que jogam sozinhos num Edge escondido
 ```
 
-Os outros roteiros (`testar:navegador`, `testar:reino`, `testar:camadas`, `testar:botoes`, `testar:som`, `testar:arte`, `testar:paredes`) estão no [package.json](programacao/package.json), e o registro de cada rodada fica em [testes/Registro.md](testes/Registro.md).
+Os outros roteiros (`testar:rotas:jogo` (as rotas de DW2), `testar:navegador`, `testar:reino`, `testar:camadas`, `testar:botoes`, `testar:som`, `testar:arte`, `testar:paredes`) estão no [package.json](programacao/package.json), e o registro de cada rodada fica em [testes/Registro.md](testes/Registro.md).

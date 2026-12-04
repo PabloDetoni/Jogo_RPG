@@ -43,7 +43,10 @@ export default function Resumo() {
     ['Ouro recebido', `${fim?.ouroRecebido ?? 0}${grandeVitoria ? ' (com +10%)' : ''}`],
     ...(fim?.custoDaCaravana ? [['Caravana', `−${fim.custoDaCaravana} de ouro`]] : []),
     ['Pontuação', `${fim?.pontuacaoFinal ?? 0} (base ${fim?.pontuacaoBase ?? 0})`],
-    ...(comConta && fim && !fim.online ? [['Recorde', estado.ultimoRecorde ? mensagemDoRecorde(estado.ultimoRecorde) : 'registrando no ranking...']] : []),
+    // (sem resposta do recorde e sem partida na fila, o banco ainda não tem o SQL 012: a linha não aparece)
+    ...(comConta && fim && !fim.online && (estado.ultimoRecorde || estado.partidasParaRegistrar.length > 0)
+      ? [['Recorde', estado.ultimoRecorde ? mensagemDoRecorde(estado.ultimoRecorde) : 'registrando no ranking...']]
+      : []),
     ['Monstros derrotados', fim?.monstros ?? 0],
     ...(fim?.bonusDeBoss ? [['Boss', `derrotado (+${fim.bonusDeBoss} pontos)`]] : []),
     ['Itens coletados', fim?.itens?.length ? fim.itens.map((item) => `${itemDoCatalogo(item.id)?.nome ?? item.id} ×${item.quantidade}`).join(', ') : 'nenhum'],
