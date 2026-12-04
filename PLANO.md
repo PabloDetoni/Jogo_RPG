@@ -10,11 +10,14 @@ Atualizado em 08/10/2026: Fase 0 (`d938108`), parte 5a (`1143420`), ajustes da 5
   - **Parte 65 feita e no site (`88ee700`):** a Caravana v5 (o Seu Tobias sentado). O SQL 011 foi rodado pelo Claude do chat; o "Ver a build" funciona no site nas 5 classes. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-65.md`.
   - **Parte 66 feita e no site (`b64062a`):** os heróis do ChatGPT na Tela inicial (a clareira), na Preparação, no pódio do Salão e na Caravana. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-66.md`.
   - **Parte 68 no site (`f3e37a6`):** o Reino em HD e os heróis da Caravana da altura do Seu Tobias.
-  - **Parte 69.1 no site (`a133b15`, 22h46):** o dash não trava (shaders em paralelo e o texto do desmaio), a esquiva do toque, o teleporte de teste desligado por padrão e a esquiva do convidado na rede; `testar:dash` 13/13. Falta a 69.2 (telas) e a 69.3 (revisão), em `mensagens-claude/2026-12-03-para-o-claude-code-parte-69.md`.
+  - **Parte 69 inteira no site** (relatório: `mensagens-claude/2026-12-04-relatorio-parte-69.md`):
+    - 69.1 (`a133b15`, 22h46): o dash não trava, a esquiva do toque, o teleporte de teste desligado e a esquiva do convidado na rede;
+    - 69.2 (`3b4cc92`, 02h03): as placas do Mapa menores, o painel opaco, o Voltar nas seções, a Próxima fala, a tabela do Salão e os minijogos em pixel art;
+    - 69.3 (`926a1fb`, `c8bd6ff`): mais leve (1.174 → 1.015 KB iniciais; 1,20 → 0,97 s até a tela inicial), o que não se usa saiu, o celular 259/259 e a lista da entrega.
+  - **Próximo passo:** só correções do que o Pablo achar antes da apresentação. A Floresta da 67.2 segue no ramo `floresta-arte` (falta corrigir a ponte do Brejo e o lodo).
   - **Parte 70 (DW2) no site (`9657648`, `a238361`, `ef2aea3`, até 23h21):** Zod, rotas com 404 e `/conta`, AuthContext com a pontuação pendente, o recorde (SQL 012), o README e o roteiro da demonstração; `testar:rotas:jogo` 15/15 no site. **Falta o Claude do chat rodar o `012_recordes.sql`.** Relatório: `mensagens-claude/2026-12-04-relatorio-parte-70.md`.
   - **Parte 67.1 feita e no site (`6015ee0`):** o destaque das áreas de clique bem mais fraco (7% de clareado, foco de 1 px).
   - **Parte 67.2 pronta só no ramo `floresta-arte` (`11cd4be`), fora do `main`:** a Floresta com as peças do ChatGPT (atlas, chão por lugar, árvores, pedras, enfeites, pontes, cachoeira e fogueira animadas). O `testar:floresta` acabou depois das 21h30 e com 1 falha ("Super velocidade 3×"), então o site ficou com a Floresta antiga, como a mensagem pedia. Relatório: `mensagens-claude/2026-12-03-relatorio-parte-67.md` (diz como subir depois).
-  - **Próximo passo:** só correções do que o Pablo e o grupo acharem no site, até 23h59 de hoje. Depois da apresentação: investigar a falha, rodar os roteiros no ramo `floresta-arte` e subir.
 
 - **Agora (02/12/2026, madrugada): Partes 48 a 51 FEITAS E NO SITE** (`mensagens-claude/2026-12-01-para-o-claude-code-partes-48-a-51.md`). **A Fase Extra acabou:** cada parte pronta e testada vai para o `main`. Relatório: `mensagens-claude/2026-12-01-relatorio-partes-48-a-51.md`.
   - 48: o `extra` inteiro no `main` (38 a 47) e no site; o online conferido no site com 2 contas (`testar:rede:publicado`).

@@ -61,9 +61,54 @@ Para o Pablo e o Claude do chat (noite de 03 para 04/12/2026).
 
    A tela inteira virou o cenário de cada minijogo, e os textos ficam num pergaminho. As regras dos minijogos não mudaram.
 
-## 69.3, a revisão geral
+## 69.3, a revisão geral (no site)
 
-Esta parte é a que está sendo feita agora: o celular, ficar mais leve, tirar o que não se usa e a conferência final. O "Onde parei" do PLANO diz em que ponto parei.
+**O celular:** o `testar:celular` passou, **259/259**, no Pixel 7 e no iPhone 14 deitados e em 640 × 360 e 932 × 430. Antes de passar, ele achou dois problemas meus, que corrigi:
+- no Mercado, a borda do painel novo encostava nas abas;
+- no Resumo do convidado, o quadro da pontuação pendente batia no título. No toque, ele virou um botão só, "Entrar para o ranking".
+
+**Mais leve** (`npm run medir:desempenho`, no mesmo computador):
+
+| | Antes (depois da 69.2) | Depois |
+|---|---|---|
+| JS no carregamento inicial | 1.174 KB (353 KB comprimidos) | **1.015 KB (306 KB)** |
+| Baixado até a tela inicial | 1.955 KB | **1.581 KB** |
+| Tempo até a tela inicial (produção) | 1,20 s | **0,97 s** |
+| Floresta, o jogo normal (FPS médio / mínimo) | 51 / 38 | 54 / 43 |
+| Floresta com todos os mobs juntos (FPS médio) | 14 | 16 |
+
+- **O que mudou:**
+  - os lugares do Reino (Guilda, Mercado, Forja, Mochila e Árvores), a `/conta`, o Tipo de partida, a Caravana, a Preparação, o Resumo e a cutscene passaram a carregar à parte;
+  - todos baixam em segundo plano 1,2 s depois da primeira tela, então a troca de tela continua sem espera;
+  - o Zod só é baixado quando um formulário de conta é enviado pela primeira vez.
+- **O que já estava certo:** as imagens das telas já baixavam só a do tema atual (dia ou noite), e as fontes e os sons já ficam guardados pelo app instalável (o service worker).
+- A diferença de FPS é pequena e está dentro da variação da máquina.
+
+**O que saiu:**
+- `componentes/ListaComDetalhe.jsx`: nenhuma tela usava;
+- `scripts/gravarAnimacoes.mjs`: gravava as camadas antigas do Reino e do Mapa, que saíram na Parte 61;
+- o comando `prints:propostas`, que apontava para um script que já não existia.
+
+A documentação e a arte em `documentacao/` ficaram intactas. As imagens de `src/assets` também ficaram todas, porque o jogo monta o nome delas no código.
+
+**A conferência final:**
+
+| Teste | Resultado |
+|---|---|
+| Unitários | 1.292 |
+| Lint e build | sem erro |
+| Reino | 88/88 |
+| Celular | 259/259 |
+| Rotas | 15/15 (local e no site) |
+| Dash | 13/13 |
+| Telas ilustradas | 18/18 |
+| `conferir:site` | 11/11 |
+
+O README e a lista da entrega (`documentacao/Lista_final_da_entrega.md`) foram atualizados: os SQL até o 012 e os itens de DW2.
+
+## A Floresta com a arte do ChatGPT (Parte 67.2)
+
+Continua no ramo `floresta-arte`, fora do site. Ela ainda tem os defeitos que os prints mostraram: a ponte do Brejo e o lodo em quadrados. E o tempo da noite foi para as Partes 68 a 70, que valem nota. Não é estável o bastante para a apresentação.
 
 ## O que o Pablo precisa conferir antes da apresentação
 

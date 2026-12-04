@@ -1,4 +1,4 @@
-# O que conferir antes de entregar (03/12/2026)
+# O que conferir antes de entregar e da apresentação (04/12/2026)
 
 Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz onde olhar e o que deve aparecer.
 
@@ -16,10 +16,14 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 - [ ] No celular (deitado): o joystick, o ataque e a mochila com o dedo.
 - [ ] Com uma conta: entrar, jogar uma partida e ver o ranking.
 - [ ] Com a conta da equipe: "Entrar como dev" → a Administração abre (depois dos SQL 006, 007 e 008).
+- [ ] **DW2 (Parte 70):** seguir o [roteiro da demonstração](roteiro-da-demonstracao-dw2.md): as rotas (`/entrar`, `/cadastro`, `/ranking`, `/reino`, `/jogar`, `/conta`) e a "Página não encontrada"; jogar sem conta e "Entrar para o ranking"; o recorde em `/conta` depois do F5; a pontuação menor que não substitui o recorde.
+- [ ] O cadastro com tudo errado mostra a mensagem do Zod embaixo de cada campo.
+- [ ] Os minijogos (Fazenda, Lago e Mina) em pixel art, com o herói; no Mercado, na Forja e na Guilda, a "Próxima fala" e o "Voltar" dentro das seções.
+- [ ] O dash muitas vezes seguidas, encostado nas paredes e no meio dos monstros: nada trava.
 
 ## No banco (Supabase)
 
-- [ ] Os SQL 001 a 008 rodados (o passo a passo diz quais faltam: [Supabase_passo_a_passo.md](Supabase_passo_a_passo.md)).
+- [ ] Os SQL 001 a 012 rodados (o **012, o recorde**, é o último; sem ele, `/conta` diz "O recorde chega com a próxima atualização do banco") (o passo a passo diz quais faltam: [Supabase_passo_a_passo.md](Supabase_passo_a_passo.md)).
 - [ ] `npm run conferir:configuracao` sem nenhum "FALHOU".
 - [ ] `npm run conferir:equipe`: o dono, o Lucas e o Uener com o papel e o título certos.
 - [ ] As contas de teste (TesteB e TesteC) fora do ranking público.
@@ -36,7 +40,7 @@ Uma lista curta para o grupo passar antes de mandar o trabalho. Cada item diz on
 ## No código (programacao/)
 
 - [ ] `npm test`, `npm run lint` e `npm run build` sem erro.
-- [ ] Os roteiros do navegador (com o notebook na tomada): `testar:floresta`, `testar:reino`, `testar:celular`, `testar:botoes`, `testar:camadas`, `testar:som`, `testar:arte`, `testar:paredes`, `testar:criacoes`, `testar:desempenho` e `testar:contas`.
+- [ ] Os roteiros do navegador (com o notebook na tomada): `testar:floresta`, `testar:reino`, `testar:celular`, `testar:rotas:jogo`, `testar:dash`, `testar:botoes`, `testar:camadas`, `testar:som`, `testar:arte`, `testar:paredes`, `testar:criacoes`, `testar:desempenho` e `testar:contas`.
 - [ ] Nenhuma senha ou chave secreta no GitHub (só o `.env.example`, com os nomes).
 
 ## Para depois da entrega (anotado, não feito)
